@@ -132,8 +132,9 @@ These have no default and must be set:
 | `FORTUNA_DATA_DATABASETYPE` | `PostgreSql` or `SQLite`. |
 | `FORTUNA_STORAGE_PROVIDER` | Where attachments go: `Filesystem` or `S3`. With `Filesystem`, `FORTUNA_STORAGE_PATH` is also required. With `S3`, `FORTUNA_STORAGE_S3_ENDPOINT`, `FORTUNA_STORAGE_S3_BUCKET`, `FORTUNA_STORAGE_S3_ACCESS_KEY` and `FORTUNA_STORAGE_S3_SECRET_KEY` are. |
 | `FORTUNA_LOG_DIRECTORY` | Where the daily JSON log files are written. |
-| `FORTUNA_AUTH_TOKEN_SECRET` | The key the API validates Heimdall's tokens with. At least 32 ASCII characters. It must equal your Heimdall's signing secret ([Connecting to Heimdall](#connecting-to-heimdall)). |
-| `FORTUNA_AUTH_TOKEN_ISSUER`, `FORTUNA_AUTH_TOKEN_AUDIENCE` | The issuer and audience the tokens must carry. |
+| `FORTUNA_HEIMDALL_JWKS_URL` | Where Heimdall publishes the public keys the API verifies its tokens with, `<Heimdall>/.well-known/jwks.json`. HTTP or HTTPS ([Connecting to Heimdall](#connecting-to-heimdall)). |
+| `FORTUNA_LOCAL_TOKEN_SECRET` | Fortuna's own key for local-account tokens. At least 32 characters, and never Heimdall's. A secret. |
+| `FORTUNA_AUTH_TOKEN_ISSUER`, `FORTUNA_AUTH_TOKEN_AUDIENCE` | The issuer and audience Heimdall's tokens carry: Heimdall's `HEIMDALL_AUTH_TOKEN_ISSUER` and `HEIMDALL_AUTH_TOKEN_AUDIENCE`, `heimdall` and `heimdall` by default. |
 | `FORTUNA_HEIMDALL_BASE_URL` | Heimdall's address. It must be an `https` URL. |
 | `FORTUNA_HEIMDALL_SCOPE_ID` | The public identifier (a GUID) of Fortuna's scope in Heimdall. |
 | `FORTUNA_LOCALE` | A specific locale, for example `pt-BR`. |
@@ -147,8 +148,8 @@ cover:
 
 - **Migrations**: `FORTUNA_RUN_MIGRATIONS`. The API's own default is `false`; the
   Compose file and the example files set it to `true`.
-- **Tokens**: `FORTUNA_AUTH_TOKEN_SECRET_PREVIOUS` (only while rotating the
-  secret) and `FORTUNA_AUTH_TOKEN_EXPIRATION_IN_SECONDS` (default 3600).
+- **Tokens**: `FORTUNA_AUTH_TOKEN_EXPIRATION_IN_SECONDS` (default 3600) and
+  `FORTUNA_LOCAL_TOKEN_ISSUER` (default `fortuna-local`).
 - **Heimdall**: `FORTUNA_HEIMDALL_CALLER_KEY`.
 - **Profiles and sign-in**: `FORTUNA_DEFAULT_DISPLAY_CURRENCY`,
   `FORTUNA_LOCAL_AUTH_ENABLED` and `FORTUNA_LOCAL_AUTH_RECOVERY_CODE_COUNT`
@@ -208,7 +209,7 @@ maps for the Docker engine on Linux.
    | Setting | Why |
    | --- | --- |
    | `DB_NAME`, `DB_USER`, `DB_PASSWORD` (or one complete `FORTUNA_DATA_CONNECTIONSTRING`) | Your database. The example uses `fortuna_local` for both name and user, and `replace-me` for the password. If `FORTUNA_DATA_CONNECTIONSTRING` is set, the `DB_*` settings are ignored. |
-   | `FORTUNA_AUTH_TOKEN_SECRET` | At least 32 characters. Replace the placeholder. |
+   | `FORTUNA_LOCAL_TOKEN_SECRET` | At least 32 characters. Set your own. |
    | `FORTUNA_HEIMDALL_BASE_URL`, `FORTUNA_HEIMDALL_SCOPE_ID`, `FORTUNA_HEIMDALL_CALLER_KEY` | Only to sign in through Heimdall. See [Connecting to Heimdall](#connecting-to-heimdall). |
    | `FORTUNA_LOCAL_AUTH_ENABLED` | The example sets `true`: the local environment uses Fortuna's own local account, because a local Heimdall is plain HTTP. |
    | `API_PORT` | The example sets `8083`, because the local Heimdall API keeps `8080`. The Compose file's own default is `8080`. |
@@ -284,9 +285,10 @@ export FORTUNA_RUN_MIGRATIONS=true
 export FORTUNA_STORAGE_PROVIDER=Filesystem
 export FORTUNA_STORAGE_PATH=/absolute/path/to/attachments
 export FORTUNA_LOG_DIRECTORY=/absolute/path/to/logs
-export FORTUNA_AUTH_TOKEN_SECRET=replace-me-with-a-secret-of-32-chars-or-more
+export FORTUNA_LOCAL_TOKEN_SECRET=replace-me-with-a-secret-of-32-chars-or-more
 export FORTUNA_AUTH_TOKEN_ISSUER=heimdall
-export FORTUNA_AUTH_TOKEN_AUDIENCE=fortuna
+export FORTUNA_AUTH_TOKEN_AUDIENCE=heimdall
+export FORTUNA_HEIMDALL_JWKS_URL=https://heimdall.example.test/.well-known/jwks.json
 export FORTUNA_HEIMDALL_BASE_URL=https://heimdall.example.test/
 export FORTUNA_HEIMDALL_SCOPE_ID=00000000-0000-0000-0000-000000000001
 export FORTUNA_LOCALE=pt-BR
@@ -574,10 +576,9 @@ To connect a Fortuna API to a Heimdall, carry these through in order.
    | --- | --- |
    | `FORTUNA_HEIMDALL_BASE_URL` | Heimdall's HTTPS address. |
    | `FORTUNA_HEIMDALL_SCOPE_ID` | Fortuna's scope identifier, from step 2. Not a secret. |
-   | `FORTUNA_AUTH_TOKEN_SECRET` | The same value as Heimdall's `HEIMDALL_AUTH_TOKEN_SECRET`. A secret. |
+   | `FORTUNA_HEIMDALL_JWKS_URL` | Heimdall's published key set, `<Heimdall>/.well-known/jwks.json`. Not a secret. Heimdall rotates its key without any change here. |
    | `FORTUNA_AUTH_TOKEN_ISSUER` | Heimdall's `HEIMDALL_AUTH_TOKEN_ISSUER`. The local example uses `heimdall`. |
-   | `FORTUNA_AUTH_TOKEN_AUDIENCE` | Heimdall's `HEIMDALL_AUTH_TOKEN_AUDIENCE`. The local example uses `fortuna`. |
-   | `FORTUNA_AUTH_TOKEN_SECRET_PREVIOUS` | Only while rotating the secret. |
+   | `FORTUNA_AUTH_TOKEN_AUDIENCE` | Heimdall's `HEIMDALL_AUTH_TOKEN_AUDIENCE`. The local example uses `heimdall`. Heimdall gives every scope's tokens this audience; the API admits only those for `FORTUNA_HEIMDALL_SCOPE_ID`. |
    | `FORTUNA_HEIMDALL_CALLER_KEY` | Optional. One of the keys in Heimdall's `HEIMDALL_TRUSTED_CALLER_KEYS` (at least 32 visible ASCII characters, no spaces, or start-up fails). Set, every request to Heimdall names the end user's address, so Heimdall rate-limits per user and not once per instance. If you set it behind a reverse proxy, also list that proxy in `FORTUNA_FORWARDED_KNOWN_PROXIES` or `FORTUNA_FORWARDED_KNOWN_NETWORKS`. A secret. |
 
    The Heimdall API setting names are the ones on Heimdall's Integrating page;
@@ -595,8 +596,8 @@ To connect a Fortuna API to a Heimdall, carry these through in order.
 
 A local setup that signs in through Heimdall therefore needs a Heimdall on
 HTTPS. In the local example, `FORTUNA_HEIMDALL_BASE_URL` points at the development
-environment's Heimdall as a placeholder, and the comments in the file say to use
-that Heimdall's signing secret if you sign in through it.
+environment's Heimdall as a placeholder, and `FORTUNA_HEIMDALL_JWKS_URL` must
+name the same Heimdall if you sign in through it.
 
 ## Where to go next
 
