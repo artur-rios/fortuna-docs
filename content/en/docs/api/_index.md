@@ -27,10 +27,15 @@ wrongly signed token is answered with `401 Unauthorized`.
 
 In connected mode the token is a **JWT issued by Heimdall**, the identity
 provider Fortuna is registered with. The API validates it **locally**, without
-calling Heimdall: it checks the signature against the shared secret, the issuer,
-the audience and the expiry, with no allowance for clock skew. The secret, issuer
-and audience are the `FORTUNA_AUTH_TOKEN_SECRET`, `FORTUNA_AUTH_TOKEN_ISSUER` and
-`FORTUNA_AUTH_TOKEN_AUDIENCE` settings, which must match Heimdall's; see
+calling Heimdall on the request path: it checks the ES256 signature against the
+public keys Heimdall publishes (`FORTUNA_HEIMDALL_JWKS_URL`), the issuer, the
+audience and the expiry, with no allowance for clock skew. The issuer and
+audience are the `FORTUNA_AUTH_TOKEN_ISSUER` and `FORTUNA_AUTH_TOKEN_AUDIENCE`
+settings, which must be Heimdall's own (`heimdall` and `heimdall` by default).
+Heimdall gives every scope's tokens that audience, so the API also checks that
+the token is for Fortuna's scope (`FORTUNA_HEIMDALL_SCOPE_ID`): a user's scope
+must be Fortuna's, a scope administrator must own it, and a system administrator
+is admitted whatever the scope. Any other token is answered `401`; see
 [Connecting to Heimdall]({{< relref "/docs/installation#connecting-to-heimdall" >}}).
 The token carries the user's identifier and a numeric role, using Heimdall's
 values: 1 for a system administrator, 2 for a scope administrator, 3 for a user.

@@ -65,9 +65,10 @@ flowchart TD
   the API refuses a non-HTTPS Heimdall address, so the local example turns on
   `FORTUNA_LOCAL_AUTH_ENABLED`. See the note under
   [Option A: Docker Compose]({{< relref "/docs/installation#option-a-docker-compose" >}}).
-- **Each environment has its own Heimdall.** The API validates tokens from that
-  environment's Heimdall, and `FORTUNA_AUTH_TOKEN_SECRET` must equal that
-  Heimdall's signing secret. See
+- **Each environment has its own Heimdall.** The API validates tokens against
+  the keys that environment's Heimdall publishes (`FORTUNA_HEIMDALL_JWKS_URL`),
+  and admits only those for that environment's Fortuna scope
+  (`FORTUNA_HEIMDALL_SCOPE_ID`). See
   [Connecting to Heimdall]({{< relref "/docs/installation#connecting-to-heimdall" >}}).
 - **PostgreSQL is not a service in the Compose file.** Each machine already runs
   an instance shared between services and environments, and each service and
@@ -111,18 +112,15 @@ list of variables, which ones are required, and what each means is under
 [Configuration]({{< relref "/docs/installation#configuration" >}}) on the
 Installation page. What belongs here is how to treat them in operation.
 
-- **Secrets.** The signing secret (`FORTUNA_AUTH_TOKEN_SECRET`, and
-  `FORTUNA_AUTH_TOKEN_SECRET_PREVIOUS` during a rotation), the PostgreSQL
+- **Secrets.** Fortuna's local-account token key (`FORTUNA_LOCAL_TOKEN_SECRET`), the PostgreSQL
   credentials, the Heimdall caller key (`FORTUNA_HEIMDALL_CALLER_KEY`), the Pluggy
   client secret (`FORTUNA_PLUGGY_CLIENT_SECRET`) and the S3 access and secret keys
   (`FORTUNA_STORAGE_S3_ACCESS_KEY`, `FORTUNA_STORAGE_S3_SECRET_KEY`) are secrets.
   No secret appears in the repository or in a log line. The `docker/*.env.example`
   files carry only empty or placeholder values.
-- **Rotating the signing secret.** Set the new value in
-  `FORTUNA_AUTH_TOKEN_SECRET` and the retired one in
-  `FORTUNA_AUTH_TOKEN_SECRET_PREVIOUS`, so tokens signed with the old key keep
-  working until they expire. Heimdall signs with the same secret, so the two
-  change together.
+- **Heimdall rotates its signing key on its own.** It keeps publishing the old
+  key next to the new one, and the API fetches the key set again when a token
+  names a key it does not know, so a rotation needs no change to Fortuna.
 - **The token lifetime bounds revocation.** `FORTUNA_AUTH_TOKEN_EXPIRATION_IN_SECONDS`
   (default 3600) is the window in which a token revoked at Heimdall is still
   accepted by Fortuna, because Fortuna validates tokens locally without asking
