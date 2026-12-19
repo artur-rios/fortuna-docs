@@ -55,8 +55,8 @@ cover a feature yet, the [Status](#status) section says so.
   against transactions.
 - **Honors data rights.** Consent before any third-party processing, a complete
   export of your personal data, and erasure of your account.
-- **Runs in more than one shape.** Multi-user on a shared instance, or offline
-  on a Windows or Linux desktop through the native core.
+- **Runs in more than one shape.** Multi-user on a shared instance, or local
+  mode on Windows, Linux and Android through the native core.
 
 ## What it does not do
 
@@ -72,7 +72,7 @@ These are deliberate exclusions, not features that are still to come.
   and is referenced by token.
 - **It does not manage users.** Identity belongs to
   [Heimdall](https://docs.artur-rios.tech/heimdall-docs/). The one exception is
-  the desktop offline account, which Fortuna owns because there is no network to
+  the local account, which Fortuna owns because there is no network to
   reach Heimdall over.
 - **The API does not render a user interface.** It serves the numbers and the
   Flutter client draws them.
@@ -90,7 +90,7 @@ The UI adds exclusions of its own.
   API. The one exception is Google, which issues a sign-in token that the API
   exchanges.
 - **It does not run on iOS or macOS.**
-- **It does not work offline outside desktop offline mode.** A lost connection
+- **It does not work offline outside local mode.** A lost connection
   is reported, never disguised by a cache.
 
 ## Who it is for
@@ -104,7 +104,7 @@ roles.
 | --- | --- |
 | **Account owner** | The everyday user. Records and reviews their own financial data, imports statements, connects banks, reads charts and projections. Sees only their own data. |
 | **Instance administrator** | Runs a shared instance: manages the instance and watches its operational health. Has no access to anybody's financial records, and the UI shows an administrator no financial data anywhere. |
-| **Desktop offline user** | An account owner on a Windows or Linux installation with no network and no identity provider reachable. Signs in with a local account and works against a local database. The local-account screens are not reachable in the interface yet; see [What the interface does not cover yet](#what-the-interface-does-not-cover-yet). |
+| **Local-mode user** | An account owner on a Windows, Linux or Android installation who keeps their data on the device, with no network and no identity provider. Signs in with a local account, created on the sign-in screen, and works against a local database. |
 
 The business rules behind the first two rows are
 [API-BR-01 and API-BR-02]({{< relref "/docs/concepts#ownership-and-isolation" >}})
@@ -119,12 +119,13 @@ three.
 
 - **Connected.** Signed in through the Fortuna API against the shared identity
   provider, talking to a remote instance. This is the normal path. Connected or
-  self-hosted are the only modes on the web and Android.
+  self-hosted are the only modes on the web.
 - **Self-hosted.** The same experience, pointed at an instance you run yourself.
-- **Desktop offline.** Windows and Linux only, and only where the installation
-  provides the Fortuna core library. The app calls the core in process, with no
-  network and no server. In this version the app starts but cannot be signed
-  into yet.
+- **Local mode.** Windows, Linux and Android, where the installation
+  carries the Fortuna core library (release builds do). The app calls the core
+  in process, with no network and no server. It is the default for a new
+  installation on those platforms, and the app remembers the mode you chose.
+  The web connects to an instance and has no local mode yet.
 
 The API supports two deployment shapes: a single self-hosted owner, or a shared
 instance with several registered users, each strictly isolated from the others.
@@ -170,13 +171,9 @@ means in practice.
   and the code has no control that opens them on Windows, Linux or Android. See
   [There is no menu]({{< relref "/docs/user-guide#there-is-no-menu" >}}) in the
   [User guide]({{< relref "/docs/user-guide" >}}).
-- **The desktop local-account screens and two-factor management have no route.**
-  The screens for creating a local account, signing in to it and recovering it
-  (UC-06, UC-07 and UC-08), and for managing two-factor authentication (UC-10),
-  are written and tested, but no route opens them and no screen links to them.
-  See
-  [Offline mode]({{< relref "/docs/user-guide/offline-mode#uc-06-create-a-desktop-local-account" >}})
-  and
+- **Two-factor management has no route.**
+  The screen for managing two-factor authentication (UC-10) is written and
+  tested, but no route opens it and no screen links to it. See
   [Settings]({{< relref "/docs/user-guide/settings#uc-10-manage-two-factor-authentication" >}})
   in the [User guide]({{< relref "/docs/user-guide" >}}).
 - **The file-import screen sends only the file.** The API also requires a target
@@ -186,9 +183,9 @@ means in practice.
 - **Sign-up (UC-47) is on the `develop` branch but not in a release.** The UI
   changelog lists it under Unreleased.
 
-### Desktop offline mode is partial
+### Local mode is partial
 
-The native core does not yet implement everything the API does. In offline mode
+The native core does not yet implement everything the API does. In local mode
 the UI shows these as "Not available offline", with the core's reason, instead
 of offering them and then refusing: file imports and import retry, data-set
 export, charts, net position and projections, transfers, installment purchases,

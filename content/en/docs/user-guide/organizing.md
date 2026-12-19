@@ -112,7 +112,7 @@ Notable alternatives:
   categories** button. With no budgets: "No budgets yet" and **Add a budget**.
 - **Offline.** Each card shows its ceiling with a "Not available offline" line in
   place of the spent figure, because consumption is not computed natively. See
-  [Offline mode]({{< relref "/docs/user-guide/offline-mode" >}}).
+  [Local mode]({{< relref "/docs/user-guide/local-mode" >}}).
 
 ## UC-29: Manage Goals
 

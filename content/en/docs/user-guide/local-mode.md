@@ -1,38 +1,46 @@
 ---
-title: Offline mode
-linkTitle: Offline mode
+title: Local mode
+linkTitle: Local mode
 weight: 140
+aliases:
+  - /docs/user-guide/offline-mode/
 description: >
-  Using Fortuna on Windows or Linux with no network: what works, what shows "Not available offline" and why, and the desktop local account.
+  Keeping your data on the device, with no network: what works, what shows "Not available offline" and why, attachments, and the local account.
 ---
 
-Desktop offline mode runs the Fortuna core inside the application, on your own
-machine, with no network and no server. Your data stays in a file on that computer.
-It is available only on Windows and Linux, and only when the core library loads. How
-it is built is on the [Architecture]({{< relref "/docs/architecture#desktop-offline" >}})
+Local mode runs the Fortuna core inside the application, on your own device, with
+no network and no server. Your data stays on that device. It works on Windows,
+Linux and Android, in builds that carry the core (release builds do), and it is
+the default for a new installation. The application remembers the mode you chose
+for the installation and starts in it. The web has no local mode yet: it connects
+to an instance. How it is built is on the
+[Architecture]({{< relref "/docs/architecture#local-mode" >}})
 page, and how to build and start it is in
-[Installation]({{< relref "/docs/installation#offline-mode-windows-and-linux" >}}). You
-get into it in one of two ways: a build made for it starts there directly, and the
-setup screen offers **Use this device only** wherever the core loads (see
+[Installation]({{< relref "/docs/installation#local-mode-windows-linux-and-android" >}}). You
+get into it from the setup screen, "Where to keep your data", which offers **Use
+this device only** first and **Connect to an instance** second (see
 [Signing in]({{< relref "/docs/user-guide/signing-in#uc-01-configure-the-instance-and-mode" >}})).
+
+On Android, local mode runs on arm64-v8a and x86_64 devices. 32-bit devices are
+not supported, and the APK is a direct download, not a Google Play listing.
 
 The core is a work in progress. It does not implement everything the API does yet, so
 some screens say so instead of working. The complete, reasoned list is on the
 [Architecture]({{< relref "/docs/architecture" >}}) page under
-[What offline mode does not support yet]({{< relref "/docs/architecture#what-offline-mode-does-not-support-yet" >}});
+[What local mode does not support yet]({{< relref "/docs/architecture#what-local-mode-does-not-support-yet" >}});
 this page shows where each item appears in the interface.
 
 | Address | Screen |
 | --- | --- |
-| `/setup` | Set up your instance: offers "Use this device only" wherever the core loads. A build made for offline mode starts past it, but a signed-out user can still open it |
-| Local-account screens | None: no route opens them (see UC-06 to UC-08 below) |
+| `/setup` | Where to keep your data: offers "Use this device only" first and "Connect to an instance" second. A signed-out user can open it at any time |
+| Local-account screens | Create a local account, sign in and recover (see UC-06 to UC-08 below). The local sign-in and create-account screens have a **Use a server instead** link that opens setup |
 
 ## What works
 
-Once a local account can be reached (see UC-06 to UC-08 below, which are not
-reachable in this version), everything the core implements works as it does
-online, with no change to the screens. By reading the lists of what the core does not implement and does not export
-(see [Architecture]({{< relref "/docs/architecture" >}})), these work offline:
+Once you are signed in to a local account (see UC-06 to UC-08 below), everything
+the core implements works as it does on a server, with no change to the screens.
+By reading the lists of what the core does not implement and does not export
+(see [Architecture]({{< relref "/docs/architecture" >}})), these work in local mode:
 
 - financial accounts, credit cards (but not their statements), investments with
   their movements and valuations;
@@ -40,6 +48,9 @@ online, with no change to the screens. By reading the lists of what the core doe
   [Spreadsheet]({{< relref "/docs/user-guide/spreadsheet" >}});
 - categories, tags and counterparties, and the lists of budgets and goals (without
   their spent and progress figures);
+- attachments on transactions, with the same rules as on a server: PDF, JPEG or
+  PNG only, at most 10 MB, a file whose content matches its type, and a file name
+  of at most 300 characters;
 - deleted records, the audit trail and settings;
 - the complete personal-data archive, which the core builds itself, and erasing the
   account (see [Privacy and data rights]({{< relref "/docs/user-guide/data-rights" >}})).
@@ -47,7 +58,7 @@ online, with no change to the screens. By reading the lists of what the core doe
 ## What shows "Not available offline"
 
 The application reads the core's list of unimplemented operations **once**, when
-offline mode starts. Each entry point that depends on one is then shown as **Not
+local mode starts. Each entry point that depends on one is then shown as **Not
 available offline** with the core's own reason, before you fill in anything that
 would have been refused. There is no retry: it would be refused the same way each
 time. Over HTTP none of this applies.
@@ -66,7 +77,7 @@ time. Over HTTP none of this applies.
 | A line on each goal card | Goals, `/goals` | Progress is not computed natively. |
 | A line on the transaction | Transaction, `/transactions/:id` | Reconciliation needs imported records, which the core does not create. |
 
-Each of those screens is described, with its offline behavior, on its own page.
+Each of those screens is described, with its local-mode behavior, on its own page.
 
 ## Not offered at all
 
@@ -121,18 +132,12 @@ Notable alternatives:
 - **The vendored header or the generated client drifts** from the API's. That fails
   the build or CI, so it is never discovered at run time.
 
-## UC-06: Create a Desktop Local Account
+## UC-06: Create a Local Account
 
-**Not reachable.** The three local-account screens (UC-06, UC-07 and UC-08) are
-written and have tests, and the UI README marks all three done. But the application's
-router has no route for any of them and no screen links to them. The sign-in screen
-that offline mode shows is the ordinary email-and-password form, with the sign-up link
-hidden. By reading the code, submitting it offline gets "This is not available
-offline: POST /api/auth/login.", because the core does not export Heimdall sign-in.
-So in this version a person cannot create or use a local account from the interface.
-The intended flow, which the screens implement, is described here and on the
-[Architecture]({{< relref "/docs/architecture" >}}) page under
-[Offline: the local account]({{< relref "/docs/architecture#offline-the-local-account" >}}).
+Local mode has its own sign-in, create-account and recover screens, and they work on
+Windows, Linux and Android. The core owns the account, so nothing is sent anywhere.
+The design is on the [Architecture]({{< relref "/docs/architecture" >}}) page under
+[Local mode: the local account]({{< relref "/docs/architecture#local-mode-the-local-account" >}}).
 
 The screen is titled "Create a local account" and says "This account exists only on
 this computer. Nothing is sent anywhere."
@@ -148,11 +153,10 @@ this computer. Nothing is sent anywhere."
 Trying to leave before ticking the box asks "Leave without keeping your codes?" and says
 "Your recovery codes will not be shown again. Without them, a forgotten secret means
 losing this account and everything in it.", with **Go back** and **Leave anyway**. If an
-account already exists, creation is not offered and sign-in is shown instead.
+account already exists, creation is not offered and sign-in is shown instead. The
+screen also has **Use a server instead**, which opens setup.
 
-## UC-07: Sign In to a Desktop Local Account
-
-**Not reachable**, as above.
+## UC-07: Sign In to a Local Account
 
 The screen is titled "Sign in" and says "This installation works offline. Your data
 never leaves this computer."
@@ -161,6 +165,8 @@ never leaves this computer."
    identity-provider path is offered.
 2. The core authenticates you, and the session always carries the account owner role.
 3. You go to the overview, which is the placeholder at `/`.
+
+The screen also has **Use a server instead**, which opens setup.
 
 Alternatives: an unknown name and a wrong secret get the same message from the core, so
 the screen does not reveal which accounts exist. With no local account, the screen says
@@ -171,9 +177,7 @@ as an email, and an account that exists only on this computer has none, so "Your
 codes are that proof instead." Choose **Use a recovery code** or **Close**. The rule
 behind this is [API-BR-36](https://github.com/artur-rios/fortuna-api/blob/develop/docs/initial/Business%20Rules.md).
 
-## UC-08: Recover a Desktop Local Account
-
-**Not reachable**, as above.
+## UC-08: Recover a Local Account
 
 The screen is titled "Recover your account".
 

@@ -88,7 +88,7 @@ see `example.com` in the repositories, read it as the address of your own
 deployment.
 {{% /alert %}}
 
-A **desktop offline installation** is another shape rather than another
+A **local-mode installation** is another shape rather than another
 environment. The app calls the native core in process, so there is no server,
 no bound port, no Heimdall and no network to operate. Its state is one SQLite
 file; see [Backups and what holds state](#backups-and-what-holds-state).
@@ -240,7 +240,7 @@ An administrator reads the same information in the interface on the health
 screen, described under
 [Settings, two-factor and instance health]({{< relref "/docs/user-guide/settings" >}}).
 The native core has its own health function, `fortuna_health`, for desktop
-offline mode.
+local mode.
 
 ### UC-75: Check API Health
 
@@ -363,7 +363,7 @@ back up.
 | Logs | A named Docker volume (`logs`, mounted at `/app/logs`) | See [Logging](#logging) for retention. |
 | Produced export files | Not stated in the operations documents | `FORTUNA_EXPORT_RETENTION_HOURS` (default 24) bounds how long a produced file is kept. |
 | Jobs | A durable job table in the database | The job runner re-queues every job left `Pending` or `Running` when the process starts, and re-running a job imports no duplicate (IR-11). |
-| Desktop offline data | One SQLite file at the path given by `FORTUNA_DB_PATH` | The native core's schema is separate from the API's SQLite schema, and the two are not interchangeable files. A forgotten local-account secret with no recovery codes loses the account. See [Offline mode]({{< relref "/docs/user-guide/offline-mode" >}}). |
+| Local-mode data | One SQLite file at the path given by `FORTUNA_DB_PATH` | The native core's schema is separate from the API's SQLite schema, and the two are not interchangeable files. A forgotten local-account secret with no recovery codes loses the account. See [Local mode]({{< relref "/docs/user-guide/local-mode" >}}). |
 
 The repositories describe no procedure for undoing applied migrations. What they
 do describe is the release rollback: if a production deploy fails, Jenkins rolls

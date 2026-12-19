@@ -28,7 +28,7 @@ mode:
   notice and rights process apply." and "Ask the instance's operator for their privacy
   notice and for how to make a rights request. Fortuna does not publish one on their
   behalf."
-- In the *Self-hosted* and *Desktop offline* modes, it says "You run this instance
+- In the *Self-hosted* and *Local* modes, it says "You run this instance
   yourself, so you are the data controller. There is no operator involved and no
   third-party privacy notice that applies." The screen decides this from the mode,
   not from who actually runs the instance you typed in.
@@ -89,7 +89,7 @@ Notable alternatives:
   ready. Choose somewhere else." and **Choose a location**.
 - **This works offline.** The native core builds the archive itself, so this control
   is not marked "Not available offline". See
-  [Offline mode]({{< relref "/docs/user-guide/offline-mode" >}}).
+  [Local mode]({{< relref "/docs/user-guide/local-mode" >}}).
 
 ## UC-44: Erase the Account
 

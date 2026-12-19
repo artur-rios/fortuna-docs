@@ -61,7 +61,7 @@ Notable alternatives:
   words.
 - **Offline.** The Export icon is disabled, and its tooltip reads "Not available
   offline" followed by the core's reason: there is no data-set export renderer in the
-  native core. See [Offline mode]({{< relref "/docs/user-guide/offline-mode" >}}).
+  native core. See [Local mode]({{< relref "/docs/user-guide/local-mode" >}}).
 
 ## Sources
 

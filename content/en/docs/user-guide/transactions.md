@@ -119,9 +119,9 @@ Notable alternatives:
 - The API applies both sides of a transfer or neither, and the screen shows only
   what the API confirms. Whether it refuses a currency mismatch or converts is the
   API's call.
-- In offline mode the whole screen is replaced by "Not available offline" and the
+- In local mode the whole screen is replaced by "Not available offline" and the
   core's reason: the paired legs, conversion and cascade are not implemented
-  natively. See [Offline mode]({{< relref "/docs/user-guide/offline-mode" >}}).
+  natively. See [Local mode]({{< relref "/docs/user-guide/local-mode" >}}).
 
 ## UC-24: Reconcile a Transaction
 

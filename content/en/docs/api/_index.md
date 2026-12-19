@@ -47,17 +47,17 @@ scope attached. The full sequence, including two-factor sign-in, is in
 Because a token is never checked against Heimdall after it is issued, a token
 revoked there stays valid in Fortuna until it expires.
 
-### Offline: the local account
+### Local mode: the local account
 
-A desktop installation running offline has no Heimdall to reach. It has its own
+A local-mode installation has no Heimdall to reach. It has its own
 **local account**, created through `POST /api/local-accounts` (or its native
 equivalent) and signed in through `POST /api/local-accounts/authenticate`. The
 token it returns is local to the installation, and the account holds the
 user role. The native core offers the same routes in process through a C
 interface instead of HTTP, derived from the same OpenAPI document; some routes
 exist there but answer `501`. How that works and what is missing is in
-[the local account]({{< relref "/docs/architecture#offline-the-local-account" >}})
-and [what offline mode does not support yet]({{< relref "/docs/architecture#what-offline-mode-does-not-support-yet" >}}).
+[the local account]({{< relref "/docs/architecture#local-mode-the-local-account" >}})
+and [what local mode does not support yet]({{< relref "/docs/architecture#what-local-mode-does-not-support-yet" >}}).
 
 ### Anonymous routes
 
@@ -103,7 +103,7 @@ the 145 operations in the document.
 | Anyone | 13 | The [anonymous routes](#anonymous-routes). |
 | Any signed-in caller | 10 | `GET /api/currencies`, `GET /api/currencies/{code}`, the `/api/auth` routes that act on the caller's own session (Google sign-out, resend verification, the two-factor status, enable, confirm and disable, and two-factor recovery-code regeneration), and `POST /api/local-accounts/recovery-codes/regenerate`. |
 | The user role | 118 | Everything that touches financial data: accounts, cards, investments, transactions, transfers, categories, reports, imports, exports, attachments, the audit trail and the caller's own profile and consents. Two of these, `POST /api/me/data-export` and `GET /api/me/data-export/{jobId}`, also accept a system administrator. |
-| Installation administrator | 2 | `POST /api/exchange-rates` (record a manual rate) and `POST /api/exchange-rates/sync`. A Heimdall system administrator, or the owner of an offline installation signed in with its local account. |
+| Installation administrator | 2 | `POST /api/exchange-rates` (record a manual rate) and `POST /api/exchange-rates/sync`. A Heimdall system administrator, or the owner of a local-mode installation signed in with its local account. |
 | System administrator | 2 | `GET /healthcheck/detailed` and `DELETE /api/users/{id}` (erase a user). |
 
 A caller with the wrong role gets `403 Forbidden`. Three rules sit on top of

@@ -13,7 +13,7 @@ Fortuna is a personal finance system made of two repositories: the Fortuna API,
 which owns the domain, the data and the integrations, and Fortuna UI, a Flutter
 application that reads and writes everything through that API. The API also
 carries a native core, written in Rust, that the desktop app can run in process
-for its offline mode. This documentation covers all of it. It explains what
+for its local mode. This documentation covers all of it. It explains what
 Fortuna is, the concepts you need to read it, how it is built, how to run it,
 how to use the interface, and how to call the API.
 

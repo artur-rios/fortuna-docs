@@ -54,7 +54,7 @@ Notable alternatives:
 - **Offline.** The whole screen is replaced by "Not available offline" and the
   core's reason: splitting a purchase into installments assigned to billing cycles
   is not implemented natively. See
-  [Offline mode]({{< relref "/docs/user-guide/offline-mode" >}}).
+  [Local mode]({{< relref "/docs/user-guide/local-mode" >}}).
 
 ## UC-23: Manage Recurring Commitments
 

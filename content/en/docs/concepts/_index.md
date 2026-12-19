@@ -90,7 +90,7 @@ open statement and is flagged as late-arriving.
 In the interface (UC-16), closing a statement asks for a confirmation stating
 that closing fixes its composition, and settling it is shown as a transfer
 between your own accounts, not as an expense. Card statements are one of the
-things desktop offline mode does not offer.
+things local mode does not offer.
 
 ### Investments
 
@@ -140,7 +140,7 @@ Deleting either leg deletes both.
   move together or neither does.
 - [API-BR-16](https://github.com/artur-rios/fortuna-api/blob/develop/docs/initial/Business%20Rules.md): the origin and the destination must be different accounts.
 
-Transfers are not available in desktop offline mode.
+Transfers are not available in local mode.
 
 ## Installments
 
@@ -155,7 +155,7 @@ remainder goes on the first installment, so 100.00 split three ways becomes
 - [API-BR-20](https://github.com/artur-rios/fortuna-api/blob/develop/docs/initial/Business%20Rules.md): installment amounts sum exactly to the purchase total, with any
   rounding remainder on the first installment.
 
-Installment purchases are not available in desktop offline mode.
+Installment purchases are not available in local mode.
 
 ## Recurring commitments
 
@@ -179,7 +179,7 @@ duplicate for you to resolve.
 The interface does not yet cover this. Managing recurring commitments (UC-23)
 has no screen and is an open issue; see the [Overview]({{< relref "/docs/overview" >}}).
 The API supports them, and recurring commitments are not materialized in desktop
-offline mode.
+local mode.
 
 ## Projections and committed obligations
 
@@ -199,7 +199,7 @@ the dates they fall due.
 - [UI-BR-11](https://github.com/artur-rios/fortuna-ui/blob/develop/docs/initial/Business%20Rules.md): the interface shows a projected or scheduled figure as visibly
   distinct from a recorded one, in every view that mixes them.
 
-Net position and projections are not available in desktop offline mode.
+Net position and projections are not available in local mode.
 
 ## Categories, tags, counterparties, budgets and goals
 
@@ -237,7 +237,7 @@ constraints are in the validation tables of the
 [API](https://github.com/artur-rios/fortuna-api/blob/develop/docs/initial/Business%20Rules.md)
 and [UI](https://github.com/artur-rios/fortuna-ui/blob/develop/docs/initial/Business%20Rules.md)
 Business Rules documents. Budget consumption and goal progress are not available
-in desktop offline mode.
+in local mode.
 
 ## Reconciliation
 
@@ -255,7 +255,7 @@ record that matched it.
 
 The raw imported record is never edited. Corrections are made on the transaction
 derived from it ([API-BR-24](https://github.com/artur-rios/fortuna-api/blob/develop/docs/initial/Business%20Rules.md)). Reconciliation is not available in desktop
-offline mode.
+local mode.
 
 ## Currencies and PTAX
 
@@ -352,7 +352,7 @@ A few details are worth knowing.
 - A Pluggy connection needs your current external-data-processing consent, or
   the request is refused with `403`. A connection is Active, may need
   reauthentication, and can be revoked, which is permanent for synchronization.
-- File imports and import retry are not available in desktop offline mode.
+- File imports and import retry are not available in local mode.
 
 ## Exports and attachments
 
@@ -370,7 +370,7 @@ locale you asked for.
 - [UI-BR-30](https://github.com/artur-rios/fortuna-ui/blob/develop/docs/initial/Business%20Rules.md): asynchronous work such as an import or an export never blocks the
   interface, survives navigating away, and its outcome stays findable.
 
-Data-set export is not available in desktop offline mode.
+Data-set export is not available in local mode.
 
 ### Attachments
 
@@ -391,7 +391,7 @@ it never keeps a password.
 - [UI-BR-20](https://github.com/artur-rios/fortuna-ui/blob/develop/docs/initial/Business%20Rules.md): the application authenticates only through the Fortuna API. The
   one exception is obtaining a Google ID token, which it hands to the API.
 
-A desktop local account is the exception, because offline there is no network to
+A local account is the exception, because in local mode there is no network to
 reach Heimdall over. It has no password reset and no email recovery. Recovery
 codes are issued once at creation, can each be used once, and cannot be shown
 again, so losing every code means losing the account.
@@ -400,10 +400,11 @@ again, so losing every code means losing the account.
   recovery, and its recovery codes are the only way back in.
 - [API-BR-37](https://github.com/artur-rios/fortuna-api/blob/develop/docs/initial/Business%20Rules.md): local-account data belongs to that installation and is never
   synchronized to a shared instance implicitly.
-- [UI-BR-25](https://github.com/artur-rios/fortuna-ui/blob/develop/docs/initial/Business%20Rules.md): desktop offline mode is available on Windows and Linux only, and
-  only where the installation provides a local core. It is never offered on the
-  web or on Android.
-- [UI-BR-26](https://github.com/artur-rios/fortuna-ui/blob/develop/docs/initial/Business%20Rules.md): outside desktop offline mode, a lost connection is reported as a
+- [UI-BR-25](https://github.com/artur-rios/fortuna-ui/blob/develop/docs/initial/Business%20Rules.md): local mode is available on Windows, Linux and Android,
+  where the installation provides a local core. It is the default for a new
+  installation there, and the app starts in the mode chosen for the
+  installation. It is not yet offered on the web.
+- [UI-BR-26](https://github.com/artur-rios/fortuna-ui/blob/develop/docs/initial/Business%20Rules.md): outside local mode, a lost connection is reported as a
   lost connection and never disguised by a cache.
 
 How the interface treats the session:
@@ -464,7 +465,7 @@ identifies its subject by an opaque reference rather than by name or address.
 ## Consent and data rights
 
 Fortuna is built to satisfy the GDPR and the LGPD. Who counts as the data
-controller depends on the deployment. In a self-hosted or desktop offline
+controller depends on the deployment. In a self-hosted or local mode
 installation you are your own controller, and on a shared instance the operator
 is the controller. The interface reflects that ([UI-BR-38](https://github.com/artur-rios/fortuna-ui/blob/develop/docs/initial/Business%20Rules.md)).
 

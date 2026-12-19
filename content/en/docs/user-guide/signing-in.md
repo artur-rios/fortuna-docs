@@ -11,8 +11,8 @@ to Heimdall, and the interface reaches it through Fortuna's own `/api/auth/*`
 routes; see [Signing in through Heimdall]({{< relref "/docs/architecture#signing-in-through-heimdall" >}}).
 The rules behind session handling are in
 [Concepts]({{< relref "/docs/concepts#identity-connected-and-local-accounts" >}}).
-The desktop local account used in offline mode is on the
-[Offline mode]({{< relref "/docs/user-guide/offline-mode" >}}) page.
+The local account used in local mode is on the
+[Local mode]({{< relref "/docs/user-guide/local-mode" >}}) page.
 
 Two things to know first. The interface never keeps a password: a credential is
 sent once and cleared from the form, and a failed attempt is retyped, not
@@ -22,7 +22,7 @@ who is registered.
 
 | Screen | Address |
 | --- | --- |
-| Set up your instance | `/setup` |
+| Where to keep your data | `/setup` |
 | Sign in | `/sign-in` |
 | Create an account | `/sign-up` |
 | Two-factor challenge (placeholder) | `/sign-in/two-factor` |
@@ -32,51 +32,52 @@ who is registered.
 
 ## UC-01: Configure the Instance and Mode
 
-The first time the application starts it needs to know which Fortuna instance to
-talk to. The setup screen, "Set up your instance", is the only screen reachable
-until that is settled.
+The first time the application starts it needs to know where to keep your data.
+The setup screen, "Where to keep your data", is the only screen reachable until
+that is settled.
 
-1. If the build already carries an instance address (a build-time setting; see
-   [Installation]({{< relref "/docs/installation" >}})), the application uses it
-   and goes on to sign-in. An address you saved on this device earlier replaces it.
-2. Otherwise the screen says "Fortuna keeps your data on the instance you name.
-   Enter its address to continue." and offers one field, "Instance address"
-   (the hint reads `https://fortuna.example`), and a **Connect** button.
-3. The application checks that you typed a full `http://` or `https://` address.
-   If not, it says "Enter a full address, including http:// or https:// — for
-   example https://fortuna.example." and sends nothing.
+1. If the build already carries an instance address (a build-time setting, which
+   the web build has; see [Installation]({{< relref "/docs/installation" >}})),
+   the application connects to it and goes on to sign-in. An address you saved on
+   this device earlier replaces it.
+2. Otherwise, on Windows, Linux and Android where the core loads, the screen
+   offers two choices. **Use this device only** comes first, under the words
+   "Your data stays on this device. No server, no network." **Connect to an
+   instance** comes second and opens one field, "Instance address" (the hint
+   reads `https://fortuna.example`), and a **Connect** button.
+3. For an instance, the application checks that you typed a full `http://` or
+   `https://` address. If not, it says "Enter a full address, including http:// or
+   https:// — for example https://fortuna.example." and sends nothing.
 4. It asks the instance who it is. If the instance cannot be reached, it says so,
    keeps you on the screen and does not save the address. If the instance speaks a
    different contract version than the application was built for, it refuses to
    continue and names both versions: "That instance speaks contract … and this
    application was built for …. Update whichever is older before continuing."
-5. On success the address is saved, the matching transport is chosen, and the
+5. On success the choice is saved, the matching transport is chosen, and the
    sign-in screen follows.
 
-**Desktop offline mode** needs Windows or Linux and a core library that loads.
+**Local mode** works on Windows, Linux and Android, in builds that carry the
+Fortuna core (release builds do).
 
-- **The button.** Wherever the core library loads, the setup screen offers **Use
-  this device only** under the words "Your data stays on this computer. No instance,
-  no network." Pressing it enters offline mode. It is never offered on the web or on
-  Android, nor on a desktop installation without the core library.
-- **When setup appears by itself.** A build with no instance address built in,
-  and not made for offline mode, goes to setup first. That holds for web and
-  Android builds as well as desktop ones. A signed-out user can also
-  open `/setup` directly on any build, and nothing in the router redirects it away
+- **It is the default.** On a new installation without a built-in instance
+  address, local mode is the default. The application remembers the mode chosen
+  for the installation and starts in it the next time.
+- **Changing your mind.** The local sign-in and create-account screens have a
+  **Use a server instead** link that opens setup. A signed-out user can also open
+  `/setup` directly on any build, and nothing in the router redirects it away
   while no one is signed in.
-- **A build made for offline mode** (`FORTUNA_TRANSPORT_FFI`, the route the
-  [Installation]({{< relref "/docs/installation#offline-mode-windows-and-linux" >}})
-  page takes) starts directly in offline mode when the core loads. The instance
-  counts as chosen, so setup is skipped and you go straight to sign-in.
-- **A build made for offline mode whose core will not load** does not start offline. If a built-in
-  instance address exists, it starts in connected mode at that address and setup is
-  not shown. If none is built in, it falls back to the setup screen, which says "This
-  installation carries the Fortuna core but it could not be loaded, so offline mode
-  is unavailable. Connect to an instance instead." and the connected path stays
-  available.
+- **The web.** A build that names a default instance, such as the web build,
+  connects to it. The web has no local mode yet, so **Use this device only** is
+  not offered there.
+- **A core that cannot be loaded.** If the mode remembered for the installation
+  is local but the core can no longer be loaded, the application shows setup with
+  a notice, and the connected path stays available.
+- **Android devices.** Local mode needs an arm64-v8a or x86_64 device. 32-bit
+  devices are not supported. The Android app is a direct APK download, not a
+  Google Play listing.
 
 The three modes are *Connected* (the address came from the build), *Self-hosted*
-(you typed the address on this screen) and *Desktop offline*. The difference you
+(you typed the address on this screen) and *Local* (data on this device). The difference you
 can see is on the Privacy screen, which names the data controller differently
 for each; see [Privacy and data rights]({{< relref "/docs/user-guide/data-rights" >}}).
 
@@ -110,7 +111,7 @@ Notable alternatives:
 
 The same screen carries three more links: **Continue with Google** (UC-05, only
 when Google sign-in is configured), **Forgotten your password?** (UC-09) and
-**New to Fortuna? Create an account** (UC-47, hidden in offline mode).
+**New to Fortuna? Create an account** (UC-47, not offered in local mode, where the local account has its own creation screen).
 
 ## UC-04: Complete a Two-Factor Challenge
 
@@ -160,8 +161,8 @@ a password account it will not link, the API's reason is shown.
 Unreleased in the UI changelog. It is not in the v1.0.0 release.
 
 **Screens:** Create an account, `/sign-up`, then Verify your email address,
-`/verify-email?token=…`. Not offered in offline mode, where the local account has
-its own creation path.
+`/verify-email?token=…`. Not offered in local mode, where the local account has
+its own creation screen.
 
 1. On the sign-in screen press **New to Fortuna? Create an account**.
 2. Enter a **Name** (at most 200 characters), an **Email address** (at most 256)
@@ -199,7 +200,7 @@ Notable alternatives:
 
 **Screens:** Recover your password, `/password-recovery`; Choose a new password,
 `/password-reset?token=…`; Verify your email address, `/verify-email?token=…`.
-Not available in offline mode, where a local account has no password reset.
+Not available in local mode, where a local account has no password reset.
 
 1. On the sign-in screen press **Forgotten your password?**.
 2. The screen says "Enter the address for your account and we will send a reset
@@ -243,8 +244,7 @@ before showing any screen that depends on it.
 - **The API rejects the token**, or the stored token cannot be read: it is
   discarded and you sign in again, with "The stored session could not be read.
   Please sign in again." for an unreadable one.
-- **Offline mode.** The core cannot verify a token at all, so a stored session is
-  discarded with the core's reason, and you sign in again.
+- **Local mode.** The core cannot verify a token at all, so a stored session is discarded with the core's reason, and you sign in again.
 
 The token is attached to requests that need it and is never put in an address
 ([UI-BR-16](https://github.com/artur-rios/fortuna-ui/blob/develop/docs/initial/Business%20Rules.md)).

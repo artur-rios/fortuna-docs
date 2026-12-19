@@ -609,10 +609,16 @@ Erase the Account; UC-45 View Instance Health (admin only).
 - No navigation rail/drawer/bar found in `lib/` (grep); in-app navigation is via screen buttons; the
   home route is a placeholder (see §10).
 
-### Offline mode user experience
-- Offered only on Windows/Linux when the core library loads; never on web/Android (U:BR BR-25; U:SRD FR-CF-04/05).
-- Sign-in paths: only local account offline; only identity-provider paths online (U:SRD FR-CF-07). No
-  sign-up offline: "Offline, the local account has its own creation path" (U:`lib/features/auth/ui/sign_in_screen.dart` comment line 179).
+### Local mode user experience
+- Offered on Windows, Linux and Android when the core library loads, and the default for a new installation in builds
+  that carry the core; the app remembers the mode chosen for the installation. The web connects to an instance and has
+  no local mode yet. Android: arm64-v8a and x86_64 only; the APK is a direct download.
+- Setup screen "Where to keep your data": "Use this device only" first, "Connect to an instance" second; the local
+  sign-in and create-account screens link back with "Use a server instead".
+- Sign-in paths: only local account in local mode; only identity-provider paths online (U:SRD FR-CF-07). No
+  sign-up in local mode: the local account has its own creation screen.
+- Attachments work in local mode with the same rules as on a server: PDF, JPEG or PNG, at most 10 MB, content matching
+  its type, file name at most 300 characters.
 - Local account: create (codes shown once, warned they cannot be shown again), sign in (same message for
   unknown name and wrong secret), recover with a code (states code spent and how many remain), no
   password reset — explains why (U:UCS UC-06…08).

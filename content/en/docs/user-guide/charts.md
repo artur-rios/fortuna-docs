@@ -18,7 +18,7 @@ drill-down is requested from the API
 and a chart element's value is read from the data behind it, never from where it was
 drawn. The sequence is drawn on the
 [Architecture]({{< relref "/docs/architecture#chart-drill-down" >}}) page. Charts are
-not available in desktop offline mode.
+not available in local mode.
 
 | Screen | Address |
 | --- | --- |
@@ -60,7 +60,7 @@ Notable alternatives:
   the remainder is a drillable element like the others (UC-37).
 - **Offline.** The whole screen is replaced by "Not available offline" and the
   core's reason: reports are not computed natively. See
-  [Offline mode]({{< relref "/docs/user-guide/offline-mode" >}}).
+  [Local mode]({{< relref "/docs/user-guide/local-mode" >}}).
 
 ## UC-37: Drill Into a Chart Aggregation
 

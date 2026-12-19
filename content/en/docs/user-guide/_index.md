@@ -48,7 +48,7 @@ One guard decides this for every address, however it was reached: a typed web
 address, a link, or a session restored at start (UC-46 below). Hiding a control
 is never the protection: the guard and the API both refuse.
 
-| Address | Signed out | Account owner (and the desktop offline user) | Instance administrator |
+| Address | Signed out | Account owner (and the local-mode user) | Instance administrator |
 | --- | --- | --- | --- |
 | `/setup`, `/sign-in`, `/sign-up`, `/sign-in/two-factor`, `/password-recovery`, `/password-reset`, `/verify-email` | Yes | Redirected away | Redirected away |
 | `/settings`, `/privacy` | Sent to sign in | Yes | Yes |
@@ -62,7 +62,7 @@ and
 The details:
 
 - Until an instance address has been chosen, every address sends you to
-  `/setup`, even the sign-in screen. A build made for desktop offline mode counts as
+  `/setup`, even the sign-in screen. A build made for local mode counts as
   chosen from the start and starts past setup, and so does a build with an instance
   address built in. A signed-out user can still open `/setup` by its address on any
   build.
@@ -135,7 +135,7 @@ redirects. Its alternatives, as built:
 | [Exports]({{< relref "/docs/user-guide/exports" >}}) | Exporting the transactions view as CSV, Excel or PDF. | UC-39 |
 | [Deleted records and the audit trail]({{< relref "/docs/user-guide/deleted-records-and-audit" >}}) | Restoring or permanently removing deleted records, reading the audit trail. | UC-40, 41 |
 | [Privacy and data rights]({{< relref "/docs/user-guide/data-rights" >}}) | Consents, the complete personal-data export, erasing the account. | UC-42, 43, 44 |
-| [Offline mode]({{< relref "/docs/user-guide/offline-mode" >}}) | What works without a network, what shows "Not available offline" and why, the desktop local account, and how the interface reaches the core. | UC-02, 06, 07, 08 |
+| [Local mode]({{< relref "/docs/user-guide/local-mode" >}}) | What works without a network, what shows "Not available offline" and why, the local account, attachments, and how the interface reaches the core. | UC-02, 06, 07, 08 |
 
 The 47 use cases are all placed: 46 on the pages above and UC-46 on this page.
 
@@ -151,7 +151,7 @@ is the whole list, and each item is explained on the page named.
 | UC-23, managing recurring commitments | No screen and no route. Issue [#24](https://github.com/artur-rios/fortuna-ui/issues/24). | [Installments and recurring commitments]({{< relref "/docs/user-guide/installments-and-recurring#uc-23-manage-recurring-commitments" >}}) |
 | UC-35, managing a transaction's attachments | No screen. Issue [#36](https://github.com/artur-rios/fortuna-ui/issues/36). | [Transactions and transfers]({{< relref "/docs/user-guide/transactions#uc-35-manage-a-transactions-attachments" >}}) |
 | UC-47, signing up | On the `develop` branch, not in the v1.0.0 release. | [Signing in]({{< relref "/docs/user-guide/signing-in#uc-47-sign-up" >}}) |
-| UC-10, managing two-factor, and UC-06, 07 and 08, the desktop local account | The screens are written and tested, but no route opens them and no screen links to them. | [Settings]({{< relref "/docs/user-guide/settings#uc-10-manage-two-factor-authentication" >}}), [Offline mode]({{< relref "/docs/user-guide/offline-mode#uc-06-create-a-desktop-local-account" >}}) |
+| UC-10, managing two-factor | The screen is written and tested, but no route opens it and no screen links to it. | [Settings]({{< relref "/docs/user-guide/settings#uc-10-manage-two-factor-authentication" >}}) |
 | UC-32, importing a file | The screen asks for the file only. The API also requires a target and, for a workbook, a column mapping. | [Imports and connections]({{< relref "/docs/user-guide/imports#uc-32-import-a-file" >}}) |
 | The home screen | A placeholder. | This page |
 | A navigation menu | Does not exist. | This page |

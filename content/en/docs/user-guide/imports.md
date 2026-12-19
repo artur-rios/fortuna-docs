@@ -18,7 +18,7 @@ parse, transform, filter or repair it
 ([UI-BR-28](https://github.com/artur-rios/fortuna-ui/blob/develop/docs/initial/Business%20Rules.md)).
 A raw imported record can never be edited, because it is the evidence the import is
 reconciled against, so you correct the transaction it produced instead. And file
-imports are not available in desktop offline mode; connections are not offered there
+imports are not available in local mode; connections are not offered there
 either.
 
 | Screen | Address |
@@ -31,7 +31,7 @@ either.
 
 ## UC-30: Connect an Institution
 
-**Screen:** Data sources, `/sources`. Not offered in desktop offline mode.
+**Screen:** Data sources, `/sources`. Not offered in local mode.
 
 1. The screen lists the data sources the instance supports. Each shows its name and
    an icon for a file source or a network source. A source that cannot be used in
@@ -102,7 +102,7 @@ Notable alternatives:
 
 ## UC-32: Import a File
 
-**Screen:** Import a file, `/imports/new`. Not available in desktop offline mode,
+**Screen:** Import a file, `/imports/new`. Not available in local mode,
 where the screen is replaced by "Not available offline" and the core's reason: there
 is no native workbook or PDF parser.
 
@@ -163,7 +163,7 @@ after they finish.
 Notable alternatives:
 
 - **A job fails.** The card shows the reason (or "The import failed.") and **Retry
-  this import**. In offline mode, where retry is not available, a "Not available
+  this import**. In local mode, where retry is not available, a "Not available
   offline" line shows instead.
 - **Some rows were rejected.** The card says "Some rows landed and some did not. The
   rows that failed did not stop the others." A partial import is never reported as a

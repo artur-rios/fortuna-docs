@@ -9,7 +9,7 @@ description: >
 This page shows how the parts of Fortuna fit together. It has five views: the
 components, the two deployment modes, the import pipeline, signing in through
 Heimdall, and the drill-down from a chart to the transactions behind it. A list
-of what desktop offline mode cannot do yet closes the page.
+of what local mode cannot do yet closes the page.
 
 The terms used here (holdings, statements, projections, source contract,
 PTAX) are explained on the [Concepts]({{< relref "/docs/concepts" >}}) page, and
@@ -199,7 +199,7 @@ migrations: it is a second implementation of the same contract.
   No Rust panic crosses the boundary, and calls are safe from background threads.
 - **Not everything is implemented.** Of the 115 route functions, 26 are exported
   but answer `501`, and 30 of the API's 145 operations are not exported at all.
-  [What offline mode does not support yet](#what-offline-mode-does-not-support-yet)
+  [What local mode does not support yet](#what-local-mode-does-not-support-yet)
   lists them. The function `fortuna_capabilities` reports the split, so a client
   can ask before it calls.
 
@@ -217,7 +217,7 @@ Both carry the same JSON bodies and envelope, so the same generated models serve
 both. FFI calls run on a worker isolate, so a slow database call never blocks the
 interface. The library is looked up beside the executable first and then under
 `native/windows` or `native/linux`; whether the library loads, not whether the
-file exists, decides if offline mode is offered at all. The UI also checks the
+file exists, decides if local mode is offered at all. The UI also checks the
 API's contract version, the `v1` in `info.version` of the OpenAPI document, and
 treats a mismatch as an incompatible server.
 
@@ -282,16 +282,16 @@ Traefik, on `http://localhost:8083`. The [Installation]({{< relref "/docs/instal
 [Operations]({{< relref "/docs/operations" >}}) sections cover the commands and the
 settings.
 
-### Desktop offline
+### Local mode
 
-Desktop offline mode puts everything on one machine. The Flutter app loads the
+Local mode puts everything on one device. The Flutter app loads the
 native core as a library and calls it directly, and the core keeps its data in a
 SQLite file. There is no server, no network, no Heimdall, no Pluggy and no
 rate source.
 
 ```mermaid
 flowchart LR
-    subgraph machine["One Windows or Linux machine"]
+    subgraph machine["One Windows, Linux or Android device"]
         app["Fortuna UI<br/>desktop app"]
         lib["fortuna_core.dll<br/>or libfortuna_core.so"]
         file[("SQLite file<br/>native_ tables")]
@@ -303,18 +303,25 @@ flowchart LR
     machine ~~~ off
 ```
 
-- Offline mode is offered only on Windows and Linux, and only where the core
-  library actually loads. It is never offered on the web or on Android
+- Local mode is offered on Windows, Linux and Android, where the core library
+  actually loads, and it is the default for a new installation. The app remembers
+  the mode chosen for the installation. A build that names a default instance
+  connects to it instead, which is how the web build starts: the web has no local
+  mode yet
   ([UI-BR-25]({{< relref "/docs/concepts#identity-connected-and-local-accounts" >}})).
+- On Android the core supports arm64-v8a and x86_64 devices, not 32-bit ones.
+- Attachments work, with the same rules as on a server: PDF, JPEG or PNG only, at
+  most 10 MB, content that matches the type, and a file name of at most 300
+  characters.
 - The database path is set at build time with `FORTUNA_DB_PATH`, and it must
   always be passed. The UI's specification says it defaults to beside the
   executable, so that a portable copy of the folder keeps its data, but the code
   does not do that: it passes the core an empty path, which the core rejects with
-  `400`. See [Offline mode]({{< relref "/docs/installation#offline-mode-windows-and-linux" >}}).
+  `400`. See [Local mode]({{< relref "/docs/installation#local-mode-windows-linux-and-android" >}}).
 - The user signs in with a local account that Fortuna owns, because there is no
   network to reach Heimdall over. See
-  [Offline: the local account](#offline-the-local-account), which also says what
-  the interface does not yet offer for it.
+  [Local mode: the local account](#local-mode-the-local-account), which describes the screens that
+  open it.
 
 The API can also run on SQLite on its own, as an alternative local deployment,
 by setting `FORTUNA_DATA_DATABASETYPE` to `SQLite`. That is still the .NET API
@@ -397,7 +404,7 @@ What the diagram shows:
    [Imports and connections]({{< relref "/docs/user-guide/imports#uc-32-import-a-file" >}}).
 
 A job that failed can be retried. The retry treats whatever the earlier attempt
-already imported as a duplicate, so nothing is imported twice. In desktop offline
+already imported as a duplicate, so nothing is imported twice. In local mode
 mode, file imports and retries are not available.
 
 ## Signing in through Heimdall
@@ -466,9 +473,9 @@ for what a client system needs, and
 [Heimdall architecture](https://docs.artur-rios.tech/heimdall-docs/docs/architecture/)
 for how Heimdall is built.
 
-### Offline: the local account
+### Local mode: the local account
 
-Offline, there is no Heimdall to reach, so a desktop installation has its own
+In local mode there is no Heimdall to reach, so an installation has its own
 identity. This is the one case in which Fortuna manages a user itself. The local
 account lives in the native core and never leaves the machine
 ([API-BR-36 and API-BR-37]({{< relref "/docs/concepts#identity-connected-and-local-accounts" >}})).
@@ -500,7 +507,7 @@ sequenceDiagram
 
 - The token is opaque. The core stores only its SHA-256 hash, the token expires
   after the configured lifetime, and every token is invalidated when the core
-  shuts down. A stored session that the core cannot verify offline is discarded.
+  shuts down. A stored session that the core cannot verify is discarded.
 - A local account has no password reset and no email recovery. A recovery code is
   the only way back into the account if the secret is lost
   ([UC-08, API-BR-36]({{< relref "/docs/concepts#identity-connected-and-local-accounts" >}})).
@@ -508,18 +515,9 @@ sequenceDiagram
   once. Using one spends it, the UI says how many remain, and after the user sets a
   new secret it offers to regenerate the set. If every code is spent, the account
   cannot be recovered.
-- The connected sign-up flow does not apply offline. A local account is made
+- The connected sign-up flow does not apply in local mode. A local account is made
   through its own creation path, shown above.
 
-{{% alert title="The interface does not reach these screens yet" color="warning" %}}
-The sequence above is what the core and the UI's local-account screens are built
-to do. The screens for creating a local account, signing in to it and recovering
-it (UC-06, UC-07 and UC-08) exist and have tests, but no route registers or
-opens them, and no screen links to them. In the code as it stands, a person
-cannot create or use a local account from the interface. See
-[Offline mode]({{< relref "/docs/user-guide/offline-mode#uc-06-create-a-desktop-local-account" >}})
-in the [User guide]({{< relref "/docs/user-guide" >}}).
-{{% /alert %}}
 
 ## Chart drill-down
 
@@ -573,15 +571,15 @@ sequenceDiagram
   read, the UI groups the smallest into a remainder, and selecting it expands it
   like any other element.
 
-Charts are not available in desktop offline mode, because the native core does not
+Charts are not available in local mode, because the native core does not
 compute reports. See the next section.
 
-## What offline mode does not support yet
+## What local mode does not support yet
 
 The native core does not implement everything the API does. Rather than offer
 these features and then refuse, the UI shows them as **Not available offline**,
 with the core's reason. The UI reads the core's list of unavailable operations
-once, when offline mode starts. If a call still reaches the core and gets `501`,
+once, when local mode starts. If a call still reaches the core and gets `501`,
 the UI shows the reason and offers no retry, because it would fail the same way
 again.
 
@@ -626,7 +624,7 @@ A few more points complete the picture.
   [#201](https://github.com/artur-rios/fortuna-api/issues/201) (generic records
   are stored without validation) follow the native core's remaining work.
 - **A short version** of this list is on the
-  [Overview]({{< relref "/docs/overview#desktop-offline-mode-is-partial" >}}) page.
+  [Overview]({{< relref "/docs/overview#local-mode-is-partial" >}}) page.
 
 The machine-readable list is the `fortuna_capabilities` function: it reports the
 implemented operations under `operations`, the exported-but-unimplemented ones
