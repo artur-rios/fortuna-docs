@@ -20,27 +20,30 @@ transfer is, how installments are split, what consent covers) see
 [Concepts]({{< relref "/docs/concepts" >}}). For how the interface reaches the
 API or the native core, see [Architecture]({{< relref "/docs/architecture" >}}).
 
-## There is no menu
+## Finding your way around
 
-**The interface has no navigation menu and no home dashboard.** This is how the
-code stands, not a design choice the guide is working around.
+Every signed-in screen sits inside the navigation for your role, on every
+platform, so no screen needs its address typed.
 
-- The home screen, at the address `/`, is a placeholder. It shows a screen
-  titled "Overview" with the text "/ is routed and guarded. Its screen is
-  UC-38." and a sign-out button. The net position, projections and obligations
-  that UC-38 describes live on their own screen, covered in
-  [Projections]({{< relref "/docs/user-guide/projections" >}}).
-- The code contains no navigation rail, drawer or bar. Screens link to a few of
-  their neighbours: the transactions grid opens a transaction and the record
-  form, a credit card opens its statements, an import job opens its records, and
-  the "set up X first" notices link to accounts, cards or categories.
-- Most screens have no link pointing to them from any other screen. On the web
-  you open them by typing their address after the instance's address. The code
-  contains no control that opens them on Windows, Linux or Android. This is a
-  gap in the application as built.
+- **A wide window** (840 pixels and wider) keeps the whole list open in a drawer
+  beside the screen.
+- **A narrow window or a phone** shows the first four destinations in a bar at
+  the bottom, and the rest under **More**, which opens the whole list.
+- **An account owner** (and the local-mode user) sees Overview, Transactions,
+  Recurring, Accounts, Credit cards, Investments, Insight, Budgets, Goals,
+  Categories, Labels, Imports, Connections, Data sources, Deleted records, Audit
+  trail, Settings and Privacy.
+- **An instance administrator** sees Instance health, Settings and Privacy.
+- **The home screen**, Overview at the address `/`, is the
+  [Projections]({{< relref "/docs/user-guide/projections" >}}) screen: net
+  position, projected balance and committed obligations.
 
-Each page in this guide therefore names the **address** of every screen it
-describes, for example `/accounts`. Treat the address as the screen's name.
+Screens also link to their neighbours: the transactions grid opens a transaction
+and the record form, a credit card opens its statements, an import job opens its
+records, and the "set up X first" notices link to accounts, cards or categories.
+
+Each page in this guide also names the **address** of every screen it describes,
+for example `/accounts`, which is what a web browser shows and a link can open.
 
 ## Who can reach what
 
@@ -126,7 +129,7 @@ redirects. Its alternatives, as built:
 | [Settings, two-factor and instance health]({{< relref "/docs/user-guide/settings" >}}) | Theme, locale and display currency, two-factor management, the administrator's health screen. | UC-10, 13, 45 |
 | [Accounts, cards and investments]({{< relref "/docs/user-guide/holdings" >}}) | Financial accounts, credit cards and their statements, investments and their movements and valuations. | UC-14 to 18 |
 | [Transactions and transfers]({{< relref "/docs/user-guide/transactions" >}}) | Recording, correcting and deleting transactions, transfers, reconciliation, attachments. | UC-19, 20, 21, 24, 35 |
-| [Installments and recurring commitments]({{< relref "/docs/user-guide/installments-and-recurring" >}}) | Installment purchases, and the recurring commitments screen that does not exist yet. | UC-22, 23 |
+| [Installments and recurring commitments]({{< relref "/docs/user-guide/installments-and-recurring" >}}) | Installment purchases, and the recurring commitments screen. | UC-22, 23 |
 | [Spreadsheet]({{< relref "/docs/user-guide/spreadsheet" >}}) | The filterable, sortable, paged transactions grid. | UC-25 |
 | [Categories, tags, budgets and goals]({{< relref "/docs/user-guide/organizing" >}}) | The category tree, tags and counterparties, budgets, goals. | UC-26 to 29 |
 | [Imports and connections]({{< relref "/docs/user-guide/imports" >}}) | Data sources, connecting an institution, importing a file, following a job, reviewing imported records. | UC-30 to 34 |
@@ -141,19 +144,15 @@ The 47 use cases are all placed: 46 on the pages above and UC-46 on this page.
 
 ## What is not built or not released
 
-The UI README named UC-04, UC-23 and UC-35 as the use cases that remain. UC-35
-(attachments) is now built, in the unreleased local-mode work. Reading the code turned up more. This table
-is the whole list, and each item is explained on the page named.
+The UI README named UC-04, UC-23 and UC-35 as the use cases that remain. All
+three are now built: UC-04 and UC-23 on the `develop` branch, UC-35
+(attachments) in the unreleased local-mode work. Reading the code turned up more.
+This table is the whole list, and each item is explained on the page named.
 
 | Item | State | Page |
 | --- | --- | --- |
-| UC-04, completing a two-factor challenge at sign-in | Unfinished. The route shows a placeholder. Issue [#5](https://github.com/artur-rios/fortuna-ui/issues/5). | [Signing in]({{< relref "/docs/user-guide/signing-in#uc-04-complete-a-two-factor-challenge" >}}) |
-| UC-23, managing recurring commitments | No screen and no route. Issue [#24](https://github.com/artur-rios/fortuna-ui/issues/24). | [Installments and recurring commitments]({{< relref "/docs/user-guide/installments-and-recurring#uc-23-manage-recurring-commitments" >}}) |
 | UC-47, signing up | On the `develop` branch, not in the v1.0.0 release. | [Signing in]({{< relref "/docs/user-guide/signing-in#uc-47-sign-up" >}}) |
-| UC-10, managing two-factor | The screen is written and tested, but no route opens it and no screen links to it. | [Settings]({{< relref "/docs/user-guide/settings#uc-10-manage-two-factor-authentication" >}}) |
 | UC-32, importing a file | The screen asks for the file only. The API also requires a target and, for a workbook, a column mapping. | [Imports and connections]({{< relref "/docs/user-guide/imports#uc-32-import-a-file" >}}) |
-| The home screen | A placeholder. | This page |
-| A navigation menu | Does not exist. | This page |
 
 ## Sources
 

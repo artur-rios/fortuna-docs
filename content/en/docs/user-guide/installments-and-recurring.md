@@ -3,7 +3,7 @@ title: Installments and recurring commitments
 linkTitle: Installments and recurring
 weight: 50
 description: >
-  Recording a purchase split into installments on a card, and the recurring commitments screen, which does not exist yet.
+  Recording a purchase split into installments on a card, and managing the recurring commitments that record transactions on a schedule.
 ---
 
 Two kinds of money movement are spread over time. An **installment purchase** is
@@ -16,7 +16,7 @@ including how an installment total is split and what a recurring rule is, are in
 | Screen | Address |
 | --- | --- |
 | Record an installment purchase | `/installments/new` |
-| Recurring commitments | none: not built |
+| Recurring commitments | `/recurring` |
 
 ## UC-22: Record an Installment Purchase
 
@@ -57,32 +57,43 @@ Notable alternatives:
 
 ## UC-23: Manage Recurring Commitments
 
-**Not built.** This use case is open as issue
-[#24](https://github.com/artur-rios/fortuna-ui/issues/24). There is no screen and no
-route for it in the application's route table.
+**Screen:** Recurring, `/recurring`, under **Recurring** in the navigation. It
+lists the recurring commitments as rules ("Rules that record transactions on a
+schedule. What they have recorded is with your other transactions."), each with
+its schedule, its next date and how far it has recorded. The transactions a rule
+produced are not listed here; they are with your other transactions.
 
-What that means for you today:
+1. Press **New rule** (or **Define a recurring commitment** while there is none).
+   Without an account or card, or without a category, the screen says "Set up …
+   first" and links to accounts or categories instead.
+2. Enter the **Amount** and choose the direction, the **Account or card**, the
+   **Category** and **How often**, one of the frequencies the API recognizes.
+3. Choose the start date (**Choose when it starts**) and, if it ends, an end date,
+   which cannot be before the start ("The end date cannot be before the start
+   date."). **Description (optional)** and **Counterparty (optional)** describe it.
+4. Press **Create** (**Save** when editing). A new rule says "Recurring
+   commitment defined."
 
-- You cannot define, change, list or delete a recurring commitment in the
-  interface. The API supports recurring transactions; the interface does not yet
-  expose them.
-- A future-dated movement cannot be recorded as a transaction either. The record
-  form refuses a date more than one day ahead and tells you that a future movement
-  is "a recurring commitment or a projection, not a transaction that has happened".
-- The API builds its projections from recurring commitments, among other things;
-  the Projections screen shows the result, not the rules. See
-  [Projections]({{< relref "/docs/user-guide/projections" >}}).
+Changing and deleting a rule:
 
-The specification describes the intended behavior: a list of rules, each shown as a
-rule with its schedule; a form for an amount, a direction, an account, a category, a
-frequency, a start date and an optional end date; and statements that editing a rule
-affects future occurrences only and that materialized ones keep what they recorded.
-None of that can be used yet.
+- **An edit** says, before you save it, "Changes apply from the next occurrence.
+  Transactions already recorded keep what they recorded."
+- **A deletion** asks "Delete this recurring commitment?" and says the
+  transactions it already recorded are kept; once done: "Deleted. Transactions it
+  recorded were not changed."
+- **A rule that is gone**, deleted elsewhere, reads as not found.
+
+A future-dated movement is still not a transaction: the record form refuses a
+date more than one day ahead and tells you that a future movement is "a recurring
+commitment or a projection, not a transaction that has happened". The API builds
+its projections from recurring commitments, among other things; see
+[Projections]({{< relref "/docs/user-guide/projections" >}}).
 
 ## Sources
 
 This page is written from the interface's
 [Use Case Specification](https://github.com/artur-rios/fortuna-ui/blob/develop/docs/requirements/Use%20Case%20Specification%20Document.md)
 (UC-22, UC-23), checked against the code in
-[`lib/features/transactions`](https://github.com/artur-rios/fortuna-ui/tree/develop/lib/features/transactions)
+[`lib/features/transactions`](https://github.com/artur-rios/fortuna-ui/tree/develop/lib/features/transactions),
+[`lib/features/recurring`](https://github.com/artur-rios/fortuna-ui/tree/develop/lib/features/recurring)
 and the [route table](https://github.com/artur-rios/fortuna-ui/blob/develop/lib/app/routes.dart).

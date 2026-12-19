@@ -153,26 +153,14 @@ no longer matches. This site follows GitHub.
 
 The UI README describes its own state as specification complete with
 implementation under way, and named UC-04, UC-23 and UC-35 as the use cases
-that remain. UC-35 (attachments) is now built, in the unreleased local-mode work. Here is what that
-means in practice.
+that remain. All three are now built: UC-04 (completing a two-factor challenge
+at sign-in) and UC-23 (the Recurring screen) on the `develop` branch, UC-35
+(attachments) in the unreleased local-mode work. Every signed-in screen is
+reachable from the navigation, a drawer in a wide window and a bottom bar with
+**More** on a phone; see
+[Finding your way around]({{< relref "/docs/user-guide#finding-your-way-around" >}})
+in the [User guide]({{< relref "/docs/user-guide" >}}). What remains:
 
-- **UC-04, completing a two-factor challenge at sign-in, is unfinished.** The
-  route exists, but it shows a placeholder screen. See issue
-  [#5](https://github.com/artur-rios/fortuna-ui/issues/5).
-- **UC-23, managing recurring commitments, has no screen.** No route for it
-  exists yet. See issue [#24](https://github.com/artur-rios/fortuna-ui/issues/24).
-- **The home screen is a placeholder.** The route `/` shows a screen titled
-  Overview that is marked as implemented by UC-38; it is not a dashboard.
-- **There is no navigation menu in the code yet.** Most screens have no link
-  from any other screen, so on the web they are opened by typing their address,
-  and the code has no control that opens them on Windows, Linux or Android. See
-  [There is no menu]({{< relref "/docs/user-guide#there-is-no-menu" >}}) in the
-  [User guide]({{< relref "/docs/user-guide" >}}).
-- **Two-factor management has no route.**
-  The screen for managing two-factor authentication (UC-10) is written and
-  tested, but no route opens it and no screen links to it. See
-  [Settings]({{< relref "/docs/user-guide/settings#uc-10-manage-two-factor-authentication" >}})
-  in the [User guide]({{< relref "/docs/user-guide" >}}).
 - **The file-import screen sends only the file.** The API also requires a target
   and, for a workbook, a column mapping. See
   [Imports and connections]({{< relref "/docs/user-guide/imports#uc-32-import-a-file" >}})
