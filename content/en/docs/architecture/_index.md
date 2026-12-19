@@ -292,7 +292,7 @@ rate source.
 ```mermaid
 flowchart LR
     subgraph machine["One Windows, Linux or Android device"]
-        app["Fortuna UI<br/>desktop app"]
+        app["Fortuna UI<br/>app"]
         lib["fortuna_core.dll<br/>or libfortuna_core.so"]
         file[("SQLite file<br/>native_ tables")]
         app -->|"dart:ffi, from a worker isolate"| lib
@@ -313,11 +313,11 @@ flowchart LR
 - Attachments work, with the same rules as on a server: PDF, JPEG or PNG only, at
   most 10 MB, content that matches the type, and a file name of at most 300
   characters.
-- The database path is set at build time with `FORTUNA_DB_PATH`, and it must
-  always be passed. The UI's specification says it defaults to beside the
-  executable, so that a portable copy of the folder keeps its data, but the code
-  does not do that: it passes the core an empty path, which the core rejects with
-  `400`. See [Local mode]({{< relref "/docs/installation#local-mode-windows-linux-and-android" >}}).
+- The database path can be set at build time with `FORTUNA_DB_PATH`. When it is
+  empty, the app resolves it before starting the core, which needs a real path:
+  `fortuna.db` beside the executable on Windows and Linux, so a portable copy of the
+  folder keeps its data, and `fortuna.db` in the app's documents directory on
+  Android, which survives an update of the app. See [Local mode]({{< relref "/docs/installation#local-mode-windows-linux-and-android" >}}).
 - The user signs in with a local account that Fortuna owns, because there is no
   network to reach Heimdall over. See
   [Local mode: the local account](#local-mode-the-local-account), which describes the screens that

@@ -141,15 +141,15 @@ The 47 use cases are all placed: 46 on the pages above and UC-46 on this page.
 
 ## What is not built or not released
 
-The UI README names UC-04, UC-23 and UC-35 as the use cases that remain, and
-GitHub agrees: their issues are open. Reading the code turned up more. This table
+The UI README named UC-04, UC-23 and UC-35 as the use cases that remain. UC-35
+(attachments) is now built, in the unreleased local-mode work, so the open ones are UC-04 and
+UC-23. Reading the code turned up more. This table
 is the whole list, and each item is explained on the page named.
 
 | Item | State | Page |
 | --- | --- | --- |
 | UC-04, completing a two-factor challenge at sign-in | Unfinished. The route shows a placeholder. Issue [#5](https://github.com/artur-rios/fortuna-ui/issues/5). | [Signing in]({{< relref "/docs/user-guide/signing-in#uc-04-complete-a-two-factor-challenge" >}}) |
 | UC-23, managing recurring commitments | No screen and no route. Issue [#24](https://github.com/artur-rios/fortuna-ui/issues/24). | [Installments and recurring commitments]({{< relref "/docs/user-guide/installments-and-recurring#uc-23-manage-recurring-commitments" >}}) |
-| UC-35, managing a transaction's attachments | No screen. Issue [#36](https://github.com/artur-rios/fortuna-ui/issues/36). | [Transactions and transfers]({{< relref "/docs/user-guide/transactions#uc-35-manage-a-transactions-attachments" >}}) |
 | UC-47, signing up | On the `develop` branch, not in the v1.0.0 release. | [Signing in]({{< relref "/docs/user-guide/signing-in#uc-47-sign-up" >}}) |
 | UC-10, managing two-factor | The screen is written and tested, but no route opens it and no screen links to it. | [Settings]({{< relref "/docs/user-guide/settings#uc-10-manage-two-factor-authentication" >}}) |
 | UC-32, importing a file | The screen asks for the file only. The API also requires a target and, for a workbook, a column mapping. | [Imports and connections]({{< relref "/docs/user-guide/imports#uc-32-import-a-file" >}}) |

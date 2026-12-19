@@ -178,8 +178,7 @@ duplicate for you to resolve.
 
 The interface does not yet cover this. Managing recurring commitments (UC-23)
 has no screen and is an open issue; see the [Overview]({{< relref "/docs/overview" >}}).
-The API supports them, and recurring commitments are not materialized in desktop
-local mode.
+The API supports them, and recurring commitments are not materialized in local mode.
 
 ## Projections and committed obligations
 
@@ -377,8 +376,10 @@ Data-set export is not available in local mode.
 An attachment is a receipt or document filed against a transaction. The
 instance's operator sets limits on size and content type. The stored file is
 kept when the transaction is soft-deleted and removed when it is hard-deleted.
-The API supports attachments, but the interface does not yet: managing a
-transaction's attachments (UC-35) is an open issue.
+Only PDF, JPEG and PNG files are accepted, at most 10 MB, with content that
+matches the type and a file name of at most 300 characters. The transaction
+screen has an Attachments card to add, download and remove them, in local mode as
+well as against an instance (UC-35).
 
 ## Identity: connected and local accounts
 
@@ -396,7 +397,7 @@ reach Heimdall over. It has no password reset and no email recovery. Recovery
 codes are issued once at creation, can each be used once, and cannot be shown
 again, so losing every code means losing the account.
 
-- [API-BR-36](https://github.com/artur-rios/fortuna-api/blob/develop/docs/initial/Business%20Rules.md): a desktop local account has no password reset and no email
+- [API-BR-36](https://github.com/artur-rios/fortuna-api/blob/develop/docs/initial/Business%20Rules.md): a local account has no password reset and no email
   recovery, and its recovery codes are the only way back in.
 - [API-BR-37](https://github.com/artur-rios/fortuna-api/blob/develop/docs/initial/Business%20Rules.md): local-account data belongs to that installation and is never
   synchronized to a shared instance implicitly.

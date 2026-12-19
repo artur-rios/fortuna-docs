@@ -43,9 +43,13 @@ any part of Fortuna.
 
 The UI's Operations & Infrastructure Document describes a Windows installer and
 portable archive, and a Linux installer, that would carry the core library and
-the SQLite file. The UI's `build.yml` workflow does not build them: its header
-says the packaging waits on the core library existing. So the desktop packages
-are planned, not delivered.
+the SQLite file. Those installers are not built. What the UI's release build
+produces instead, in the unreleased local-mode work, is a Linux archive and an
+Android APK that ship the Fortuna core (`libfortuna_core.so`, in the APK under
+`lib/<abi>/`), and a Windows zip built by the `Release Windows` workflow with
+`fortuna_core.dll` beside the executable. The release build fails if the APK or
+the Linux archive comes out without the core. The APK is a direct download, not a
+Google Play listing.
 
 What you can get today:
 
@@ -398,7 +402,7 @@ compiled into the build, so they are **public**: never put a secret in one.
 | `FORTUNA_API_BASE_URL` | The default API. Empty or absent, the app starts at its setup screen and asks for an address. The address a user types there is stored on the device and overrides this one. |
 | `FORTUNA_GOOGLE_CLIENT_ID` | The Google OAuth client id. Empty, Google sign-in is hidden. |
 | `FORTUNA_TRANSPORT_FFI` | `true` builds in local mode (the core in process), the default for a new installation. Absent or `false`, the UI uses HTTP. |
-| `FORTUNA_DB_PATH` | Local mode only: where the SQLite database file lives. |
+| `FORTUNA_DB_PATH` | Local mode only: where the SQLite database file lives. Optional: empty means `fortuna.db` beside the executable on Windows and Linux, and in the app's documents directory on Android. |
 
 A connected UI signs in through Fortuna's `/api/auth/*`, which signs in with
 Heimdall, so a connected run needs an API that
@@ -491,10 +495,12 @@ core library next to the UI, which release builds already carry.
    flutter run -d windows --dart-define=FORTUNA_TRANSPORT_FFI=true --dart-define=FORTUNA_DB_PATH=/absolute/path/to/fortuna.db
    ```
 
-   Replace `windows` with `linux`. **Always pass `FORTUNA_DB_PATH`.** The
-   UI's Operations & Infrastructure Document says it defaults to beside the
-   executable, but the code passes the core an empty path when it is unset, and
-   the core answers `400` to an empty path.
+   Replace `windows` with `linux`. `FORTUNA_DB_PATH` is optional. When it is
+   empty, the app resolves a default before it starts the core: `fortuna.db`
+   beside the executable on Windows and Linux, so a portable copy of the folder
+   keeps its data, and `fortuna.db` in the app's documents directory on Android,
+   which an update of the app keeps (the executable's directory there is the
+   read-only installation).
 4. The core creates the database file and its folder when it first starts.
 
 Local mode is the default for a new installation on Windows, Linux and Android, in

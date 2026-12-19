@@ -77,7 +77,7 @@ is the place to find them.
 | `POST /api/auth/password-reset` | Set a new password with a reset token. | Yes |
 | `POST /api/auth/register` | Register a connected identity. | Yes |
 | `POST /api/auth/verify-email` | Verify an address, or confirm a sign-up. | Yes |
-| `POST /api/local-accounts` | Create the desktop local account. | No |
+| `POST /api/local-accounts` | Create the local account. | No |
 | `POST /api/local-accounts/authenticate` | Sign in to the local account. | Yes |
 | `POST /api/local-accounts/recover` | Spend a recovery code to regain access. | Yes |
 | `POST /api/local-accounts/password-reset` | Always refuses with `404`: a local account has no password reset. With local authentication on, the message is `PasswordResetUnavailable`. | No |
@@ -273,7 +273,7 @@ and the second removes a record that is already soft-deleted.
 | Imports | 2 | Import an Excel workbook or a PDF statement (multipart upload). |
 | InstallmentPlans | 4 | Create, read, delete and restore an installment plan. |
 | Investments | 10 | Investments: the usual lifecycle, movements, and valuations (list and record). |
-| LocalAccounts | 5 | The desktop local account: create, authenticate, recover, regenerate recovery codes, and a password reset that always refuses. |
+| LocalAccounts | 5 | The local account: create, authenticate, recover, regenerate recovery codes, and a password reset that always refuses. |
 | Me | 7 | The caller's profile, processing consents, personal-data export, and self-erasure. |
 | Projections | 2 | Cash-flow and committed-obligation projections. |
 | RecurringTransactions | 6 | Recurring transactions: the usual lifecycle plus materializing due occurrences. |

@@ -152,8 +152,8 @@ no longer matches. This site follows GitHub.
 ### What the interface does not cover yet
 
 The UI README describes its own state as specification complete with
-implementation under way, and names UC-04, UC-23 and UC-35 as the use cases
-that remain. GitHub agrees: those three issues are open. Here is what that
+implementation under way, and named UC-04, UC-23 and UC-35 as the use cases
+that remain. UC-35 (attachments) is now built, in the unreleased local-mode work; UC-04 and UC-23 are still open. Here is what that
 means in practice.
 
 - **UC-04, completing a two-factor challenge at sign-in, is unfinished.** The
@@ -161,9 +161,6 @@ means in practice.
   [#5](https://github.com/artur-rios/fortuna-ui/issues/5).
 - **UC-23, managing recurring commitments, has no screen.** No route for it
   exists yet. See issue [#24](https://github.com/artur-rios/fortuna-ui/issues/24).
-- **UC-35, managing a transaction's attachments, is open.** The UI has no
-  attachment screen yet. See issue
-  [#36](https://github.com/artur-rios/fortuna-ui/issues/36).
 - **The home screen is a placeholder.** The route `/` shows a screen titled
   Overview that is marked as implemented by UC-38; it is not a dashboard.
 - **There is no navigation menu in the code yet.** Most screens have no link
