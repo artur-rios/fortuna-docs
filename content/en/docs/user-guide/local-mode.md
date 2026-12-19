@@ -16,13 +16,21 @@ for the installation and starts in it. The web has no local mode yet: it connect
 to an instance. How it is built is on the
 [Architecture]({{< relref "/docs/architecture#local-mode" >}})
 page, and how to build and start it is in
-[Installation]({{< relref "/docs/installation#local-mode-windows-linux-and-android" >}}). You
-get into it from the setup screen, "Where to keep your data", which offers **Use
-this device only** first and **Connect to an instance** second (see
+[Installation]({{< relref "/docs/installation#local-mode-windows-linux-and-android" >}}). A
+new installation starts in it where the core loads. From a server you get back to
+it with **Use this device only**, on the server sign-in or on the setup screen,
+"Where to keep your data", which offers it first and **Connect to an instance**
+second (see
 [Signing in]({{< relref "/docs/user-guide/signing-in#uc-01-configure-the-instance-and-mode" >}})).
 
 On Android, local mode runs on arm64-v8a and x86_64 devices. 32-bit devices are
 not supported, and the APK is a direct download, not a Google Play listing.
+
+**Android backup.** The database, `fortuna.db` in the app's own storage, is left
+out of Google's cloud backup, so your data never leaves the device that way. A
+device-to-device transfer to a new phone (Android 12 and later) still carries it.
+Before Android 12, where Android does not tell the two apart, the database is
+left out of both, so a new phone set up from an older one starts without it.
 
 The core implements every route that makes sense without a network, so the screens
 work as they do against a server. What it leaves out is what needs the network or a
@@ -75,7 +83,9 @@ application's offline adapter answers with its own message,
 "This is not available offline:" followed by the method and the path, and the
 interface treats it like any other "not available offline" answer. That is why
 connections (Open Finance and other institutions are reached by the server), the data
-sources list, sign-up, password recovery and the consent list do not work in this mode. The full list is in the
+sources list, sign-up, the server's password reset by email and the consent list do
+not work in this mode. A forgotten local password is recovered with the local
+account's recovery codes instead (UC-08 below), which works offline. The full list is in the
 [native core README](https://github.com/artur-rios/fortuna-api/blob/develop/native/README.md).
 
 ## UC-02: Reach the Fortuna Core Over the Configured Transport
@@ -84,9 +94,9 @@ This is a mechanism, not a screen. It is how every other screen gets its data wi
 knowing whether it is talking to the API or to the core.
 
 1. A screen asks its repository for an operation.
-2. The repository's implementation for the transport the application was built with
-   carries it: over HTTP to the API, or, with `FORTUNA_TRANSPORT_FFI` set at build
-   time, across the foreign-function boundary into the core. The data is the same JSON
+2. The transport for the mode the application resolved at start-up carries it:
+   over HTTP to the API in the connected and self-hosted modes, or across the
+   foreign-function boundary into the core in local mode. The data is the same JSON
    either way.
 3. A call into the core runs on a worker, so the screen never freezes.
 4. Money stays an exact decimal, and is never read through a floating-point number.

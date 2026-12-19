@@ -59,7 +59,7 @@ Every bullet ends with its source.
 - Projections from recurring commitments, unbilled installments and statements due.
 - Exports CSV, Excel, PDF; attachments on transactions.
 - Data rights: consent before third-party processing, complete personal-data export (ZIP), account erasure.
-- Desktop offline (Windows/Linux) via an in-process native core; or multi-user shared instance.
+- Local mode (Windows, Linux and Android) via an in-process native core; or multi-user shared instance.
 - UI: sign in by email/password or Google with 2FA, or desktop local account; sign-up (UC-47).
 
 ### What it doesn't do
@@ -69,7 +69,7 @@ Every bullet ends with its source.
   desktop offline account is the exception); does not render a UI.
 - UI (U:README "What it doesn't do"; U:PO): does not compute money; does not own data (no client-side
   database); does not parse/render files; does not talk to external services except Google ID token;
-  no iOS/macOS; no offline outside desktop offline mode. Inherits API exclusions.
+  no iOS/macOS; no offline outside local mode (Windows, Linux, Android). Inherits API exclusions.
 
 ---
 
@@ -274,7 +274,7 @@ InMemory/OperatingSystem · `AuditOutcome` Succeeded/Refused · `TableColumnType
   BR-13/14 every aggregate drillable and reversible, each level requested from API.
 - BR-16 token only in platform secure storage; BR-17 no silent refresh/replay on expiry; BR-18 sign-out
   clears everything; BR-19 a 2FA challenge grants nothing.
-- BR-25 desktop offline only on Windows/Linux and only when a local core is present; BR-26 lost
+- BR-25 local mode only on Windows, Linux and Android, and only when a local core is present; BR-26 lost
   connection reported, never cached.
 - BR-28 import file uploaded whole; BR-29 export rendered by API only; BR-31 per-row outcomes shown.
 - BR-39 no analytics, crash reporting or telemetry; BR-40 consent before external processing;
@@ -360,8 +360,9 @@ InMemory/OperatingSystem · `AuditOutcome` Succeeded/Refused · `TableColumnType
 ### Data stores
 - Shared: PostgreSQL, schema `fortuna`, `Search Path` pinned, snake_case singular naming; not a compose
   service — each machine's own PostgreSQL via `host.docker.internal` (A:OPS IR-04/05, §6; A:docker-compose.yml).
-- Offline desktop: native core's own SQLite file (path from `fortuna_initialize`; UI `FORTUNA_DB_PATH`,
-  default beside the executable) (A:native/README; U:OPS §3).
+- Local mode: native core's own SQLite file (path from `fortuna_initialize`; UI `FORTUNA_DB_PATH`,
+  default beside the executable on Windows/Linux, `<documents>/fortuna.db` on Android)
+  (A:native/README; U:OPS §3).
 - Alternative local HTTP: EF SQLite (A:README "Running").
 - Binary: Filesystem (`FORTUNA_STORAGE_PATH`, compose `/app/attachments` volume) or S3 (MEGA S4) (A:TSD §4.3; A:docker-compose.yml).
 - UI stores only the token (flutter_secure_storage: Keystore/DPAPI/libsecret/WebCrypto) and preferences
@@ -393,7 +394,8 @@ InMemory/OperatingSystem · `AuditOutcome` Succeeded/Refused · `TableColumnType
   Transport chosen at build time by `FORTUNA_TRANSPORT_FFI` (U:`lib/core/config/app_config.dart`).
 - FFI calls run on a worker isolate (`IsolateCoreDispatcher`, U:`lib/core/bindings/core_dispatcher_native.dart`);
   `dart:ffi` confined to bindings layer, enforced by `tool/check_boundaries.dart` (U:OPS IR-13; U:ci.yml).
-- Library lookup: beside the executable first, then `native/windows|linux/` in the repo; loading (not
+- Library lookup: beside the executable first, then `native/windows|linux/` in the repo; on Android the
+  bare `libfortuna_core.so` from the APK's native library directory (`lib/<abi>/`); loading (not
   file existence) proves availability; failure → offline not offered (U:`lib/core/bindings/core_library_native.dart`).
 - FFI payloads: same JSON bodies and envelope as HTTP, so generated models are reused (U:TSD §5.1).
 - Contract version check: client constant `ApiContract.version = 'v1'` compared with `/healthcheck`
@@ -522,7 +524,8 @@ flutter run -d windows --dart-define-from-file=config/local.json
 flutter run -d chrome --dart-define-from-file=config/local.json --web-browser-flag=--disable-web-security
 ```
 - Replace `-d windows` with `linux`, `chrome` or an Android device; emulator reaches host at `http://10.0.2.2:8083`.
-- No `FORTUNA_API_BASE_URL` → app starts at setup screen. Offline: `--dart-define=FORTUNA_TRANSPORT_FFI=true`,
+- Start-up order: stored local mode (core loads) → stored address → `FORTUNA_API_BASE_URL` → local mode where
+  the core loads → setup screen (U:OPS §3). Developer builds force local: `--dart-define=FORTUNA_TRANSPORT_FFI=true`,
   optional `FORTUNA_DB_PATH`; requires the core library beside the executable or in `native/<os>/` (U:README; U:OPS §3).
 - Build-time defines (all public, compiled into the artifact): `FORTUNA_API_BASE_URL`,
   `FORTUNA_GOOGLE_CLIENT_ID`, `FORTUNA_TRANSPORT_FFI`, `FORTUNA_DB_PATH` (U:`lib/core/config/app_config.dart`; U:OPS §3).
@@ -628,7 +631,8 @@ Erase the Account; UC-45 View Instance Health (admin only).
   reconciliation (U:CHANGELOG [1.0.0] Changed; U:UCS UC-02 AF-08). Older cores without
   `notImplemented` still work (U:CHANGELOG [1.0.0]).
 - A stored session the core cannot verify offline is discarded with the reason (U:CHANGELOG [1.0.0] Changed).
-- The database is beside the executable by default so a portable copy keeps its data (U:OPS §3, §6.2).
+- The database is beside the executable by default on Windows/Linux so a portable copy keeps its data, and
+  in the app's documents directory on Android, which an app update keeps (U:OPS §3, §6.2).
 - Personal data export works offline (native archive) (A:native/README).
 
 ---

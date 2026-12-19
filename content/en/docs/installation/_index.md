@@ -519,6 +519,28 @@ for the screens.
 On Android, local mode runs on arm64-v8a and x86_64 devices. 32-bit devices are not
 supported. The APK is a direct download, not a Google Play listing.
 
+On Android the database (`fortuna.db` and SQLite's journal files beside it) is left
+out of Google's cloud backup, so the data does not leave the device that way, while
+a device-to-device transfer to a new phone (Android 12 and later) still carries it.
+Before Android 12, where Android applies one rule to both, it is left out of both.
+
+#### Updating a desktop installation
+
+On Windows and Linux the database sits beside the executable, in the folder you
+extracted, unless the build named another path with `FORTUNA_DB_PATH`.
+
+- **Update in place.** Close the app and extract the new release over the old
+  folder. The archive carries no `fortuna.db`, so yours stays where it is and the
+  new version opens it.
+- **Extract to a new folder** instead, and you must move the data yourself: with
+  the app closed, move `fortuna.db` from the old folder into the new one, with any
+  `fortuna.db-wal`, `fortuna.db-shm` or `fortuna.db-journal` file beside it.
+  Otherwise the new folder starts with an empty database.
+- **A read-only folder**, such as `C:\Program Files` or `/opt`, cannot hold the
+  database. Extract the release somewhere you can write to, or use a build made
+  with `FORTUNA_DB_PATH` naming a writable file: it is a build-time setting, so a
+  release archive cannot be pointed elsewhere after the fact.
+
 Attachments work in local mode, with the same rules as on a server: PDF, JPEG or
 PNG only, at most 10 MB, a file whose content matches its type, and a file name
 of at most 300 characters.

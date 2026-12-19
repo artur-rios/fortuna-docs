@@ -40,11 +40,16 @@ that is settled.
    the web build has; see [Installation]({{< relref "/docs/installation" >}})),
    the application connects to it and goes on to sign-in. An address you saved on
    this device earlier replaces it.
-2. Otherwise, on Windows, Linux and Android where the core loads, the screen
-   offers two choices. **Use this device only** comes first, under the words
-   "Your data stays on this device. No server, no network." **Connect to an
-   instance** comes second and opens one field, "Instance address" (the hint
-   reads `https://fortuna.example`), and a **Connect** button.
+2. Otherwise, on Windows, Linux and Android where the core loads, a new
+   installation starts in local mode without showing setup: the local sign-in
+   follows, or account creation when there is no local account yet. Setup
+   appears when you choose **Use a server instead** there, or where the core
+   does not load. Where the core loads, the setup screen offers two choices.
+   **Use this device only** comes first, under the words "Your data stays on
+   this device. No server, no network." **Connect to an instance** comes second
+   and opens one field, "Instance address" (the hint reads
+   `https://fortuna.example`), and a **Connect** button. Where the core does not
+   load, only **Connect to an instance** is offered.
 3. For an instance, the application checks that you typed a full `http://` or
    `https://` address. If not, it says "Enter a full address, including http:// or
    https:// — for example https://fortuna.example." and sends nothing.
@@ -63,15 +68,17 @@ Fortuna core (release builds do).
   address, local mode is the default. The application remembers the mode chosen
   for the installation and starts in it the next time.
 - **Changing your mind.** The local sign-in and create-account screens have a
-  **Use a server instead** link that opens setup. A signed-out user can also open
-  `/setup` directly on any build, and nothing in the router redirects it away
-  while no one is signed in.
+  **Use a server instead** link that opens setup. The other way, the server
+  sign-in has a **Use this device only** link wherever the core loads: it
+  switches to local mode, remembers it for the next start, and opens the local
+  sign-in. Both are there for signed-out users; to switch, sign out first.
 - **The web.** A build that names a default instance, such as the web build,
   connects to it. The web has no local mode yet, so **Use this device only** is
   not offered there.
 - **A core that cannot be loaded.** If the mode remembered for the installation
-  is local but the core can no longer be loaded, the application shows setup with
-  a notice, and the connected path stays available.
+  is local but the core can no longer be loaded (or, on Android, is no longer
+  found), the application shows setup with the notice "Local mode could not
+  start", and the connected path stays available.
 - **Android devices.** Local mode needs an arm64-v8a or x86_64 device. 32-bit
   devices are not supported. The Android app is a direct APK download, not a
   Google Play listing.
@@ -105,37 +112,46 @@ Notable alternatives:
 - **The address is not verified.** The API's reason is shown with a
   **Resend the verification email** button that opens the verification screen
   (see UC-09).
-- **Two-factor is active.** The API answers with a challenge instead of a token.
-  That continues in UC-04, which is not built.
+- **Two-factor is active.** The API answers with a challenge instead of a token,
+  and the sign-in continues on the two-factor challenge screen (UC-04).
 - Leaving the screen clears the fields.
 
-The same screen carries three more links: **Continue with Google** (UC-05, only
-when Google sign-in is configured), **Forgotten your password?** (UC-09) and
-**New to Fortuna? Create an account** (UC-47, not offered in local mode, where the local account has its own creation screen).
+The same screen carries more links: **Continue with Google** (UC-05, only
+when Google sign-in is configured), **Forgotten your password?** (UC-09),
+**New to Fortuna? Create an account** (UC-47, not offered in local mode, where the
+local account has its own creation screen) and **Use this device only** (UC-01,
+only where the core loads).
 
 ## UC-04: Complete a Two-Factor Challenge
 
-**Not built.** This use case is open as issue
-[#5](https://github.com/artur-rios/fortuna-ui/issues/5), and the code agrees.
+**Screen:** Confirm it is you, `/sign-in/two-factor`. Reached from sign-in when
+the account has two-factor active; not used in local mode, where the local
+account has no second factor.
 
-What exists is the route `/sign-in/two-factor`, which is guarded and shows a
-placeholder: a screen titled "Two-factor challenge" with the text
-"/sign-in/two-factor is routed and guarded. Its screen is UC-04." Nothing in the
-application opens that route.
+1. The screen asks for the code the challenge accepts: "Enter the code from your
+   authenticator app.", "Enter the code we emailed you.", or both in one sentence
+   when either is accepted.
+2. Enter the six-digit **Code** and press **Confirm**. An empty or malformed code
+   is refused before anything is sent: "Enter the code." or "The code is the six
+   digits your app or email shows."
+3. **Use a recovery code instead** switches the field to **Recovery code** ("Enter
+   one of the recovery codes you saved."); **Use a code instead** switches back.
+4. When the API accepts the code, the session is granted and you land where you
+   were going, as after an ordinary sign-in.
 
-What happens today when you sign in to an account that has two-factor active:
+Notable alternatives:
 
-- The API answers with a challenge. The application holds it and treats you as
-  signed out, because a challenge grants nothing
+- **A wrong, expired or used code.** The API's single message is shown and the
+  challenge stays usable, so you can try again.
+- **An emailed code.** Where the challenge accepts one, **Email me a new code**
+  sends a fresh one.
+- **The challenge expires.** It is discarded and the sign-in screen says "The
+  sign-in took too long to confirm. Please sign in again."
+- **Leaving without answering** leaves you signed out: until the code is
+  accepted, every protected address leads back to the challenge
   ([UI-BR-19](https://github.com/artur-rios/fortuna-ui/blob/develop/docs/initial/Business%20Rules.md)).
-- The sign-in screen stays as it was. No screen asks for the second factor.
-
-So an account with two-factor active cannot finish signing in through the
-interface in this version. The API side works; see
-[Signing in through Heimdall]({{< relref "/docs/architecture#signing-in-through-heimdall" >}}).
-The specification describes the intended screen, where you would supply an
-authenticator code, an emailed code or a recovery code, and could ask for a fresh
-emailed code. None of that can be used yet.
+  With no challenge waiting, the screen says "There is no sign-in waiting to be
+  confirmed." and offers **Sign in again**.
 
 ## UC-05: Sign In with Google
 
