@@ -63,6 +63,8 @@ Notable alternatives:
   consent will run until this can be read." and **Try again**. No feature proceeds on
   the assumption that a consent exists.
 - **No consents.** "This instance asks for no consents."
+- **Local mode.** "Local mode sends nothing anywhere, so it asks for no consents."
+  The list is not asked for, since nothing in local mode needs a consent.
 
 ## UC-43: Export All Personal Data
 

@@ -28,6 +28,12 @@ second (see
 On Android, local mode runs on arm64-v8a and x86_64 devices. 32-bit devices are
 not supported, and the APK is a direct download, not a Google Play listing.
 
+**One copy at a time.** One copy of Fortuna at a time opens a local database. The
+app holds a lock on `fortuna.db.lock`, beside the database, while it uses it. Start
+a second copy on the same database and it says "Fortuna is open in another tab or
+window. Close it there, then select Try again." with **Try again**, and leaves the
+database alone. The lock goes when the first copy closes, even if it crashed.
+
 **Android backup.** The database, `fortuna.db` in the app's own storage, is left
 out of Google's cloud backup, so your data never leaves the device that way. A
 device-to-device transfer to a new phone (Android 12 and later) still carries it.
@@ -52,6 +58,12 @@ setup screen, "Where to keep your data". A web build without an address starts
 in local mode, on the local sign-in or **Create a local account**, without
 passing setup. **Use a server instead** on those screens opens setup, as on the
 other platforms.
+
+**A slow connection.** At start the app checks that the core is there, and gives
+up after 3 seconds. When the check fails or times out, local mode is not offered on
+that start, and setup says "Local mode could not start: Fortuna could not reach its
+local core in time. Check your connection, then reload the page." Your choice of
+local mode is kept, so a reload that reaches the core opens it again.
 
 **The risk, said where you choose it.** Under **Use this device only**, and on
 the local sign-in and create-account screens, the web says:
@@ -95,8 +107,8 @@ left open still reminds you.
 ### One tab, and a private window
 
 One tab at a time holds the database. Open Fortuna in a second tab and every
-screen there says "Fortuna is open in another tab. Close it there, then select
-Try again." with **Try again**. Close the other tab, then press **Try again**.
+screen there says "Fortuna is open in another tab or window. Close it there, then
+select Try again." with **Try again**. Close the other tab, then press **Try again**.
 The first tab keeps working throughout. A second tab opened while you are signed
 in shows the same message on "Could not restore your session", with **Try
 again**; once the other tab is closed, sign in again in this one.
@@ -167,8 +179,9 @@ application's offline adapter answers with its own message,
 "This is not available offline:" followed by the method and the path, and the
 interface treats it like any other "not available offline" answer. That is why
 connections (Open Finance and other institutions are reached by the server), the data
-sources list, sign-up, the server's password reset by email and the consent list do
-not work in this mode. A forgotten local password is recovered with the local
+sources list, sign-up and the server's password reset by email do not work in this
+mode. Privacy does not ask for the consent list at all: local mode sends nothing
+anywhere, so it asks for no consents. A forgotten local password is recovered with the local
 account's recovery codes instead (UC-08 below), which works offline. The full list is in the
 [native core README](https://github.com/artur-rios/fortuna-api/blob/develop/native/README.md).
 
@@ -221,7 +234,7 @@ The design is on the [Architecture]({{< relref "/docs/architecture" >}}) page un
 [Local mode: the local account]({{< relref "/docs/architecture#local-mode-the-local-account" >}}).
 
 The screen is titled "Create a local account" and says "This account exists only on
-this computer. Nothing is sent anywhere."
+this device. Nothing is sent anywhere." (on the web, "only in this browser").
 
 1. Enter a **Name** and a **Secret** and press **Create account**.
 2. The core creates the account.
@@ -240,7 +253,7 @@ screen also has **Use a server instead**, which opens setup.
 ## UC-07: Sign In to a Local Account
 
 The screen is titled "Sign in" and says "This installation works offline. Your data
-never leaves this computer." On the web it shows the risk statement in its place,
+never leaves this device." On the web it shows the risk statement in its place,
 since the web app needs the network to load.
 
 1. Enter the **Account name** and the **Secret** and press **Sign in**. No
@@ -255,7 +268,8 @@ the screen does not reveal which accounts exist. With no local account, the scre
 "This installation has no local account yet. Create one to begin." with **Create a
 local account**. **Forgotten your secret?** opens "There is no password reset here",
 which explains that resetting a password needs another channel to prove who you are, such
-as an email, and an account that exists only on this computer has none, so "Your recovery
+as an email, and an account that exists only on this device (on the web, in this browser)
+has none, so "Your recovery
 codes are that proof instead." Choose **Use a recovery code** or **Close**. The rule
 behind this is [API-BR-36](https://github.com/artur-rios/fortuna-api/blob/develop/docs/initial/Business%20Rules.md).
 
