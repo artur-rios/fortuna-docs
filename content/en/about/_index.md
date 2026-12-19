@@ -40,13 +40,13 @@ its container image.
 
 {{% blocks/feature icon="fa-solid fa-microchip" title="Native core (Rust)" url="https://github.com/artur-rios/fortuna-api/blob/develop/native/README.md" %}}
 A Rust library, in the API repository, with its own SQLite storage. It exposes
-the API's operations through a C interface so the desktop app can run offline,
-in process. It does not implement everything the API does yet.
+the API's operations through a C interface so the app can keep your data on the
+device, in process. It does not implement everything the API does yet.
 {{% /blocks/feature %}}
 
 {{% blocks/feature icon="fa-solid fa-mobile-screen-button" title="UI (Flutter)" url="https://github.com/artur-rios/fortuna-ui" %}}
 One Flutter code base for the web, Windows, Linux and Android. It reaches the API
-over HTTP, or, in desktop offline mode, the native core through FFI. The
+over HTTP, or, in local mode, the native core through FFI. The
 interface is still being completed.
 {{% /blocks/feature %}}
 
@@ -57,7 +57,7 @@ interface is still being completed.
 {{% blocks/feature icon="fa-solid fa-shield-halved" title="Signs in through Heimdall" url="https://docs.artur-rios.tech/heimdall-docs/" %}}
 In connected mode, identity is not Fortuna's. Fortuna is a client system of
 Heimdall, the identity service from the same author, and it forwards sign-in to
-Heimdall and trusts the tokens it issues. The desktop offline account is the one
+Heimdall and trusts the tokens it issues. The local account is the one
 exception.
 {{% /blocks/feature %}}
 

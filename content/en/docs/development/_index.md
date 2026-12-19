@@ -171,7 +171,7 @@ which is for emergencies, not for routine work.
   the API, a removed or renamed endpoint, field, status code or message, a new
   mandatory configuration variable, a migration needing manual steps, or a
   breaking change to the native core's C ABI is major (which is why 2.0.0 was a
-  major release). For the UI, a dropped platform, a desktop offline database the
+  major release). For the UI, a dropped platform, a local-mode database the
   new version cannot open, a removed build-time setting, or a requirement for an
   API contract or core library that a deployment does not provide is major. The
   version is not stored in the API's source: it is the name of the release

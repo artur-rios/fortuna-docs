@@ -88,7 +88,7 @@ see `example.com` in the repositories, read it as the address of your own
 deployment.
 {{% /alert %}}
 
-A **desktop offline installation** is another shape rather than another
+A **local-mode installation** is another shape rather than another
 environment. The app calls the native core in process, so there is no server,
 no bound port, no Heimdall and no network to operate. Its state is one SQLite
 file; see [Backups and what holds state](#backups-and-what-holds-state).
@@ -239,8 +239,8 @@ deployment is reported as not configured and does not affect the aggregate.
 An administrator reads the same information in the interface on the health
 screen, described under
 [Settings, two-factor and instance health]({{< relref "/docs/user-guide/settings" >}}).
-The native core has its own health function, `fortuna_health`, for desktop
-offline mode.
+The native core has its own health function, `fortuna_health`, for
+local mode.
 
 ### UC-75: Check API Health
 
@@ -363,7 +363,7 @@ back up.
 | Logs | A named Docker volume (`logs`, mounted at `/app/logs`) | See [Logging](#logging) for retention. |
 | Produced export files | Not stated in the operations documents | `FORTUNA_EXPORT_RETENTION_HOURS` (default 24) bounds how long a produced file is kept. |
 | Jobs | A durable job table in the database | The job runner re-queues every job left `Pending` or `Running` when the process starts, and re-running a job imports no duplicate (IR-11). |
-| Desktop offline data | One SQLite file at the path given by `FORTUNA_DB_PATH` | The native core's schema is separate from the API's SQLite schema, and the two are not interchangeable files. A forgotten local-account secret with no recovery codes loses the account. See [Offline mode]({{< relref "/docs/user-guide/offline-mode" >}}). |
+| Local-mode data | One SQLite file at the path given by `FORTUNA_DB_PATH`, or by default `fortuna.db` beside the executable (Windows, Linux) or in the app's documents directory (Android) | The native core's schema is separate from the API's SQLite schema, and the two are not interchangeable files. A forgotten local-account secret with no recovery codes loses the account. See [Local mode]({{< relref "/docs/user-guide/local-mode" >}}). |
 
 The repositories describe no procedure for undoing applied migrations. What they
 do describe is the release rollback: if a production deploy fails, Jenkins rolls
@@ -438,12 +438,12 @@ The API's README still says the platform requirements run from `IR-01` to
 | IR-17 | CI on every pull request and commit to `develop` and `main`: restore, scan, build, unit, functional, coverage floor, image build. |
 | IR-18 | One `docker-compose.yml` for every environment, differing only in the environment file. |
 | IR-19 | The container declares a health check against the liveness endpoint. |
-| IR-20 | No Heimdall connection on the request path, and a desktop installation runs with no network at all. |
-| IR-21 | The native core publishes `fortuna_core.dll` (Windows x64) and `libfortuna_core.so` (Linux x64) with its generated C header. |
+| IR-20 | No Heimdall connection on the request path, and a local-mode installation runs with no network at all. |
+| IR-21 | The native core publishes `fortuna_core.dll` (Windows x64) and `libfortuna_core.so` (Linux x64, and Android arm64-v8a and x86_64) with its generated C header. |
 | IR-22 | Native initialization takes an explicit database path and configuration; shutdown invalidates all process-local sessions. |
 | IR-23 | A native operation called before initialization returns status `503` and a JSON failure envelope rather than crashing. |
 | IR-24 | Every native function that returns JSON allocates it natively, documents ownership, and accepts release through `fortuna_string_free`. |
-| IR-25 | Native CI builds and tests on Windows and Linux, rejects generated-header drift and publishes both platform artifacts. |
+| IR-25 | Native CI builds and tests on Windows and Linux, rejects generated-header drift and publishes the platform artifacts. The requirements now add Android arm64-v8a and x86_64 builds, which are in the unreleased local-mode work. |
 | IR-26 | The native core owns a namespaced SQLite schema independent of EF migrations, with money stored as `TEXT`. |
 | IR-27 | Prometheus metrics only on a dedicated private listener, selected by the connection's local port. |
 
@@ -474,7 +474,7 @@ The API's README still says the platform requirements run from `IR-01` to
 | IR-21 | Desktop packages include the application, the core library and the SQLite database file, and work with nothing else installed. |
 | IR-22 | The web image serves the built application as static files and carries no application secret. |
 
-IR-21 describes the intended desktop packages. The UI's `build.yml` does not
-build them yet, as the
+IR-21 names the core libraries. The UI's release build packages them with the
+app in its Linux archive, Android APK and Windows zip, as the
 [Installation]({{< relref "/docs/installation#getting-a-release" >}}) page
 explains.

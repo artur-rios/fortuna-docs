@@ -65,11 +65,11 @@ Conversions use dated exchange rates from the Banco Central do Brasil's PTAX
 service, and each conversion records the rate and the date it used.
 {{% /blocks/feature %}}
 
-{{% blocks/feature icon="fa-solid fa-laptop" title="Desktop offline mode" %}}
-On Windows and Linux the app can run against a local core with no network and no
-server. In this version the app starts but cannot be signed into yet. The core
-does not yet implement everything the API does, and the app labels what is
-unavailable offline instead of offering it.
+{{% blocks/feature icon="fa-solid fa-laptop" title="Local mode" %}}
+On Windows, Linux and Android the app keeps your data on the device, through a
+local core, with no network and no server. It is the default for a new
+installation. The web does not have it yet. The core implements everything that does
+not need the network; connections to institutions stay with a server.
 {{% /blocks/feature %}}
 
 {{% /blocks/section %}}

@@ -59,7 +59,8 @@ Every bullet ends with its source.
 - Projections from recurring commitments, unbilled installments and statements due.
 - Exports CSV, Excel, PDF; attachments on transactions.
 - Data rights: consent before third-party processing, complete personal-data export (ZIP), account erasure.
-- Desktop offline (Windows/Linux) via an in-process native core; or multi-user shared instance.
+- Local mode (Windows, Linux and Android) via an in-process native core, and on the web via the same core as
+  WebAssembly in a Web Worker; or multi-user shared instance.
 - UI: sign in by email/password or Google with 2FA, or desktop local account; sign-up (UC-47).
 
 ### What it doesn't do
@@ -69,7 +70,8 @@ Every bullet ends with its source.
   desktop offline account is the exception); does not render a UI.
 - UI (U:README "What it doesn't do"; U:PO): does not compute money; does not own data (no client-side
   database); does not parse/render files; does not talk to external services except Google ID token;
-  no iOS/macOS; no offline outside desktop offline mode. Inherits API exclusions.
+  no iOS/macOS; no offline outside local mode (Windows, Linux, Android, and the web where the browser can run the
+  core). Inherits API exclusions.
 
 ---
 
@@ -274,7 +276,8 @@ InMemory/OperatingSystem · `AuditOutcome` Succeeded/Refused · `TableColumnType
   BR-13/14 every aggregate drillable and reversible, each level requested from API.
 - BR-16 token only in platform secure storage; BR-17 no silent refresh/replay on expiry; BR-18 sign-out
   clears everything; BR-19 a 2FA challenge grants nothing.
-- BR-25 desktop offline only on Windows/Linux and only when a local core is present; BR-26 lost
+- BR-25 local mode on Windows, Linux and Android when a local core is present, and on the web where the browser
+  can run the core (default only in a build without an address); BR-26 lost
   connection reported, never cached.
 - BR-28 import file uploaded whole; BR-29 export rendered by API only; BR-31 per-row outcomes shown.
 - BR-39 no analytics, crash reporting or telemetry; BR-40 consent before external processing;
@@ -360,8 +363,9 @@ InMemory/OperatingSystem · `AuditOutcome` Succeeded/Refused · `TableColumnType
 ### Data stores
 - Shared: PostgreSQL, schema `fortuna`, `Search Path` pinned, snake_case singular naming; not a compose
   service — each machine's own PostgreSQL via `host.docker.internal` (A:OPS IR-04/05, §6; A:docker-compose.yml).
-- Offline desktop: native core's own SQLite file (path from `fortuna_initialize`; UI `FORTUNA_DB_PATH`,
-  default beside the executable) (A:native/README; U:OPS §3).
+- Local mode: native core's own SQLite file (path from `fortuna_initialize`; UI `FORTUNA_DB_PATH`,
+  default beside the executable on Windows/Linux, `<documents>/fortuna.db` on Android)
+  (A:native/README; U:OPS §3).
 - Alternative local HTTP: EF SQLite (A:README "Running").
 - Binary: Filesystem (`FORTUNA_STORAGE_PATH`, compose `/app/attachments` volume) or S3 (MEGA S4) (A:TSD §4.3; A:docker-compose.yml).
 - UI stores only the token (flutter_secure_storage: Keystore/DPAPI/libsecret/WebCrypto) and preferences
@@ -393,7 +397,8 @@ InMemory/OperatingSystem · `AuditOutcome` Succeeded/Refused · `TableColumnType
   Transport chosen at build time by `FORTUNA_TRANSPORT_FFI` (U:`lib/core/config/app_config.dart`).
 - FFI calls run on a worker isolate (`IsolateCoreDispatcher`, U:`lib/core/bindings/core_dispatcher_native.dart`);
   `dart:ffi` confined to bindings layer, enforced by `tool/check_boundaries.dart` (U:OPS IR-13; U:ci.yml).
-- Library lookup: beside the executable first, then `native/windows|linux/` in the repo; loading (not
+- Library lookup: beside the executable first, then `native/windows|linux/` in the repo; on Android the
+  bare `libfortuna_core.so` from the APK's native library directory (`lib/<abi>/`); loading (not
   file existence) proves availability; failure → offline not offered (U:`lib/core/bindings/core_library_native.dart`).
 - FFI payloads: same JSON bodies and envelope as HTTP, so generated models are reused (U:TSD §5.1).
 - Contract version check: client constant `ApiContract.version = 'v1'` compared with `/healthcheck`
@@ -522,7 +527,8 @@ flutter run -d windows --dart-define-from-file=config/local.json
 flutter run -d chrome --dart-define-from-file=config/local.json --web-browser-flag=--disable-web-security
 ```
 - Replace `-d windows` with `linux`, `chrome` or an Android device; emulator reaches host at `http://10.0.2.2:8083`.
-- No `FORTUNA_API_BASE_URL` → app starts at setup screen. Offline: `--dart-define=FORTUNA_TRANSPORT_FFI=true`,
+- Start-up order: stored local mode (core loads) → stored address → `FORTUNA_API_BASE_URL` → local mode where
+  the core loads → setup screen (U:OPS §3). Developer builds force local: `--dart-define=FORTUNA_TRANSPORT_FFI=true`,
   optional `FORTUNA_DB_PATH`; requires the core library beside the executable or in `native/<os>/` (U:README; U:OPS §3).
 - Build-time defines (all public, compiled into the artifact): `FORTUNA_API_BASE_URL`,
   `FORTUNA_GOOGLE_CLIENT_ID`, `FORTUNA_TRANSPORT_FFI`, `FORTUNA_DB_PATH` (U:`lib/core/config/app_config.dart`; U:OPS §3).
@@ -533,7 +539,10 @@ flutter run -d chrome --dart-define-from-file=config/local.json --web-browser-fl
 - Web image: `docker build -t fortuna-ui:web --build-arg FORTUNA_API_BASE_URL=… --build-arg
   FORTUNA_GOOGLE_CLIENT_ID=… .` then `docker run --rm -p 8080:8080 fortuna-ui:web`; build args
   `FORTUNA_API_BASE_URL`, `FORTUNA_GOOGLE_CLIENT_ID`, `FLUTTER_VERSION`/`FLUTTER_SHA256`; built with
-  `--no-web-resources-cdn` and `FORTUNA_TRANSPORT_FFI=false`; runtime `nginxinc/nginx-unprivileged:alpine`
+  `--no-web-resources-cdn` and `FORTUNA_TRANSPORT_FFI=false`; a `core` stage builds the web core
+  (`ci/fetch-core.sh web`, from `native/CORE_VERSION`) into `web/core/`, served at `core/` (`worker.js`,
+  `fortuna_core.js`, `fortuna_core_bg.wasm`), nginx `location /core/` answers 404 for a missing file
+  (U:Dockerfile; U:docker/nginx.conf); runtime `nginxinc/nginx-unprivileged:alpine`
   on 8080, `/healthz` returns `ok`, SPA fallback `try_files $uri $uri/ /index.html` (U:README; U:Dockerfile; U:docker/nginx.conf).
   Warning: build args "are public. Never pass a secret" (U:README).
 
@@ -609,10 +618,38 @@ Erase the Account; UC-45 View Instance Health (admin only).
 - No navigation rail/drawer/bar found in `lib/` (grep); in-app navigation is via screen buttons; the
   home route is a placeholder (see §10).
 
-### Offline mode user experience
-- Offered only on Windows/Linux when the core library loads; never on web/Android (U:BR BR-25; U:SRD FR-CF-04/05).
-- Sign-in paths: only local account offline; only identity-provider paths online (U:SRD FR-CF-07). No
-  sign-up offline: "Offline, the local account has its own creation path" (U:`lib/features/auth/ui/sign_in_screen.dart` comment line 179).
+### Local mode user experience
+- Offered on Windows, Linux and Android when the core library loads, and the default for a new installation in builds
+  that carry the core; the app remembers the mode chosen for the installation. Android: arm64-v8a and x86_64 only;
+  the APK is a direct download.
+- Web: offered where the browser has Web Workers, WebAssembly and OPFS (`navigator.storage.getDirectory`) and the
+  deployment serves `core/`; the core runs in a module worker, database `fortuna.db` in OPFS; the core is downloaded
+  only in local mode (NFR-22). A build with an address opens connected ("Use this device only" on its sign-in); a
+  build without one starts in local mode (U:SRD FR-CF-05; U:UCS UC-01 AF-10; U:OPS §3, §6.3).
+- Web risk statement, under "Use this device only" and on the local sign-in and create-account screens: "On the web,
+  your data stays in this browser only. Clearing this site's data, or in Safari not opening Fortuna for 7 days, can
+  delete it. Install Fortuna and save an archive regularly to keep it safe." (U:SRD FR-CF-16;
+  U:`lib/features/data_safety/ui/web_risk_statement.dart`).
+- Web: persistent storage requested when local mode is chosen, or at the first local sign-in or account creation of
+  a run; a refusal does not stop local mode. Privacy shows "Kept: this browser will not clear Fortuna's data on its
+  own." or "Not guaranteed: this browser may clear Fortuna's data when space runs low." with "Ask the browser to keep
+  it", and "Install Fortuna" where the browser can install it, or the Safari Share, Add to Home Screen steps on an
+  iPhone or iPad (U:SRD FR-CF-13, FR-CF-14; U:`lib/features/data_safety/ui/storage_status_section.dart`).
+- Web: one tab at a time (a Web Lock); another tab shows "Fortuna is open in another tab. Close it there, then select
+  Try again." with "Try again"; no OPFS storage (private window) shows "This browser cannot keep Fortuna's data here,
+  for example in a private window. Use a regular window, or connect to an instance." with "Use a server instead"; a
+  crash shows "Fortuna had a problem and restarted. Try again." (U:SRD FR-CF-12; U:UCS UC-01 AF-11;
+  U:`lib/core/network/ffi_transport.dart`).
+- Web: reminder banner "Your data is only in this browser. Last archive saved: <date or never>." after 7 days since
+  the last archive, or 3 days while storage is not persistent, with "Save an archive" (opens Privacy) and "Later"
+  (a day's pause); rechecked hourly and when the app returns to the front (U:SRD FR-CF-15;
+  U:`lib/features/data_safety/ui/backup_reminder_banner.dart`).
+- Setup screen "Where to keep your data": "Use this device only" first, "Connect to an instance" second; the local
+  sign-in and create-account screens link back with "Use a server instead".
+- Sign-in paths: only local account in local mode; only identity-provider paths online (U:SRD FR-CF-07). No
+  sign-up in local mode: the local account has its own creation screen.
+- Attachments work in local mode with the same rules as on a server: PDF, JPEG or PNG, at most 10 MB, content matching
+  its type, file name at most 300 characters.
 - Local account: create (codes shown once, warned they cannot be shown again), sign in (same message for
   unknown name and wrong secret), recover with a code (states code spent and how many remain), no
   password reset — explains why (U:UCS UC-06…08).
@@ -622,7 +659,8 @@ Erase the Account; UC-45 View Instance Health (admin only).
   reconciliation (U:CHANGELOG [1.0.0] Changed; U:UCS UC-02 AF-08). Older cores without
   `notImplemented` still work (U:CHANGELOG [1.0.0]).
 - A stored session the core cannot verify offline is discarded with the reason (U:CHANGELOG [1.0.0] Changed).
-- The database is beside the executable by default so a portable copy keeps its data (U:OPS §3, §6.2).
+- The database is beside the executable by default on Windows/Linux so a portable copy keeps its data, and
+  in the app's documents directory on Android, which an app update keeps (U:OPS §3, §6.2).
 - Personal data export works offline (native archive) (A:native/README).
 
 ---

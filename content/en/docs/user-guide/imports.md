@@ -17,9 +17,9 @@ Three things to know. The interface uploads a file whole and untouched: it does 
 parse, transform, filter or repair it
 ([UI-BR-28](https://github.com/artur-rios/fortuna-ui/blob/develop/docs/initial/Business%20Rules.md)).
 A raw imported record can never be edited, because it is the evidence the import is
-reconciled against, so you correct the transaction it produced instead. And file
-imports are not available in desktop offline mode; connections are not offered there
-either.
+reconciled against, so you correct the transaction it produced instead. In local
+mode, file imports work, because the core reads the file itself; connections are not
+offered there, because they need the remote provider.
 
 | Screen | Address |
 | --- | --- |
@@ -31,7 +31,7 @@ either.
 
 ## UC-30: Connect an Institution
 
-**Screen:** Data sources, `/sources`. Not offered in desktop offline mode.
+**Screen:** Data sources, `/sources`. Not offered in local mode.
 
 1. The screen lists the data sources the instance supports. Each shows its name and
    an icon for a file source or a network source. A source that cannot be used in
@@ -102,9 +102,9 @@ Notable alternatives:
 
 ## UC-32: Import a File
 
-**Screen:** Import a file, `/imports/new`. Not available in desktop offline mode,
-where the screen is replaced by "Not available offline" and the core's reason: there
-is no native workbook or PDF parser.
+**Screen:** Import a file, `/imports/new`. Works in local mode: the
+core reads the workbook or invoice itself, and the form's fields travel with the file.
+An upload of more than one file is refused there, with the reason.
 
 1. The page says "The file is uploaded exactly as it is. Fortuna reads it; nothing
    here changes it." and offers two sources: **Spreadsheet** ("An Excel workbook
@@ -163,8 +163,8 @@ after they finish.
 Notable alternatives:
 
 - **A job fails.** The card shows the reason (or "The import failed.") and **Retry
-  this import**. In offline mode, where retry is not available, a "Not available
-  offline" line shows instead.
+  this import**. Retry works in
+  local mode too.
 - **Some rows were rejected.** The card says "Some rows landed and some did not. The
   rows that failed did not stop the others." A partial import is never reported as a
   plain success or failure.

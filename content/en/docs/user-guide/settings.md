@@ -57,13 +57,12 @@ Notable alternatives:
 
 ## UC-10: Manage Two-Factor Authentication
 
-**Not reachable.** The screen for this use case is written and has tests, and the
-UI README marks the use case done. But `lib/app/routes.dart` has no route for it
-and no other screen links to it, so a person using the application cannot open it
-in this version. The sign-in side, where a challenge would be answered, is the
-unfinished UC-04; see [Signing in]({{< relref "/docs/user-guide/signing-in#uc-04-complete-a-two-factor-challenge" >}}).
+**Screen:** Two-factor authentication, `/settings/security`, opened from
+**Settings** under **Security** where the account can manage a second factor (not
+in local mode, where the local account has none). The sign-in side, where a
+challenge is answered, is UC-04; see [Signing in]({{< relref "/docs/user-guide/signing-in#uc-04-complete-a-two-factor-challenge" >}}).
 
-What the screen does, as written (title "Two-factor authentication"):
+What the screen does (title "Two-factor authentication"):
 
 1. It states whether two-factor is on and by which method: "Two-factor
    authentication is off." or "Two-factor authentication is on, using …", with

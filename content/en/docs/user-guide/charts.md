@@ -17,8 +17,8 @@ drill-down is requested from the API
 [UI-BR-14](https://github.com/artur-rios/fortuna-ui/blob/develop/docs/initial/Business%20Rules.md)),
 and a chart element's value is read from the data behind it, never from where it was
 drawn. The sequence is drawn on the
-[Architecture]({{< relref "/docs/architecture#chart-drill-down" >}}) page. Charts are
-not available in desktop offline mode.
+[Architecture]({{< relref "/docs/architecture#chart-drill-down" >}}) page. Charts work in
+local mode, where the core computes the reports.
 
 | Screen | Address |
 | --- | --- |
@@ -58,9 +58,9 @@ Notable alternatives:
 - **The request fails.** The reason is shown with **Try again**.
 - **Too many elements.** The API rolls the smallest elements into a remainder, and
   the remainder is a drillable element like the others (UC-37).
-- **Offline.** The whole screen is replaced by "Not available offline" and the
-  core's reason: reports are not computed natively. See
-  [Offline mode]({{< relref "/docs/user-guide/offline-mode" >}}).
+- **Local mode.** The core computes the reports itself, so the screen works as
+  against an instance. See
+  [Local mode]({{< relref "/docs/user-guide/local-mode" >}}).
 
 ## UC-37: Drill Into a Chart Aggregation
 

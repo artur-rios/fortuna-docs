@@ -28,7 +28,7 @@ mode:
   notice and rights process apply." and "Ask the instance's operator for their privacy
   notice and for how to make a rights request. Fortuna does not publish one on their
   behalf."
-- In the *Self-hosted* and *Desktop offline* modes, it says "You run this instance
+- In the *Self-hosted* and *Local* modes, it says "You run this instance
   yourself, so you are the data controller. There is no operator involved and no
   third-party privacy notice that applies." The screen decides this from the mode,
   not from who actually runs the instance you typed in.
@@ -63,6 +63,8 @@ Notable alternatives:
   consent will run until this can be read." and **Try again**. No feature proceeds on
   the assumption that a consent exists.
 - **No consents.** "This instance asks for no consents."
+- **Local mode.** "Local mode sends nothing anywhere, so it asks for no consents."
+  The list is not asked for, since nothing in local mode needs a consent.
 
 ## UC-43: Export All Personal Data
 
@@ -87,9 +89,8 @@ Notable alternatives:
   cleaned up." with **Produce a new one**.
 - **The save location is refused.** The reason is shown, with "Your archive is still
   ready. Choose somewhere else." and **Choose a location**.
-- **This works offline.** The native core builds the archive itself, so this control
-  is not marked "Not available offline". See
-  [Offline mode]({{< relref "/docs/user-guide/offline-mode" >}}).
+- **This works in local mode.** The native core builds the archive itself. See
+  [Local mode]({{< relref "/docs/user-guide/local-mode" >}}).
 
 ## UC-44: Erase the Account
 

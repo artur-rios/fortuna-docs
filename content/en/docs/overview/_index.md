@@ -55,8 +55,8 @@ cover a feature yet, the [Status](#status) section says so.
   against transactions.
 - **Honors data rights.** Consent before any third-party processing, a complete
   export of your personal data, and erasure of your account.
-- **Runs in more than one shape.** Multi-user on a shared instance, or offline
-  on a Windows or Linux desktop through the native core.
+- **Runs in more than one shape.** Multi-user on a shared instance, or local
+  mode on Windows, Linux and Android through the native core.
 
 ## What it does not do
 
@@ -72,7 +72,7 @@ These are deliberate exclusions, not features that are still to come.
   and is referenced by token.
 - **It does not manage users.** Identity belongs to
   [Heimdall](https://docs.artur-rios.tech/heimdall-docs/). The one exception is
-  the desktop offline account, which Fortuna owns because there is no network to
+  the local account, which Fortuna owns because there is no network to
   reach Heimdall over.
 - **The API does not render a user interface.** It serves the numbers and the
   Flutter client draws them.
@@ -90,7 +90,7 @@ The UI adds exclusions of its own.
   API. The one exception is Google, which issues a sign-in token that the API
   exchanges.
 - **It does not run on iOS or macOS.**
-- **It does not work offline outside desktop offline mode.** A lost connection
+- **It does not work offline outside local mode.** A lost connection
   is reported, never disguised by a cache.
 
 ## Who it is for
@@ -104,7 +104,7 @@ roles.
 | --- | --- |
 | **Account owner** | The everyday user. Records and reviews their own financial data, imports statements, connects banks, reads charts and projections. Sees only their own data. |
 | **Instance administrator** | Runs a shared instance: manages the instance and watches its operational health. Has no access to anybody's financial records, and the UI shows an administrator no financial data anywhere. |
-| **Desktop offline user** | An account owner on a Windows or Linux installation with no network and no identity provider reachable. Signs in with a local account and works against a local database. The local-account screens are not reachable in the interface yet; see [What the interface does not cover yet](#what-the-interface-does-not-cover-yet). |
+| **Local-mode user** | An account owner on a Windows, Linux or Android installation who keeps their data on the device, with no network and no identity provider. Signs in with a local account, created on the sign-in screen, and works against a local database. |
 
 The business rules behind the first two rows are
 [API-BR-01 and API-BR-02]({{< relref "/docs/concepts#ownership-and-isolation" >}})
@@ -118,13 +118,16 @@ The UI runs in three shapes, and the interface is meant to be the same in all
 three.
 
 - **Connected.** Signed in through the Fortuna API against the shared identity
-  provider, talking to a remote instance. This is the normal path. Connected or
-  self-hosted are the only modes on the web and Android.
+  provider, talking to a remote instance. This is the normal path, and how the
+  hosted web app opens.
 - **Self-hosted.** The same experience, pointed at an instance you run yourself.
-- **Desktop offline.** Windows and Linux only, and only where the installation
-  provides the Fortuna core library. The app calls the core in process, with no
-  network and no server. In this version the app starts but cannot be signed
-  into yet.
+- **Local mode.** Windows, Linux and Android, where the installation
+  carries the Fortuna core library (release builds do). The app calls the core
+  in process, with no network and no server. It is the default for a new
+  installation on those platforms, and the app remembers the mode you chose.
+  On the web, in a browser that can run the core, **Use this device only** keeps
+  the data in that browser
+  ([Local mode on the web]({{< relref "/docs/user-guide/local-mode#local-mode-on-the-web" >}})).
 
 The API supports two deployment shapes: a single self-hosted owner, or a shared
 instance with several registered users, each strictly isolated from the others.
@@ -151,34 +154,15 @@ no longer matches. This site follows GitHub.
 ### What the interface does not cover yet
 
 The UI README describes its own state as specification complete with
-implementation under way, and names UC-04, UC-23 and UC-35 as the use cases
-that remain. GitHub agrees: those three issues are open. Here is what that
-means in practice.
+implementation under way, and named UC-04, UC-23 and UC-35 as the use cases
+that remain. All three are now built: UC-04 (completing a two-factor challenge
+at sign-in) and UC-23 (the Recurring screen) on the `develop` branch, UC-35
+(attachments) in the unreleased local-mode work. Every signed-in screen is
+reachable from the navigation, a drawer in a wide window and a bottom bar with
+**More** on a phone; see
+[Finding your way around]({{< relref "/docs/user-guide#finding-your-way-around" >}})
+in the [User guide]({{< relref "/docs/user-guide" >}}). What remains:
 
-- **UC-04, completing a two-factor challenge at sign-in, is unfinished.** The
-  route exists, but it shows a placeholder screen. See issue
-  [#5](https://github.com/artur-rios/fortuna-ui/issues/5).
-- **UC-23, managing recurring commitments, has no screen.** No route for it
-  exists yet. See issue [#24](https://github.com/artur-rios/fortuna-ui/issues/24).
-- **UC-35, managing a transaction's attachments, is open.** The UI has no
-  attachment screen yet. See issue
-  [#36](https://github.com/artur-rios/fortuna-ui/issues/36).
-- **The home screen is a placeholder.** The route `/` shows a screen titled
-  Overview that is marked as implemented by UC-38; it is not a dashboard.
-- **There is no navigation menu in the code yet.** Most screens have no link
-  from any other screen, so on the web they are opened by typing their address,
-  and the code has no control that opens them on Windows, Linux or Android. See
-  [There is no menu]({{< relref "/docs/user-guide#there-is-no-menu" >}}) in the
-  [User guide]({{< relref "/docs/user-guide" >}}).
-- **The desktop local-account screens and two-factor management have no route.**
-  The screens for creating a local account, signing in to it and recovering it
-  (UC-06, UC-07 and UC-08), and for managing two-factor authentication (UC-10),
-  are written and tested, but no route opens them and no screen links to them.
-  See
-  [Offline mode]({{< relref "/docs/user-guide/offline-mode#uc-06-create-a-desktop-local-account" >}})
-  and
-  [Settings]({{< relref "/docs/user-guide/settings#uc-10-manage-two-factor-authentication" >}})
-  in the [User guide]({{< relref "/docs/user-guide" >}}).
 - **The file-import screen sends only the file.** The API also requires a target
   and, for a workbook, a column mapping. See
   [Imports and connections]({{< relref "/docs/user-guide/imports#uc-32-import-a-file" >}})
@@ -186,20 +170,15 @@ means in practice.
 - **Sign-up (UC-47) is on the `develop` branch but not in a release.** The UI
   changelog lists it under Unreleased.
 
-### Desktop offline mode is partial
+### What local mode leaves out
 
-The native core does not yet implement everything the API does. In offline mode
-the UI shows these as "Not available offline", with the core's reason, instead
-of offering them and then refusing: file imports and import retry, data-set
-export, charts, net position and projections, transfers, installment purchases,
-card statements and closing or settling them, budget consumption, goal progress,
-and reconciliation. The exact list of operations, including the personal-data
-archive the core does provide, is in the
+The native core implements every route that makes sense without a network, so
+imports, reports, transfers, installment purchases, card statements, budgets, goals
+and reconciliation work in local mode. What it leaves out needs the network or a
+host: Pluggy and institution connections, remote exchange-rate synchronization,
+hosted consent, connected identity and administrator erasure. The reasons are in the
 [native core README](https://github.com/artur-rios/fortuna-api/blob/develop/native/README.md),
-and the API's open issues
-[#200](https://github.com/artur-rios/fortuna-api/issues/200) and
-[#201](https://github.com/artur-rios/fortuna-api/issues/201) track the native
-core's remaining work.
+and in [What local mode does not offer]({{< relref "/docs/architecture#what-local-mode-does-not-offer" >}}).
 
 ## Sources
 

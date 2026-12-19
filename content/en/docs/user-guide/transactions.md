@@ -3,7 +3,7 @@ title: Transactions and transfers
 linkTitle: Transactions
 weight: 40
 description: >
-  Recording, correcting and deleting transactions, moving money between your accounts, reconciling, and the attachments screen that does not exist yet.
+  Recording, correcting and deleting transactions, moving money between your accounts, reconciling, and the attachments on a transaction.
 ---
 
 A transaction is an expense or an earning on one of your accounts or cards, and it
@@ -97,7 +97,7 @@ Notable alternatives:
 
 ## UC-21: Record a Transfer
 
-**Screen:** Record a transfer, `/transfers/new`. Not available offline.
+**Screen:** Record a transfer, `/transfers/new`.
 
 1. Choose the origin in **From** and the destination in **To**. Each entry shows the
    account's currency.
@@ -119,9 +119,8 @@ Notable alternatives:
 - The API applies both sides of a transfer or neither, and the screen shows only
   what the API confirms. Whether it refuses a currency mismatch or converts is the
   API's call.
-- In offline mode the whole screen is replaced by "Not available offline" and the
-  core's reason: the paired legs, conversion and cascade are not implemented
-  natively. See [Offline mode]({{< relref "/docs/user-guide/offline-mode" >}}).
+- In local mode the core applies the paired legs itself, so the screen works as
+  against an instance. See [Local mode]({{< relref "/docs/user-guide/local-mode" >}}).
 
 ## UC-24: Reconcile a Transaction
 
@@ -144,24 +143,31 @@ Notable alternatives:
 - **Already reconciled.** The action is not offered. The card says "Reconciled" and
   which kind: "Matched to an imported record" or "Confirmed by you".
 - **Refused.** The API's reason appears in the card.
-- **Offline.** The card says "Not yet reconciled" with a "Not available offline"
-  line, because reconciliation needs imported records the native core does not
-  create.
+- **Local mode.** Reconciliation works: the core creates imported records when a
+  file is imported, and matches them as the API does.
 
 ## UC-35: Manage a Transaction's Attachments
 
-**Not built.** This use case is open as issue
-[#36](https://github.com/artur-rios/fortuna-ui/issues/36), and the code agrees:
-nothing in the interface's screens mentions attachments. The transaction screen has
-no attachments section, and no control to add, download or remove a file.
+**Screen:** Transaction, `/transactions/:id`. The transaction screen carries an
+**Attachments** card. It works in local mode and when connected to an instance.
 
-The API supports attachments (the endpoints are in the
-[OpenAPI document](https://github.com/artur-rios/fortuna-api/blob/develop/docs/openapi/fortuna.json)),
-and the interface's generated client includes them, but no screen uses it. The
-specification describes the intended behavior: a transaction's attachments shown
-beside it, a file chosen with the platform's file picker, a check of its type and
-size against the instance's limits before upload, download through the platform's
-file saving, and removal after a confirmation. None of that can be used yet.
+1. The card lists the files already attached to the transaction. With none, it says
+   "No receipts or documents are attached." and offers **Attach a receipt**; the
+   card's header always has **Attach a file** (except on a deleted transaction,
+   which can be read but not added to).
+2. Choose a file with the platform's file picker. Only PDF, JPEG and PNG files can
+   be attached, at most 10 MB, and the content of the file must match its type. A
+   file name can be at most 300 characters. The application refuses a file of the
+   wrong type or size at once ("Only PDF, JPEG and PNG files can be attached.", "The
+   file is larger than the 10 MB limit."); the server or the local core checks the
+   rest, and its reason is shown.
+3. The file is uploaded and appears in the list. A failed upload shows its reason
+   with **Try again**.
+4. **Download** saves a file through the platform's file saving; if the location is
+   refused, **Choose another location** appears.
+5. Removing a file asks "Remove *file name*?" and says "The file is taken off this
+   transaction. The transaction itself is not changed.", with **Keep it** and
+   **Remove**.
 
 ## Sources
 

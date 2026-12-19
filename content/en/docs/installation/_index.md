@@ -3,7 +3,7 @@ title: Installation
 linkTitle: Installation
 weight: 40
 description: >
-  What exists to download today (nothing yet), and how to run the Fortuna API, build the native core, run the UI on each target, and connect Fortuna to Heimdall.
+  What exists to download today (nothing yet), and how to run the Fortuna API, build the native core, run the UI on each target, local mode included on the web, and connect Fortuna to Heimdall.
 ---
 
 Fortuna has three runnable parts: the **API** (ASP.NET Core on .NET 10), the
@@ -20,10 +20,12 @@ every API setting, this page names the settings and links to the source for the
 values.
 
 {{% alert title="What runs end to end today" color="info" %}}
-In this version, signing in to the UI works only in connected (or self-hosted)
-mode, against a Fortuna API that is connected to a Heimdall reachable over HTTPS
-([Connecting to Heimdall](#connecting-to-heimdall)). Offline mode starts but
-cannot be signed into yet: see [Offline mode](#offline-mode-windows-and-linux).
+On Windows, Linux and Android, a new installation starts in local mode, which
+keeps your data on the device and needs no server: see
+[Local mode](#local-mode-windows-linux-and-android). The web offers local mode
+too, with the data kept in the browser ([Local mode on the web](#local-mode-on-the-web)).
+Connected (or self-hosted) mode signs in against a Fortuna API that is connected
+to a Heimdall reachable over HTTPS ([Connecting to Heimdall](#connecting-to-heimdall)).
 {{% /alert %}}
 
 ## Getting a release
@@ -42,9 +44,13 @@ any part of Fortuna.
 
 The UI's Operations & Infrastructure Document describes a Windows installer and
 portable archive, and a Linux installer, that would carry the core library and
-the SQLite file. The UI's `build.yml` workflow does not build them: its header
-says the packaging waits on the core library existing. So the desktop packages
-are planned, not delivered.
+the SQLite file. Those installers are not built. What the UI's release build
+produces instead, in the unreleased local-mode work, is a Linux archive and an
+Android APK that ship the Fortuna core (`libfortuna_core.so`, in the APK under
+`lib/<abi>/`), and a Windows zip built by the `Release Windows` workflow with
+`fortuna_core.dll` beside the executable. The release build fails if the APK or
+the Linux archive comes out without the core. The APK is a direct download, not a
+Google Play listing.
 
 What you can get today:
 
@@ -78,8 +84,8 @@ Things to know before you use one:
   workflow's run list to see which runs still have them.
 - **They are raw folders.** The Windows and Linux outputs are the build folders,
   with no installer, and they do not contain the core library. The workflow says
-  so: it builds the client only. To run offline mode today, build from source as
-  described in [Offline mode](#offline-mode-windows-and-linux).
+  so: it builds the client only. To run local mode from these, build from source as
+  described in [Local mode](#local-mode-windows-linux-and-android).
 - **They name no API.** The `Build` workflow passes no `--dart-define`, so the
   UI starts at its setup screen, where you type the address of an API. A browser
   build can only call an API on its own origin, as explained under
@@ -102,7 +108,7 @@ Things to know before you use one:
 | Python 3 | The helper scripts under `scripts/`, such as the migrations menu. |
 | Rust, stable channel | Only for the native core. |
 
-For a **desktop offline** installation the API is not involved at all: the UI
+For a **local-mode** installation the API is not involved at all: the UI
 calls the native core in process, and no PostgreSQL is needed. Go to
 [Building the native core](#building-the-native-core). The API can also run on
 SQLite instead of PostgreSQL ([below](#option-b-from-source-on-sqlite)), which is
@@ -242,9 +248,9 @@ Android and desktop UI, when connected to an API, sign in through Fortuna's
 `/api/auth/*`, which signs in with Heimdall; the UI has no local sign-in for a
 connected instance. With the placeholder Heimdall settings of the local example, the API
 runs and answers, but a connected UI cannot sign in to it. To sign in, follow
-[Connecting to Heimdall](#connecting-to-heimdall). [Offline mode](#offline-mode-windows-and-linux)
-needs no API, but it starts and cannot be signed into in this version (see
-[Create a Desktop Local Account]({{< relref "/docs/user-guide/offline-mode#uc-06-create-a-desktop-local-account" >}})).
+[Connecting to Heimdall](#connecting-to-heimdall). [Local mode](#local-mode-windows-linux-and-android)
+needs no API, and signs in with a local account (see
+[Create a Local Account]({{< relref "/docs/user-guide/local-mode#uc-06-create-a-local-account" >}})).
 {{% /alert %}}
 
 The container serves on port `8080` inside (`API_PORT` is the host side) and
@@ -300,9 +306,9 @@ dotnet run --project src/Presentation/ArturRios.Fortuna.WebApi --no-launch-profi
 This instance signs in with the local account, which serves the API's own
 local-account endpoints. The UI, connected to an API, signs in through Fortuna's
 `/api/auth/*`, which signs in with Heimdall, instead (see the note under [Option A](#option-a-docker-compose)), so this
-instance is good for the API and Swagger UI. [Offline mode](#offline-mode-windows-and-linux)
-needs no API either, but it starts and cannot be signed into in this version
-(see [Create a Desktop Local Account]({{< relref "/docs/user-guide/offline-mode#uc-06-create-a-desktop-local-account" >}})). To sign in through Heimdall, see
+instance is good for the API and Swagger UI. [Local mode](#local-mode-windows-linux-and-android)
+needs no API either, and signs in with a local account (see
+[Create a Local Account]({{< relref "/docs/user-guide/local-mode#uc-06-create-a-local-account" >}})). To sign in through Heimdall, see
 [Connecting to Heimdall](#connecting-to-heimdall).
 
 - `ASPNETCORE_HTTP_PORTS` sets the port, and `--no-launch-profile` keeps the
@@ -340,7 +346,7 @@ python3 scripts/migrations.py
 ## Building the native core
 
 The native core is a Rust library inside the API repository, in
-`native/fortuna-core`. You need it for desktop offline mode and nowhere else. It
+`native/fortuna-core`. You need it for local mode and nowhere else. It
 needs the stable Rust toolchain; the declared minimum is Rust `1.85`.
 
 ```bash
@@ -394,19 +400,19 @@ compiled into the build, so they are **public**: never put a secret in one.
 
 | Define | Meaning |
 | --- | --- |
-| `FORTUNA_API_BASE_URL` | The default API. Empty or absent, the app starts at its setup screen and asks for an address. The address a user types there is stored on the device and overrides this one. |
+| `FORTUNA_API_BASE_URL` | The default API. Empty or absent, the app starts in local mode where the core loads (on the web, where the browser can run the core and the build serves it), and at its setup screen otherwise. The address a user types on the setup screen is stored on the device and overrides this one. |
 | `FORTUNA_GOOGLE_CLIENT_ID` | The Google OAuth client id. Empty, Google sign-in is hidden. |
-| `FORTUNA_TRANSPORT_FFI` | `true` selects desktop offline mode (the core in process). Absent or `false`, the UI uses HTTP. |
-| `FORTUNA_DB_PATH` | Offline mode only: where the SQLite database file lives. |
+| `FORTUNA_TRANSPORT_FFI` | `true` builds in local mode (the core in process), the default for a new installation. Absent or `false`, the UI uses HTTP. |
+| `FORTUNA_DB_PATH` | Local mode only: where the SQLite database file lives. Optional: empty means `fortuna.db` beside the executable on Windows and Linux, and in the app's documents directory on Android. |
 
 A connected UI signs in through Fortuna's `/api/auth/*`, which signs in with
 Heimdall, so a connected run needs an API that
 is connected to a Heimdall over HTTPS ([Connecting to
 Heimdall](#connecting-to-heimdall)). An API run with the local example's
 placeholder Heimdall settings and the local account will start and answer, but
-the UI cannot sign in to it. [Offline mode](#offline-mode-windows-and-linux)
-runs without an API, but it starts and cannot be signed into in this version
-(see [Create a Desktop Local Account]({{< relref "/docs/user-guide/offline-mode#uc-06-create-a-desktop-local-account" >}})).
+the UI cannot sign in to it. [Local mode](#local-mode-windows-linux-and-android)
+runs without an API and signs in with a local account (see
+[Create a Local Account]({{< relref "/docs/user-guide/local-mode#uc-06-create-a-local-account" >}})).
 
 For a connected run, copy the example config and pass it to every run. The
 example points at the API of [Option A](#option-a-docker-compose), on
@@ -468,12 +474,13 @@ flutter run -d <your-device> --dart-define-from-file=config/local.json
 An Android emulator reaches the machine running the API at `http://10.0.2.2:8083`,
 so for an emulator set `FORTUNA_API_BASE_URL` to that. A physical device needs
 your machine's address on the network, and an API published on that interface.
-Android runs only in connected mode, so it also needs a Heimdall-connected API.
+Android also runs local mode, which needs no API (see
+[Local mode](#local-mode-windows-linux-and-android)); connected mode needs a Heimdall-connected API.
 
-### Offline mode (Windows and Linux)
+### Local mode (Windows, Linux and Android)
 
-Offline mode needs no API, no PostgreSQL and no Heimdall. It needs the native
-core library next to the UI.
+Local mode needs no API, no PostgreSQL and no Heimdall. It needs the native
+core library next to the UI, which release builds already carry.
 
 1. Build the core: [Building the native core](#building-the-native-core).
 2. Put the library where the app looks for it. It looks first **beside the
@@ -489,27 +496,97 @@ core library next to the UI.
    flutter run -d windows --dart-define=FORTUNA_TRANSPORT_FFI=true --dart-define=FORTUNA_DB_PATH=/absolute/path/to/fortuna.db
    ```
 
-   Replace `windows` with `linux`. **Always pass `FORTUNA_DB_PATH`.** The
-   UI's Operations & Infrastructure Document says it defaults to beside the
-   executable, but the code passes the core an empty path when it is unset, and
-   the core answers `400` to an empty path.
+   Replace `windows` with `linux`. `FORTUNA_DB_PATH` is optional. When it is
+   empty, the app resolves a default before it starts the core: `fortuna.db`
+   beside the executable on Windows and Linux, so a portable copy of the folder
+   keeps its data, and `fortuna.db` in the app's documents directory on Android,
+   which an update of the app keeps (the executable's directory there is the
+   read-only installation).
 4. The core creates the database file and its folder when it first starts.
 
-Offline mode is offered only where the library loads. If the library is missing
-or will not load and no `FORTUNA_API_BASE_URL` is built in, the app falls back to
-the setup screen, where it reports the failure and offers to connect to an
-instance instead. With a `FORTUNA_API_BASE_URL` built in, the app starts
-connected at that address instead. Offline, the UI is meant to sign in
-with a local account that Fortuna owns instead of Heimdall: see
-[Offline: the local account]({{< relref "/docs/architecture#offline-the-local-account" >}}).
+Local mode is the default for a new installation on Windows, Linux and Android, in
+builds that carry the core (release builds do). The app remembers the mode
+chosen for the installation and starts in it. It is offered only where the
+library loads. If the remembered mode is local but the core can no longer be
+loaded, the app shows the setup screen with a notice and offers to connect to an
+instance instead. With a `FORTUNA_API_BASE_URL` built in, as the web build has,
+the app starts connected at that address instead, and **Use this device only**
+on its sign-in switches to local mode; the web works the same way
+([Local mode on the web](#local-mode-on-the-web)). In local mode the UI signs in with a local account that Fortuna owns instead
+of Heimdall: see
+[Local mode: the local account]({{< relref "/docs/architecture#local-mode-the-local-account" >}}),
+and [Create a Local Account]({{< relref "/docs/user-guide/local-mode#uc-06-create-a-local-account" >}})
+for the screens.
 
-**In this version the app stops at the sign-in screen.** No route opens the
-local-account screens, and the sign-in screen it shows is the connected form,
-whose request the core does not serve ("This is not available offline: POST
-/api/auth/login."). See [Create a Desktop Local Account]({{< relref "/docs/user-guide/offline-mode#uc-06-create-a-desktop-local-account" >}}).
+On Android, local mode runs on arm64-v8a and x86_64 devices. 32-bit devices are not
+supported. The APK is a direct download, not a Google Play listing.
 
-Some features are not available offline yet; the list is under
-[What offline mode does not support yet]({{< relref "/docs/architecture#what-offline-mode-does-not-support-yet" >}}).
+On Android the database (`fortuna.db` and SQLite's journal files beside it) is left
+out of Google's cloud backup, so the data does not leave the device that way, while
+a device-to-device transfer to a new phone (Android 12 and later) still carries it.
+Before Android 12, where Android applies one rule to both, it is left out of both.
+
+#### Updating a desktop installation
+
+On Windows and Linux the database sits beside the executable, in the folder you
+extracted, unless the build named another path with `FORTUNA_DB_PATH`.
+
+- **Update in place.** Close the app and extract the new release over the old
+  folder. The archive carries no `fortuna.db`, so yours stays where it is and the
+  new version opens it.
+- **Extract to a new folder** instead, and you must move the data yourself: with
+  the app closed, move `fortuna.db` from the old folder into the new one, with any
+  `fortuna.db-wal`, `fortuna.db-shm` or `fortuna.db-journal` file beside it.
+  Otherwise the new folder starts with an empty database.
+- **A read-only folder**, such as `C:\Program Files` or `/opt`, cannot hold the
+  database. Extract the release somewhere you can write to, or use a build made
+  with `FORTUNA_DB_PATH` naming a writable file: it is a build-time setting, so a
+  release archive cannot be pointed elsewhere after the fact.
+
+Attachments work in local mode, with the same rules as on a server: PDF, JPEG or
+PNG only, at most 10 MB, a file whose content matches its type, and a file name
+of at most 300 characters.
+
+What local mode leaves out, because it needs the network, is under
+[What local mode does not offer]({{< relref "/docs/architecture#what-local-mode-does-not-offer" >}}).
+
+### Local mode on the web
+
+On the web, the core is built for WebAssembly and served beside the app under
+`core/`: `worker.js`, `fortuna_core.js` and `fortuna_core_bg.wasm`. The app runs
+it in a Web Worker and keeps the database, `fortuna.db`, in the browser's
+origin-private file system. It offers local mode only where the browser has Web
+Workers, WebAssembly and that file system, and only where the deployment serves
+`core/`; the browser downloads the core only once local mode is in use. The
+[web container image](#web-container-image) and the web zip of a release carry
+the core. To build it into a web build of your own, from the UI repository:
+
+```bash
+ci/fetch-core.sh web web/core
+flutter build web --release --no-web-resources-cdn
+```
+
+`ci/fetch-core.sh web` builds the core from the fortuna-api version that
+`native/CORE_VERSION` names, with fortuna-api's `ci/native-web.sh`. That script
+installs its own Rust, wasm-bindgen and wasm-opt, and installs clang, lld and
+llvm with apt when they are missing, which needs root. Without root, build the
+image instead: its `core` stage does the same. A plain `flutter build web`
+without `web/core/` works, and simply offers no local mode.
+
+Serve it over HTTPS, or from `http://localhost`: a browser gives the
+origin-private file system only to a secure context, so a page served over plain
+HTTP from another host does not offer local mode. Serve `fortuna_core_bg.wasm`
+as `application/wasm`, as nginx's stock MIME types do: the app offers local mode
+only when that file answers with that type. A server that answers a missing file
+with the app's page therefore offers no local mode instead of a broken one, but
+should not do so under `core/`: the image's nginx answers 404 there.
+
+A build with an address, as a deployed web build has, opens connected, and
+**Use this device only** on its sign-in or setup screen switches to local mode. A
+build without one starts in local mode, on the local sign-in. What the user sees
+there, from the risk statement to the one-tab rule, the reminder to save an
+archive and installing the app, is on the user guide's
+[Local mode]({{< relref "/docs/user-guide/local-mode#local-mode-on-the-web" >}}) page.
 
 ### Web container image
 
@@ -534,8 +611,12 @@ docker run --rm -p 8080:8080 fortuna-ui:web
 
 Use your own address for `FORTUNA_API_BASE_URL`: with a proxy that routes
 `/api/` as described under [Web](#web), it is the web UI's own origin. The image
-answers `/healthz` with `ok`. The build always uses the HTTP transport, since
-offline mode cannot run in a browser.
+answers `/healthz` with `ok`. Its `core` stage builds the Fortuna core for the
+web from the fortuna-api version `native/CORE_VERSION` names, and the image
+serves it under `core/`, answering a core file it does not hold with a 404, so
+the browser can run [local mode](#local-mode-on-the-web).
+`FORTUNA_TRANSPORT_FFI` and `FORTUNA_DB_PATH` are not build arguments, since
+`dart:ffi` does not exist in a browser: the web chooses local mode at run time.
 
 {{% alert title="Build arguments are public" color="warning" %}}
 They become `--dart-define` values compiled into the JavaScript bundle, which

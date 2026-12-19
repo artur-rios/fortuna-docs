@@ -47,17 +47,17 @@ scope attached. The full sequence, including two-factor sign-in, is in
 Because a token is never checked against Heimdall after it is issued, a token
 revoked there stays valid in Fortuna until it expires.
 
-### Offline: the local account
+### Local mode: the local account
 
-A desktop installation running offline has no Heimdall to reach. It has its own
+A local-mode installation has no Heimdall to reach. It has its own
 **local account**, created through `POST /api/local-accounts` (or its native
 equivalent) and signed in through `POST /api/local-accounts/authenticate`. The
 token it returns is local to the installation, and the account holds the
 user role. The native core offers the same routes in process through a C
-interface instead of HTTP, derived from the same OpenAPI document; some routes
-exist there but answer `501`. How that works and what is missing is in
-[the local account]({{< relref "/docs/architecture#offline-the-local-account" >}})
-and [what offline mode does not support yet]({{< relref "/docs/architecture#what-offline-mode-does-not-support-yet" >}}).
+interface instead of HTTP, derived from the same OpenAPI document; not every route is
+exported: the ones that need the network or a host are left out. How that works and what is missing is in
+[the local account]({{< relref "/docs/architecture#local-mode-the-local-account" >}})
+and [what local mode does not offer]({{< relref "/docs/architecture#what-local-mode-does-not-offer" >}}).
 
 ### Anonymous routes
 
@@ -77,7 +77,7 @@ is the place to find them.
 | `POST /api/auth/password-reset` | Set a new password with a reset token. | Yes |
 | `POST /api/auth/register` | Register a connected identity. | Yes |
 | `POST /api/auth/verify-email` | Verify an address, or confirm a sign-up. | Yes |
-| `POST /api/local-accounts` | Create the desktop local account. | No |
+| `POST /api/local-accounts` | Create the local account. | No |
 | `POST /api/local-accounts/authenticate` | Sign in to the local account. | Yes |
 | `POST /api/local-accounts/recover` | Spend a recovery code to regain access. | Yes |
 | `POST /api/local-accounts/password-reset` | Always refuses with `404`: a local account has no password reset. With local authentication on, the message is `PasswordResetUnavailable`. | No |
@@ -103,7 +103,7 @@ the 145 operations in the document.
 | Anyone | 13 | The [anonymous routes](#anonymous-routes). |
 | Any signed-in caller | 10 | `GET /api/currencies`, `GET /api/currencies/{code}`, the `/api/auth` routes that act on the caller's own session (Google sign-out, resend verification, the two-factor status, enable, confirm and disable, and two-factor recovery-code regeneration), and `POST /api/local-accounts/recovery-codes/regenerate`. |
 | The user role | 118 | Everything that touches financial data: accounts, cards, investments, transactions, transfers, categories, reports, imports, exports, attachments, the audit trail and the caller's own profile and consents. Two of these, `POST /api/me/data-export` and `GET /api/me/data-export/{jobId}`, also accept a system administrator. |
-| Installation administrator | 2 | `POST /api/exchange-rates` (record a manual rate) and `POST /api/exchange-rates/sync`. A Heimdall system administrator, or the owner of an offline installation signed in with its local account. |
+| Installation administrator | 2 | `POST /api/exchange-rates` (record a manual rate) and `POST /api/exchange-rates/sync`. A Heimdall system administrator, or the owner of a local-mode installation signed in with its local account. |
 | System administrator | 2 | `GET /healthcheck/detailed` and `DELETE /api/users/{id}` (erase a user). |
 
 A caller with the wrong role gets `403 Forbidden`. Three rules sit on top of
@@ -273,7 +273,7 @@ and the second removes a record that is already soft-deleted.
 | Imports | 2 | Import an Excel workbook or a PDF statement (multipart upload). |
 | InstallmentPlans | 4 | Create, read, delete and restore an installment plan. |
 | Investments | 10 | Investments: the usual lifecycle, movements, and valuations (list and record). |
-| LocalAccounts | 5 | The desktop local account: create, authenticate, recover, regenerate recovery codes, and a password reset that always refuses. |
+| LocalAccounts | 5 | The local account: create, authenticate, recover, regenerate recovery codes, and a password reset that always refuses. |
 | Me | 7 | The caller's profile, processing consents, personal-data export, and self-erasure. |
 | Projections | 2 | Cash-flow and committed-obligation projections. |
 | RecurringTransactions | 6 | Recurring transactions: the usual lifecycle plus materializing due occurrences. |
