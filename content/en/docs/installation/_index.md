@@ -576,10 +576,13 @@ without `web/core/` works, and simply offers no local mode.
 Serve it over HTTPS, or from `http://localhost`: a browser gives the
 origin-private file system only to a secure context, so a page served over plain
 HTTP from another host does not offer local mode. Serve `fortuna_core_bg.wasm`
-as `application/wasm`, as nginx's stock MIME types do: the app offers local mode
-only when that file answers with that type. A server that answers a missing file
-with the app's page therefore offers no local mode instead of a broken one, but
-should not do so under `core/`: the image's nginx answers 404 there.
+as `application/wasm`, as nginx's stock MIME types do, so the browser compiles it
+as it downloads. A server whose types do not know `.wasm` and sends it as
+`application/octet-stream` (or `binary/octet-stream`) works too, a little more
+slowly: the core is then compiled once the file is downloaded. Any other type,
+such as the `text/html` of a server that answers a missing file with the app's
+page, offers no local mode instead of a broken one. Such a server should not
+answer that way under `core/`: the image's nginx answers 404 there.
 
 A build with an address, as a deployed web build has, opens connected, and
 **Use this device only** on its sign-in or setup screen switches to local mode. A
