@@ -5,7 +5,7 @@ weight: 140
 aliases:
   - /docs/user-guide/offline-mode/
 description: >
-  Keeping your data on the device or in the browser, with no network: what works, what it can do and what it cannot, local mode on the web, attachments, and the local account.
+  Keeping your data on the device or in the browser, with no server: what works, what it can do and what it cannot, local mode on the web, attachments, and the local account.
 ---
 
 Local mode runs the Fortuna core inside the application, on your own device, with
@@ -13,7 +13,8 @@ no network and no server. Your data stays on that device. It works on Windows,
 Linux and Android, in builds that carry the core (release builds do), and it is
 the default for a new installation. The application remembers the mode you chose
 for the installation and starts in it. It also works on the web, in a browser
-that can run the core, with the data kept in that browser: see
+that can run the core, with the data kept in that browser, though the web app
+itself still needs the network to load: see
 [Local mode on the web](#local-mode-on-the-web). How it is built is on the
 [Architecture]({{< relref "/docs/architecture#local-mode" >}})
 page, and how to build and start it is in
@@ -63,7 +64,8 @@ A browser keeps a site's data until you clear it, until it runs short of space,
 or, in Safari, until the site has gone 7 days unopened. An installed copy is safe
 from Safari's 7-day clean-up. The archive is the
 [personal-data archive]({{< relref "/docs/user-guide/data-rights" >}}), saved
-from the Privacy screen.
+from the Privacy screen. It is a copy of your data to keep: Fortuna cannot yet
+restore an archive into local mode. That comes later.
 
 **Asking the browser to keep it.** Choosing **Use this device only**, or the first
 local sign-in or account creation of a visit, asks the browser to keep the site's
@@ -105,7 +107,14 @@ private window. Use a regular window, or connect to an instance." with **Use a
 server instead**, which opens setup and leaves any local data alone.
 
 If the core stops unexpectedly, the next action says "Fortuna had a problem and
-restarted. Try again." and the core is started again.
+restarted. Try again." and the core is started again. A core whose files did not
+download (a dropped connection, for example) is answered the same way, and the
+next action downloads them again.
+
+**Signing in again.** The core keeps your session only while it runs, and on the
+web it runs in the tab. Reloading the page, opening Fortuna in a new tab after
+closing the first, or a restart of the core after it stopped signs you out: sign
+in again. Your data stays where it was.
 
 The core implements every route that makes sense without a network, so the screens
 work as they do against a server. What it leaves out is what needs the network or a
@@ -231,7 +240,8 @@ screen also has **Use a server instead**, which opens setup.
 ## UC-07: Sign In to a Local Account
 
 The screen is titled "Sign in" and says "This installation works offline. Your data
-never leaves this computer."
+never leaves this computer." On the web it shows the risk statement in its place,
+since the web app needs the network to load.
 
 1. Enter the **Account name** and the **Secret** and press **Sign in**. No
    identity-provider path is offered.
