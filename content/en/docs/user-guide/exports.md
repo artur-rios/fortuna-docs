@@ -59,9 +59,8 @@ Notable alternatives:
   **Produce another**.
 - **A format the API will not produce for this data** is refused by the API in its own
   words.
-- **Offline.** The Export icon is disabled, and its tooltip reads "Not available
-  offline" followed by the core's reason: there is no data-set export renderer in the
-  native core. See [Local mode]({{< relref "/docs/user-guide/local-mode" >}}).
+- **Local mode.** The core renders the data-set export itself, so the Export icon
+  works as against an instance. See [Local mode]({{< relref "/docs/user-guide/local-mode" >}}).
 
 ## Sources
 

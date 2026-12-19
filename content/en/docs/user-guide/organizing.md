@@ -110,9 +110,8 @@ Notable alternatives:
 - **No categories.** The screen says "Create a category first", "A budget is a
   ceiling for a category, so there needs to be one to budget for.", with a **Go to
   categories** button. With no budgets: "No budgets yet" and **Add a budget**.
-- **Offline.** Each card shows its ceiling with a "Not available offline" line in
-  place of the spent figure, because consumption is not computed natively. See
-  [Local mode]({{< relref "/docs/user-guide/local-mode" >}}).
+- **Local mode.** The core computes the spent figure itself, so the cards show it as
+  they do against an instance. See [Local mode]({{< relref "/docs/user-guide/local-mode" >}}).
 
 ## UC-29: Manage Goals
 
@@ -138,8 +137,8 @@ Notable alternatives:
 - **Linked accounts.** If the API reports accounts or investments linked to a goal,
   the card adds "From" and their names. This version's goal form has no control to
   link accounts or investments, so a goal made here has none to show.
-- **Offline.** Progress shows a "Not available offline" line, because it is not
-  computed natively.
+- **Local mode.** The core computes progress itself, so goals show it as they do
+  against an instance.
 - With no goals: "No goals yet", "Set a target and a date, and track what you have
   put aside toward it.", with **Add a goal**.
 

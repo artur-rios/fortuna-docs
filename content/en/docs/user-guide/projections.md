@@ -16,7 +16,7 @@ concepts, including what **committed obligations** are, are in
 [Concepts]({{< relref "/docs/concepts#projections-and-committed-obligations" >}}).
 This screen is not the home screen: the home address `/` is a placeholder (see
 [the guide's start]({{< relref "/docs/user-guide" >}})). The net position,
-projections and obligations are not available in local mode.
+projections and obligations are computed by the core in local mode.
 
 | Screen | Address |
 | --- | --- |
@@ -59,8 +59,8 @@ Notable alternatives:
   well as color.
 - **Nothing committed.** "Nothing committed in this period."
 - **A request fails.** Each card shows the reason with its own **Try again**.
-- **Offline.** The screen is replaced by "Not available offline" and the core's
-  reason: reports and projections are not computed natively. See
+- **Local mode.** The core computes reports and projections itself, so the screen
+  works as against an instance. See
   [Local mode]({{< relref "/docs/user-guide/local-mode" >}}).
 
 ## Sources

@@ -87,8 +87,7 @@ Notable alternatives:
   cleaned up." with **Produce a new one**.
 - **The save location is refused.** The reason is shown, with "Your archive is still
   ready. Choose somewhere else." and **Choose a location**.
-- **This works offline.** The native core builds the archive itself, so this control
-  is not marked "Not available offline". See
+- **This works in local mode.** The native core builds the archive itself. See
   [Local mode]({{< relref "/docs/user-guide/local-mode" >}}).
 
 ## UC-44: Erase the Account

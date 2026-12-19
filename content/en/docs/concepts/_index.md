@@ -89,8 +89,7 @@ open statement and is flagged as late-arriving.
 
 In the interface (UC-16), closing a statement asks for a confirmation stating
 that closing fixes its composition, and settling it is shown as a transfer
-between your own accounts, not as an expense. Card statements are one of the
-things local mode does not offer.
+between your own accounts, not as an expense. Card statements work in local mode.
 
 ### Investments
 
@@ -140,7 +139,7 @@ Deleting either leg deletes both.
   move together or neither does.
 - [API-BR-16](https://github.com/artur-rios/fortuna-api/blob/develop/docs/initial/Business%20Rules.md): the origin and the destination must be different accounts.
 
-Transfers are not available in local mode.
+Transfers work in local mode.
 
 ## Installments
 
@@ -155,7 +154,7 @@ remainder goes on the first installment, so 100.00 split three ways becomes
 - [API-BR-20](https://github.com/artur-rios/fortuna-api/blob/develop/docs/initial/Business%20Rules.md): installment amounts sum exactly to the purchase total, with any
   rounding remainder on the first installment.
 
-Installment purchases are not available in local mode.
+Installment purchases work in local mode.
 
 ## Recurring commitments
 
@@ -198,7 +197,7 @@ the dates they fall due.
 - [UI-BR-11](https://github.com/artur-rios/fortuna-ui/blob/develop/docs/initial/Business%20Rules.md): the interface shows a projected or scheduled figure as visibly
   distinct from a recorded one, in every view that mixes them.
 
-Net position and projections are not available in local mode.
+Net position and projections work in local mode.
 
 ## Categories, tags, counterparties, budgets and goals
 
@@ -351,7 +350,7 @@ A few details are worth knowing.
 - A Pluggy connection needs your current external-data-processing consent, or
   the request is refused with `403`. A connection is Active, may need
   reauthentication, and can be revoked, which is permanent for synchronization.
-- File imports and import retry are not available in local mode.
+- File imports and import retry work in local mode. Connections do not: they need the remote provider.
 
 ## Exports and attachments
 
@@ -369,7 +368,7 @@ locale you asked for.
 - [UI-BR-30](https://github.com/artur-rios/fortuna-ui/blob/develop/docs/initial/Business%20Rules.md): asynchronous work such as an import or an export never blocks the
   interface, survives navigating away, and its outcome stays findable.
 
-Data-set export is not available in local mode.
+Data-set export works in local mode.
 
 ### Attachments
 

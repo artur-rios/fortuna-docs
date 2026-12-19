@@ -523,8 +523,8 @@ Attachments work in local mode, with the same rules as on a server: PDF, JPEG or
 PNG only, at most 10 MB, a file whose content matches its type, and a file name
 of at most 300 characters.
 
-Some features are not available offline yet; the list is under
-[What local mode does not support yet]({{< relref "/docs/architecture#what-local-mode-does-not-support-yet" >}}).
+What local mode leaves out, because it needs the network, is under
+[What local mode does not offer]({{< relref "/docs/architecture#what-local-mode-does-not-offer" >}}).
 
 ### Web container image
 

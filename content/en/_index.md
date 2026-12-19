@@ -68,9 +68,8 @@ service, and each conversion records the rate and the date it used.
 {{% blocks/feature icon="fa-solid fa-laptop" title="Local mode" %}}
 On Windows, Linux and Android the app keeps your data on the device, through a
 local core, with no network and no server. It is the default for a new
-installation. The web does not have it yet. The core does not yet implement
-everything the API does, and the app labels what is unavailable offline instead
-of offering it.
+installation. The web does not have it yet. The core implements everything that does
+not need the network; connections to institutions stay with a server.
 {{% /blocks/feature %}}
 
 {{% /blocks/section %}}

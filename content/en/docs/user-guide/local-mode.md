@@ -5,7 +5,7 @@ weight: 140
 aliases:
   - /docs/user-guide/offline-mode/
 description: >
-  Keeping your data on the device, with no network: what works, what shows "Not available offline" and why, attachments, and the local account.
+  Keeping your data on the device, with no network: what works, what it can do and what it cannot, attachments, and the local account.
 ---
 
 Local mode runs the Fortuna core inside the application, on your own device, with
@@ -24,11 +24,10 @@ this device only** first and **Connect to an instance** second (see
 On Android, local mode runs on arm64-v8a and x86_64 devices. 32-bit devices are
 not supported, and the APK is a direct download, not a Google Play listing.
 
-The core is a work in progress. It does not implement everything the API does yet, so
-some screens say so instead of working. The complete, reasoned list is on the
-[Architecture]({{< relref "/docs/architecture" >}}) page under
-[What local mode does not support yet]({{< relref "/docs/architecture#what-local-mode-does-not-support-yet" >}});
-this page shows where each item appears in the interface.
+The core implements every route that makes sense without a network, so the screens
+work as they do against a server. What it leaves out is what needs the network or a
+host: see [What local mode does not offer]({{< relref "/docs/architecture#what-local-mode-does-not-offer" >}})
+on the Architecture page, and "Not offered at all" below.
 
 | Address | Screen |
 | --- | --- |
@@ -37,17 +36,19 @@ this page shows where each item appears in the interface.
 
 ## What works
 
-Once you are signed in to a local account (see UC-06 to UC-08 below), everything
-the core implements works as it does on a server, with no change to the screens.
-By reading the lists of what the core does not implement and does not export
-(see [Architecture]({{< relref "/docs/architecture" >}})), these work in local mode:
+Once you are signed in to a local account (see UC-06 to UC-08 below), the screens
+work as they do on a server, with no change. The core implements every route that
+does not need the network, so in local mode you can use:
 
-- financial accounts, credit cards (but not their statements), investments with
-  their movements and valuations;
-- recording, editing and deleting transactions, and the
-  [Spreadsheet]({{< relref "/docs/user-guide/spreadsheet" >}});
-- categories, tags and counterparties, and the lists of budgets and goals (without
-  their spent and progress figures);
+- financial accounts, credit cards with their statements, investments with their
+  movements and valuations;
+- recording, editing and deleting transactions, transfers, installment purchases,
+  and the [Spreadsheet]({{< relref "/docs/user-guide/spreadsheet" >}});
+- categories, tags and counterparties, budgets and goals with their spent and
+  progress figures, and reconciliation;
+- file imports (Excel workbooks and PDF invoices) and retrying a failed import, with
+  one file per upload;
+- charts, net position and projections, and the data-set export;
 - attachments on transactions, with the same rules as on a server: PDF, JPEG or
   PNG only, at most 10 MB, a file whose content matches its type, and a file name
   of at most 300 characters;
@@ -55,29 +56,14 @@ By reading the lists of what the core does not implement and does not export
 - the complete personal-data archive, which the core builds itself, and erasing the
   account (see [Privacy and data rights]({{< relref "/docs/user-guide/data-rights" >}})).
 
-## What shows "Not available offline"
+## What can still show "Not available offline"
 
-The application reads the core's list of unimplemented operations **once**, when
-local mode starts. Each entry point that depends on one is then shown as **Not
-available offline** with the core's own reason, before you fill in anything that
-would have been refused. There is no retry: it would be refused the same way each
-time. Over HTTP none of this applies.
-
-| Where you see it | Screen | Why, in a few words |
-| --- | --- | --- |
-| The whole screen is replaced | Import a file, `/imports/new` | No workbook or PDF parser exists natively. |
-| A line on a failed job | Imports, `/imports` ("Retry this import") | Same as file imports. |
-| The **Export** icon is disabled, with a tooltip | Transactions, `/transactions` | No data-set export renderer exists natively. |
-| The whole screen is replaced | Insight, `/insight` | Reports are not computed natively. |
-| The whole screen is replaced | Projections, `/insight/projections` | Reports and projections are not computed natively. |
-| The whole screen is replaced | Record a transfer, `/transfers/new` | Paired legs, conversion and the lifecycle cascade are not implemented. |
-| The whole screen is replaced | Record an installment purchase, `/installments/new` | Splitting a purchase across billing cycles is not implemented. |
-| The **Statements** button is disabled; both statement screens are replaced; a line replaces **Close** and **Settle** | Credit cards, `/credit-cards`, and statements | Charges are not assigned to billing cycles natively. |
-| A line on each budget card | Budgets, `/budgets` | Consumption is not computed natively. |
-| A line on each goal card | Goals, `/goals` | Progress is not computed natively. |
-| A line on the transaction | Transaction, `/transactions/:id` | Reconciliation needs imported records, which the core does not create. |
-
-Each of those screens is described, with its local-mode behavior, on its own page.
+Nothing in the current core is unimplemented, so these labels do not appear with it.
+The application still reads the core's list of unimplemented operations **once**, when
+local mode starts, and shows an entry point that depends on one as **Not available
+offline** with the core's own reason, instead of letting you fill in a form that would
+be refused. That keeps an installation with an older core readable. There is no retry:
+the answer would be the same each time. Over HTTP none of this applies.
 
 ## Not offered at all
 
@@ -88,8 +74,8 @@ user. The interface cannot call them. For a route the core does not export, the
 application's offline adapter answers with its own message,
 "This is not available offline:" followed by the method and the path, and the
 interface treats it like any other "not available offline" answer. That is why
-connections, the data sources list, sign-up, password recovery and the consent list
-cannot work in this mode. The full list is in the
+connections (Open Finance and other institutions are reached by the server), the data
+sources list, sign-up, password recovery and the consent list do not work in this mode. The full list is in the
 [native core README](https://github.com/artur-rios/fortuna-api/blob/develop/native/README.md).
 
 ## UC-02: Reach the Fortuna Core Over the Configured Transport
@@ -121,7 +107,7 @@ Notable alternatives:
 
 - **The API refuses an operation,** or the core does. The reason is shown unaltered,
   and the interface's own expectation never overrides it.
-- **The core exports an operation but does not implement it.** The core answers `501`
+- **The core exports an operation but does not implement it** (an older core; the current one implements them all). The core answers `501`
   (`FORTUNA_STATUS_NOT_IMPLEMENTED`). The screen shows the core's reason and offers no
   retry. The core lists every such operation under `notImplemented` in
   `fortuna_capabilities`, which is how the entry points above are marked before you

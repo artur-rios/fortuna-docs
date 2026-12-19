@@ -135,15 +135,14 @@ redirects. Its alternatives, as built:
 | [Exports]({{< relref "/docs/user-guide/exports" >}}) | Exporting the transactions view as CSV, Excel or PDF. | UC-39 |
 | [Deleted records and the audit trail]({{< relref "/docs/user-guide/deleted-records-and-audit" >}}) | Restoring or permanently removing deleted records, reading the audit trail. | UC-40, 41 |
 | [Privacy and data rights]({{< relref "/docs/user-guide/data-rights" >}}) | Consents, the complete personal-data export, erasing the account. | UC-42, 43, 44 |
-| [Local mode]({{< relref "/docs/user-guide/local-mode" >}}) | What works without a network, what shows "Not available offline" and why, the local account, attachments, and how the interface reaches the core. | UC-02, 06, 07, 08 |
+| [Local mode]({{< relref "/docs/user-guide/local-mode" >}}) | What works without a network, what works in it and what does not, the local account, attachments, and how the interface reaches the core. | UC-02, 06, 07, 08 |
 
 The 47 use cases are all placed: 46 on the pages above and UC-46 on this page.
 
 ## What is not built or not released
 
 The UI README named UC-04, UC-23 and UC-35 as the use cases that remain. UC-35
-(attachments) is now built, in the unreleased local-mode work, so the open ones are UC-04 and
-UC-23. Reading the code turned up more. This table
+(attachments) is now built, in the unreleased local-mode work. Reading the code turned up more. This table
 is the whole list, and each item is explained on the page named.
 
 | Item | State | Page |

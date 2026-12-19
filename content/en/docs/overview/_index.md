@@ -153,7 +153,7 @@ no longer matches. This site follows GitHub.
 
 The UI README describes its own state as specification complete with
 implementation under way, and named UC-04, UC-23 and UC-35 as the use cases
-that remain. UC-35 (attachments) is now built, in the unreleased local-mode work; UC-04 and UC-23 are still open. Here is what that
+that remain. UC-35 (attachments) is now built, in the unreleased local-mode work. Here is what that
 means in practice.
 
 - **UC-04, completing a two-factor challenge at sign-in, is unfinished.** The
@@ -180,20 +180,15 @@ means in practice.
 - **Sign-up (UC-47) is on the `develop` branch but not in a release.** The UI
   changelog lists it under Unreleased.
 
-### Local mode is partial
+### What local mode leaves out
 
-The native core does not yet implement everything the API does. In local mode
-the UI shows these as "Not available offline", with the core's reason, instead
-of offering them and then refusing: file imports and import retry, data-set
-export, charts, net position and projections, transfers, installment purchases,
-card statements and closing or settling them, budget consumption, goal progress,
-and reconciliation. The exact list of operations, including the personal-data
-archive the core does provide, is in the
+The native core implements every route that makes sense without a network, so
+imports, reports, transfers, installment purchases, card statements, budgets, goals
+and reconciliation work in local mode. What it leaves out needs the network or a
+host: Pluggy and institution connections, remote exchange-rate synchronization,
+hosted consent, connected identity and administrator erasure. The reasons are in the
 [native core README](https://github.com/artur-rios/fortuna-api/blob/develop/native/README.md),
-and the API's open issues
-[#200](https://github.com/artur-rios/fortuna-api/issues/200) and
-[#201](https://github.com/artur-rios/fortuna-api/issues/201) track the native
-core's remaining work.
+and in [What local mode does not offer]({{< relref "/docs/architecture#what-local-mode-does-not-offer" >}}).
 
 ## Sources
 

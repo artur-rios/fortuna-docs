@@ -9,7 +9,7 @@ description: >
 This page shows how the parts of Fortuna fit together. It has five views: the
 components, the two deployment modes, the import pipeline, signing in through
 Heimdall, and the drill-down from a chart to the transactions behind it. A list
-of what local mode cannot do yet closes the page.
+of what local mode does not offer closes the page.
 
 The terms used here (holdings, statements, projections, source contract,
 PTAX) are explained on the [Concepts]({{< relref "/docs/concepts" >}}) page, and
@@ -197,11 +197,12 @@ migrations: it is a second implementation of the same contract.
   the same `data`, `messages`, `errors`, `timestamp`, `success` envelope the API
   uses. The caller must pass each response to `fortuna_string_free` exactly once.
   No Rust panic crosses the boundary, and calls are safe from background threads.
-- **Not everything is implemented.** Of the 115 route functions, 26 are exported
-  but answer `501`, and 30 of the API's 145 operations are not exported at all.
-  [What local mode does not support yet](#what-local-mode-does-not-support-yet)
-  lists them. The function `fortuna_capabilities` reports the split, so a client
-  can ask before it calls.
+- **Every eligible route is implemented.** The core implements all the routes it
+  exports, so none answers `501` today, and the routes that need the network or a
+  host are not exported at all.
+  [What local mode does not offer](#what-local-mode-does-not-offer)
+  lists them. The function `fortuna_capabilities` reports the split (its
+  `notImplemented` list is empty), so a client can ask before it calls.
 
 ### How the UI reaches the core
 
@@ -571,60 +572,36 @@ sequenceDiagram
   read, the UI groups the smallest into a remainder, and selecting it expands it
   like any other element.
 
-Charts are not available in local mode, because the native core does not
-compute reports. See the next section.
+Charts work in local mode, where the native core computes the reports.
 
-## What local mode does not support yet
+## What local mode does not offer
 
-The native core does not implement everything the API does. Rather than offer
-these features and then refuse, the UI shows them as **Not available offline**,
-with the core's reason. The UI reads the core's list of unavailable operations
-once, when local mode starts. If a call still reaches the core and gets `501`,
-the UI shows the reason and offers no retry, because it would fail the same way
-again.
+The native core implements every route it exports (API issue
+[#200](https://github.com/artur-rios/fortuna-api/issues/200)), so file imports and
+retries, data-set exports, charts, net position and projections, transfers,
+installment purchases, card statements, budget consumption, goal progress and
+reconciliation all work in local mode. What it leaves out depends on the network or
+on a host, so it is not exported at all, and the UI cannot call it.
 
-The UI README names these features. The reason for each is the core's own, from
-the [native core README](https://github.com/artur-rios/fortuna-api/blob/develop/native/README.md).
-
-| Feature | Why it is not available offline |
+| Not offered | Why |
 | --- | --- |
-| File imports | No workbook or PDF statement parser exists natively, so an import would not be processed. |
-| Data-set exports | No data-set export renderer exists natively. The personal data archive is available. |
-| Charts, net position and projections | Reports and projections are not computed natively. |
-| Transfers | Paired transaction legs, conversion and the lifecycle cascade are not implemented. |
-| Installment purchases | Splitting a purchase into installments assigned to billing cycles is not implemented. |
-| Card statements | Charges are not assigned to billing cycles natively. |
-| Budget consumption | Consumption is not computed natively. |
-| Goal progress | Progress is not computed natively. |
-| Reconciliation | It needs imported records, which the native core does not create. |
+| Pluggy connections and the data sources list | They require the remote provider. Open Finance and institution connections stay with a server. |
+| Remote exchange-rate synchronization | It requires a network source. Manual rates still work. |
+| Hosted consent | It applies to hosted integrations; local entry and file imports stay ungated. |
+| Connected identity and credential management | They require Heimdall. |
+| Password recovery | A local account is recovered with its one-time recovery codes. |
+| Administrator erasure of a user | A single-user installation has no instance administrator; its owner erases the account through `POST /api/me/erasure`. |
+| HTTP health routes | The core's own `fortuna_health` stands in. |
 
-The core's list also covers three operations that the UI README does not name.
+The reasons are the core's own, from the
+[native core README](https://github.com/artur-rios/fortuna-api/blob/develop/native/README.md).
 
-- **Retrying an import job** has the same reason as file imports. The UI's own
-  list of offline gaps includes it, so it is shown as not available offline.
-- **Materializing recurring transactions** is not available because occurrences
-  are not materialized natively. The UI lists this too.
-- **`POST /api/reports/table`**, the generic table query, also answers `501`
-  ("reports are not computed natively"). The UI has a generated client for it but
-  no screen calls it, and it keeps no entry for it in its list of offline gaps, so
-  a reader sees nothing different. The transactions spreadsheet loads through
-  `GET /api/transactions`, which the core implements.
-
-A few more points complete the picture.
-
-- **Some things are absent on purpose** because they depend on the network or on a
-  host: connected identity, administrator erasure of a user, Pluggy connections,
-  remote exchange-rate synchronization, the HTTP health routes and hosted
-  consent. These are not exported at all.
-- **The personal data export works offline.** The core builds the ZIP archive
-  itself.
-- **The remaining work is tracked.** The API's open issues
-  [#200](https://github.com/artur-rios/fortuna-api/issues/200) (implement the
-  operations that now return `501` offline) and
-  [#201](https://github.com/artur-rios/fortuna-api/issues/201) (generic records
-  are stored without validation) follow the native core's remaining work.
-- **A short version** of this list is on the
-  [Overview]({{< relref "/docs/overview#local-mode-is-partial" >}}) page.
+If a core ever exports a route it does not implement, it answers `501` with a reason,
+the UI shows that entry point as **Not available offline** with the reason, and offers
+no retry, because it would fail the same way again. The UI reads the core's list of
+such operations once, when local mode starts. The
+[Overview]({{< relref "/docs/overview#what-local-mode-leaves-out" >}}) page has a short
+version of this.
 
 The machine-readable list is the `fortuna_capabilities` function: it reports the
 implemented operations under `operations`, the exported-but-unimplemented ones

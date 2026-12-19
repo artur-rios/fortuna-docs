@@ -94,8 +94,8 @@ Notable alternatives:
   shows the API's reason in the dialog.
 - With no cards, the screen says "No cards yet" and "Add a card to track its
   statements and what you owe.", with an **Add a card** button.
-- Each card has a **Statements** button, which is UC-16. In local mode it is
-  disabled with the reason "Not available offline".
+- Each card has a **Statements** button, which is UC-16. It works in
+  local mode.
 
 ## UC-16: Review and Settle a Credit Card Statement
 
@@ -138,8 +138,8 @@ Notable alternatives:
   and its reason appears in the sheet. Nothing is converted locally.
 - **No cycles yet.** "No statements yet", "Billing cycles appear here once the card
   has charges."
-- **Offline.** Both screens are replaced by "Not available offline" with the core's
-  reason, and closing or settling is a separate "Not available offline" line. See
+- **Local mode.** The core assigns charges to billing cycles, and closes and settles
+  them, itself, so both screens work as against an instance. See
   [Local mode]({{< relref "/docs/user-guide/local-mode" >}}).
 
 ## UC-17: Manage Investments

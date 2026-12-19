@@ -51,9 +51,8 @@ Notable alternatives:
   category. Create …, then come back.", with **Go to cards** and **Go to
   categories** buttons.
 - **The API refuses the plan.** Its reason is shown.
-- **Offline.** The whole screen is replaced by "Not available offline" and the
-  core's reason: splitting a purchase into installments assigned to billing cycles
-  is not implemented natively. See
+- **Local mode.** The core splits the purchase into installments and assigns them to
+  billing cycles itself, so the screen works as against an instance. See
   [Local mode]({{< relref "/docs/user-guide/local-mode" >}}).
 
 ## UC-23: Manage Recurring Commitments

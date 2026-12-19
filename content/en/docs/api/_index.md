@@ -54,10 +54,10 @@ A local-mode installation has no Heimdall to reach. It has its own
 equivalent) and signed in through `POST /api/local-accounts/authenticate`. The
 token it returns is local to the installation, and the account holds the
 user role. The native core offers the same routes in process through a C
-interface instead of HTTP, derived from the same OpenAPI document; some routes
-exist there but answer `501`. How that works and what is missing is in
+interface instead of HTTP, derived from the same OpenAPI document; not every route is
+exported: the ones that need the network or a host are left out. How that works and what is missing is in
 [the local account]({{< relref "/docs/architecture#local-mode-the-local-account" >}})
-and [what local mode does not support yet]({{< relref "/docs/architecture#what-local-mode-does-not-support-yet" >}}).
+and [what local mode does not offer]({{< relref "/docs/architecture#what-local-mode-does-not-offer" >}}).
 
 ### Anonymous routes
 

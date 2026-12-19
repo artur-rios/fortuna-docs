@@ -97,7 +97,7 @@ Notable alternatives:
 
 ## UC-21: Record a Transfer
 
-**Screen:** Record a transfer, `/transfers/new`. Not available offline.
+**Screen:** Record a transfer, `/transfers/new`.
 
 1. Choose the origin in **From** and the destination in **To**. Each entry shows the
    account's currency.
@@ -119,9 +119,8 @@ Notable alternatives:
 - The API applies both sides of a transfer or neither, and the screen shows only
   what the API confirms. Whether it refuses a currency mismatch or converts is the
   API's call.
-- In local mode the whole screen is replaced by "Not available offline" and the
-  core's reason: the paired legs, conversion and cascade are not implemented
-  natively. See [Local mode]({{< relref "/docs/user-guide/local-mode" >}}).
+- In local mode the core applies the paired legs itself, so the screen works as
+  against an instance. See [Local mode]({{< relref "/docs/user-guide/local-mode" >}}).
 
 ## UC-24: Reconcile a Transaction
 
@@ -144,9 +143,8 @@ Notable alternatives:
 - **Already reconciled.** The action is not offered. The card says "Reconciled" and
   which kind: "Matched to an imported record" or "Confirmed by you".
 - **Refused.** The API's reason appears in the card.
-- **Offline.** The card says "Not yet reconciled" with a "Not available offline"
-  line, because reconciliation needs imported records the native core does not
-  create.
+- **Local mode.** Reconciliation works: the core creates imported records when a
+  file is imported, and matches them as the API does.
 
 ## UC-35: Manage a Transaction's Attachments
 
