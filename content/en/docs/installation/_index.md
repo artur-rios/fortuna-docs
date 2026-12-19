@@ -3,7 +3,7 @@ title: Installation
 linkTitle: Installation
 weight: 40
 description: >
-  What exists to download today (nothing yet), and how to run the Fortuna API, build the native core, run the UI on each target, and connect Fortuna to Heimdall.
+  What exists to download today (nothing yet), and how to run the Fortuna API, build the native core, run the UI on each target, local mode included on the web, and connect Fortuna to Heimdall.
 ---
 
 Fortuna has three runnable parts: the **API** (ASP.NET Core on .NET 10), the
@@ -22,9 +22,10 @@ values.
 {{% alert title="What runs end to end today" color="info" %}}
 On Windows, Linux and Android, a new installation starts in local mode, which
 keeps your data on the device and needs no server: see
-[Local mode](#local-mode-windows-linux-and-android). Connected (or self-hosted)
-mode, and the web, sign in against a Fortuna API that is connected to a Heimdall
-reachable over HTTPS ([Connecting to Heimdall](#connecting-to-heimdall)).
+[Local mode](#local-mode-windows-linux-and-android). The web offers local mode
+too, with the data kept in the browser ([Local mode on the web](#local-mode-on-the-web)).
+Connected (or self-hosted) mode signs in against a Fortuna API that is connected
+to a Heimdall reachable over HTTPS ([Connecting to Heimdall](#connecting-to-heimdall)).
 {{% /alert %}}
 
 ## Getting a release
@@ -399,7 +400,7 @@ compiled into the build, so they are **public**: never put a secret in one.
 
 | Define | Meaning |
 | --- | --- |
-| `FORTUNA_API_BASE_URL` | The default API. Empty or absent, the app starts at its setup screen and asks for an address. The address a user types there is stored on the device and overrides this one. |
+| `FORTUNA_API_BASE_URL` | The default API. Empty or absent, the app starts in local mode where the core loads (on the web, where the browser can run the core and the build serves it), and at its setup screen otherwise. The address a user types on the setup screen is stored on the device and overrides this one. |
 | `FORTUNA_GOOGLE_CLIENT_ID` | The Google OAuth client id. Empty, Google sign-in is hidden. |
 | `FORTUNA_TRANSPORT_FFI` | `true` builds in local mode (the core in process), the default for a new installation. Absent or `false`, the UI uses HTTP. |
 | `FORTUNA_DB_PATH` | Local mode only: where the SQLite database file lives. Optional: empty means `fortuna.db` beside the executable on Windows and Linux, and in the app's documents directory on Android. |
@@ -509,8 +510,9 @@ chosen for the installation and starts in it. It is offered only where the
 library loads. If the remembered mode is local but the core can no longer be
 loaded, the app shows the setup screen with a notice and offers to connect to an
 instance instead. With a `FORTUNA_API_BASE_URL` built in, as the web build has,
-the app starts connected at that address instead, and the web has no local mode
-yet. In local mode the UI signs in with a local account that Fortuna owns instead
+the app starts connected at that address instead, and **Use this device only**
+on its sign-in switches to local mode; the web works the same way
+([Local mode on the web](#local-mode-on-the-web)). In local mode the UI signs in with a local account that Fortuna owns instead
 of Heimdall: see
 [Local mode: the local account]({{< relref "/docs/architecture#local-mode-the-local-account" >}}),
 and [Create a Local Account]({{< relref "/docs/user-guide/local-mode#uc-06-create-a-local-account" >}})
@@ -548,6 +550,42 @@ of at most 300 characters.
 What local mode leaves out, because it needs the network, is under
 [What local mode does not offer]({{< relref "/docs/architecture#what-local-mode-does-not-offer" >}}).
 
+### Local mode on the web
+
+On the web, the core is built for WebAssembly and served beside the app under
+`core/`: `worker.js`, `fortuna_core.js` and `fortuna_core_bg.wasm`. The app runs
+it in a Web Worker and keeps the database, `fortuna.db`, in the browser's
+origin-private file system. It offers local mode only where the browser has Web
+Workers, WebAssembly and that file system, and only where the deployment serves
+`core/`; the browser downloads the core only once local mode is in use. The
+[web container image](#web-container-image) and the web zip of a release carry
+the core. To build it into a web build of your own, from the UI repository:
+
+```bash
+ci/fetch-core.sh web web/core
+flutter build web --release --no-web-resources-cdn
+```
+
+`ci/fetch-core.sh web` builds the core from the fortuna-api version that
+`native/CORE_VERSION` names, with fortuna-api's `ci/native-web.sh`. That script
+installs its own Rust, wasm-bindgen and wasm-opt, and installs clang, lld and
+llvm with apt when they are missing, which needs root. Without root, build the
+image instead: its `core` stage does the same. A plain `flutter build web`
+without `web/core/` works, and simply offers no local mode.
+
+Serve it over HTTPS, or from `http://localhost`: a browser gives the
+origin-private file system only to a secure context, so a page served over plain
+HTTP from another host does not offer local mode. A server that answers a
+missing file with the app's page must not do so under `core/`: the image's
+nginx answers 404 there.
+
+A build with an address, as a deployed web build has, opens connected, and
+**Use this device only** on its sign-in or setup screen switches to local mode. A
+build without one starts in local mode, on the local sign-in. What the user sees
+there, from the risk statement to the one-tab rule, the reminder to save an
+archive and installing the app, is on the user guide's
+[Local mode]({{< relref "/docs/user-guide/local-mode#local-mode-on-the-web" >}}) page.
+
 ### Web container image
 
 The repository's `Dockerfile` builds the web target into an image: a pinned
@@ -571,8 +609,12 @@ docker run --rm -p 8080:8080 fortuna-ui:web
 
 Use your own address for `FORTUNA_API_BASE_URL`: with a proxy that routes
 `/api/` as described under [Web](#web), it is the web UI's own origin. The image
-answers `/healthz` with `ok`. The build always uses the HTTP transport, since
-local mode cannot run in a browser.
+answers `/healthz` with `ok`. Its `core` stage builds the Fortuna core for the
+web from the fortuna-api version `native/CORE_VERSION` names, and the image
+serves it under `core/`, answering a core file it does not hold with a 404, so
+the browser can run [local mode](#local-mode-on-the-web).
+`FORTUNA_TRANSPORT_FFI` and `FORTUNA_DB_PATH` are not build arguments, since
+`dart:ffi` does not exist in a browser: the web chooses local mode at run time.
 
 {{% alert title="Build arguments are public" color="warning" %}}
 They become `--dart-define` values compiled into the JavaScript bundle, which

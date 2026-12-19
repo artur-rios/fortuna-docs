@@ -5,15 +5,16 @@ weight: 140
 aliases:
   - /docs/user-guide/offline-mode/
 description: >
-  Keeping your data on the device, with no network: what works, what it can do and what it cannot, attachments, and the local account.
+  Keeping your data on the device or in the browser, with no network: what works, what it can do and what it cannot, local mode on the web, attachments, and the local account.
 ---
 
 Local mode runs the Fortuna core inside the application, on your own device, with
 no network and no server. Your data stays on that device. It works on Windows,
 Linux and Android, in builds that carry the core (release builds do), and it is
 the default for a new installation. The application remembers the mode you chose
-for the installation and starts in it. The web has no local mode yet: it connects
-to an instance. How it is built is on the
+for the installation and starts in it. It also works on the web, in a browser
+that can run the core, with the data kept in that browser: see
+[Local mode on the web](#local-mode-on-the-web). How it is built is on the
 [Architecture]({{< relref "/docs/architecture#local-mode" >}})
 page, and how to build and start it is in
 [Installation]({{< relref "/docs/installation#local-mode-windows-linux-and-android" >}}). A
@@ -31,6 +32,78 @@ out of Google's cloud backup, so your data never leaves the device that way. A
 device-to-device transfer to a new phone (Android 12 and later) still carries it.
 Before Android 12, where Android does not tell the two apart, the database is
 left out of both, so a new phone set up from an older one starts without it.
+
+## Local mode on the web
+
+In a browser, the same core runs as WebAssembly in a Web Worker, and keeps its
+database, `fortuna.db`, in the browser's own storage for the site (the
+origin-private file system). Nothing is sent to a server. The browser downloads
+the core only once local mode is in use, so connected use costs nothing extra.
+
+**Where it is offered.** In a browser that has Web Workers, WebAssembly and the
+origin-private file system, on a deployment that serves the core (the web image
+does). A private window may give a site no such storage: see
+[One tab, and a private window](#one-tab-and-a-private-window) below.
+
+**How you get there.** The hosted web app was built with its instance's address,
+so it opens connected: choose **Use this device only** on its sign-in, or on the
+setup screen, "Where to keep your data". A web build without an address starts
+in local mode, on the local sign-in or **Create a local account**, without
+passing setup. **Use a server instead** on those screens opens setup, as on the
+other platforms.
+
+**The risk, said where you choose it.** Under **Use this device only**, and on
+the local sign-in and create-account screens, the web says:
+
+> On the web, your data stays in this browser only. Clearing this site's data, or
+> in Safari not opening Fortuna for 7 days, can delete it. Install Fortuna and
+> save an archive regularly to keep it safe.
+
+A browser keeps a site's data until you clear it, until it runs short of space,
+or, in Safari, until the site has gone 7 days unopened. An installed copy is safe
+from Safari's 7-day clean-up. The archive is the
+[personal-data archive]({{< relref "/docs/user-guide/data-rights" >}}), saved
+from the Privacy screen.
+
+**Asking the browser to keep it.** Choosing **Use this device only**, or the first
+local sign-in or account creation of a visit, asks the browser to keep the site's
+storage (persistent storage). The browser decides, often without asking you, and
+a refusal does not stop local mode. The Privacy screen shows the answer, in local
+mode on the web only:
+
+- "Kept: this browser will not clear Fortuna's data on its own."
+- "Not guaranteed: this browser may clear Fortuna's data when space runs low.",
+  with **Ask the browser to keep it**, which asks again.
+
+**Installing Fortuna.** Where the browser can install the app, the Privacy screen
+offers **Install Fortuna**, which opens the browser's own install prompt. On an
+iPhone or iPad, Safari has no such prompt, and the screen says "In Safari, select
+Share, then Add to Home Screen. Installed, Fortuna's data is safe from Safari's
+7-day clean-up." An installed copy is named Fortuna and opens in its own window.
+Neither appears once Fortuna is installed.
+
+**The reminder.** Signed in to a local account on the web, every screen shows
+"Your data is only in this browser. Last archive saved: …" with the date of your
+last archive, or "never", once 7 days have passed since it was saved, or 3 days
+while the browser has not agreed to keep the data. **Save an archive** opens
+Privacy, where the archive is saved, and **Later** hides the reminder for a day.
+The app checks again every hour and whenever it comes back to the front, so a tab
+left open still reminds you.
+
+### One tab, and a private window
+
+One tab at a time holds the database. Open Fortuna in a second tab and every
+screen there says "Fortuna is open in another tab. Close it there, then select
+Try again." with **Try again**. Close the other tab, then press **Try again**.
+The first tab keeps working throughout.
+
+Where the browser gives the core no storage, as some private windows do,
+every screen says "This browser cannot keep Fortuna's data here, for example in a
+private window. Use a regular window, or connect to an instance." with **Use a
+server instead**, which opens setup and leaves any local data alone.
+
+If the core stops unexpectedly, the next action says "Fortuna had a problem and
+restarted. Try again." and the core is started again.
 
 The core implements every route that makes sense without a network, so the screens
 work as they do against a server. What it leaves out is what needs the network or a
@@ -131,7 +204,8 @@ Notable alternatives:
 ## UC-06: Create a Local Account
 
 Local mode has its own sign-in, create-account and recover screens, and they work on
-Windows, Linux and Android. The core owns the account, so nothing is sent anywhere.
+Windows, Linux, Android and the web. On the web they also show the risk statement
+under [Local mode on the web](#local-mode-on-the-web). The core owns the account, so nothing is sent anywhere.
 The design is on the [Architecture]({{< relref "/docs/architecture" >}}) page under
 [Local mode: the local account]({{< relref "/docs/architecture#local-mode-the-local-account" >}}).
 
@@ -197,9 +271,11 @@ codes**.
 
 This page is written from the interface's
 [Use Case Specification](https://github.com/artur-rios/fortuna-ui/blob/develop/docs/requirements/Use%20Case%20Specification%20Document.md)
-(UC-02, UC-06, UC-07, UC-08) and its
+(UC-01 AF-10 to AF-12, UC-02, UC-06, UC-07, UC-08) and its
 [changelog](https://github.com/artur-rios/fortuna-ui/blob/develop/CHANGELOG.md),
 checked against the code in
+[`lib/features/data_safety`](https://github.com/artur-rios/fortuna-ui/tree/develop/lib/features/data_safety),
+[`lib/core/web`](https://github.com/artur-rios/fortuna-ui/tree/develop/lib/core/web),
 [`offline_capabilities.dart`](https://github.com/artur-rios/fortuna-ui/blob/develop/lib/core/network/offline_capabilities.dart),
 [`ffi_transport.dart`](https://github.com/artur-rios/fortuna-ui/blob/develop/lib/core/network/ffi_transport.dart),
 [`lib/features/auth`](https://github.com/artur-rios/fortuna-ui/tree/develop/lib/features/auth)

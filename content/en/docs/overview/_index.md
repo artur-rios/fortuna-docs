@@ -118,14 +118,16 @@ The UI runs in three shapes, and the interface is meant to be the same in all
 three.
 
 - **Connected.** Signed in through the Fortuna API against the shared identity
-  provider, talking to a remote instance. This is the normal path. Connected or
-  self-hosted are the only modes on the web.
+  provider, talking to a remote instance. This is the normal path, and how the
+  hosted web app opens.
 - **Self-hosted.** The same experience, pointed at an instance you run yourself.
 - **Local mode.** Windows, Linux and Android, where the installation
   carries the Fortuna core library (release builds do). The app calls the core
   in process, with no network and no server. It is the default for a new
   installation on those platforms, and the app remembers the mode you chose.
-  The web connects to an instance and has no local mode yet.
+  On the web, in a browser that can run the core, **Use this device only** keeps
+  the data in that browser
+  ([Local mode on the web]({{< relref "/docs/user-guide/local-mode#local-mode-on-the-web" >}})).
 
 The API supports two deployment shapes: a single self-hosted owner, or a shared
 instance with several registered users, each strictly isolated from the others.

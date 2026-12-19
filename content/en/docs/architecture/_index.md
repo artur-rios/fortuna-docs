@@ -307,9 +307,13 @@ flowchart LR
 - Local mode is offered on Windows, Linux and Android, where the core library
   actually loads, and it is the default for a new installation. The app remembers
   the mode chosen for the installation. A build that names a default instance
-  connects to it instead, which is how the web build starts: the web has no local
-  mode yet
+  connects to it instead, which is how the hosted web app starts
   ([UI-BR-25]({{< relref "/docs/concepts#identity-connected-and-local-accounts" >}})).
+- On the web the same core is built for WebAssembly and runs in a Web Worker,
+  one tab at a time, with its SQLite database in the browser's origin-private
+  file system. The app offers it where the browser has Web Workers, WebAssembly
+  and that file system, and downloads the core only once local mode is in use
+  ([Local mode on the web]({{< relref "/docs/installation#local-mode-on-the-web" >}})).
 - On Android the core supports arm64-v8a and x86_64 devices, not 32-bit ones.
 - Attachments work, with the same rules as on a server: PDF, JPEG or PNG only, at
   most 10 MB, content that matches the type, and a file name of at most 300

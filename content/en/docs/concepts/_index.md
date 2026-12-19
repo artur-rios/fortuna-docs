@@ -403,7 +403,8 @@ again, so losing every code means losing the account.
 - [UI-BR-25](https://github.com/artur-rios/fortuna-ui/blob/develop/docs/initial/Business%20Rules.md): local mode is available on Windows, Linux and Android,
   where the installation provides a local core. It is the default for a new
   installation there, and the app starts in the mode chosen for the
-  installation. It is not yet offered on the web.
+  installation. On the web it is offered where the browser can run the core,
+  and is the default only in a build without an address.
 - [UI-BR-26](https://github.com/artur-rios/fortuna-ui/blob/develop/docs/initial/Business%20Rules.md): outside local mode, a lost connection is reported as a
   lost connection and never disguised by a cache.
 

@@ -62,7 +62,7 @@ that is settled.
    sign-in screen follows.
 
 **Local mode** works on Windows, Linux and Android, in builds that carry the
-Fortuna core (release builds do).
+Fortuna core (release builds do), and on the web in a browser that can run it.
 
 - **It is the default.** On a new installation without a built-in instance
   address, local mode is the default. The application remembers the mode chosen
@@ -72,9 +72,12 @@ Fortuna core (release builds do).
   sign-in has a **Use this device only** link wherever the core loads: it
   switches to local mode, remembers it for the next start, and opens the local
   sign-in. Both are there for signed-out users; to switch, sign out first.
-- **The web.** A build that names a default instance, such as the web build,
-  connects to it. The web has no local mode yet, so **Use this device only** is
-  not offered there.
+- **The web.** A build that names a default instance, such as the hosted web
+  app, connects to it, and its sign-in and setup screens offer **Use this device
+  only** where the browser can run the core. A web build without an address
+  starts in local mode. The web keeps the data in the browser and says so where
+  you choose it: see
+  [Local mode on the web]({{< relref "/docs/user-guide/local-mode#local-mode-on-the-web" >}}).
 - **A core that cannot be loaded.** If the mode remembered for the installation
   is local but the core can no longer be loaded (or, on Android, is no longer
   found), the application shows setup with the notice "Local mode could not
