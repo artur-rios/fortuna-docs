@@ -95,7 +95,9 @@ left open still reminds you.
 One tab at a time holds the database. Open Fortuna in a second tab and every
 screen there says "Fortuna is open in another tab. Close it there, then select
 Try again." with **Try again**. Close the other tab, then press **Try again**.
-The first tab keeps working throughout.
+The first tab keeps working throughout. A second tab opened while you are signed
+in shows the same message on "Could not restore your session", with **Retry**,
+which does the same; after it, sign in again in that tab.
 
 Where the browser gives the core no storage, as some private windows do,
 every screen says "This browser cannot keep Fortuna's data here, for example in a
