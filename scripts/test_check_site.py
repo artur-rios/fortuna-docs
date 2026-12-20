@@ -420,6 +420,7 @@ class MainTests(TempDirTestCase):
         write(self.root, "public/docs/index.html", "<p>ok</p>")
         write(self.root, "content/en/a.md", "Fine.\n")
         write(self.root, "required.txt", "# Pages that must be built.\n\ndocs/\n")
+        write(self.root, "required_text.txt", "# No text rules in this fixture.\n")
 
     def run_main(self, *extra, required="required.txt", base_url=BASE):
         argv = ["--public", str(self.root / "public"), "--content", str(self.root / "content"),
@@ -444,6 +445,18 @@ class MainTests(TempDirTestCase):
         code, lines = self.run_main("--required-text", str(self.root / "nope.txt"))
         self.assertEqual(code, 1)
         self.assertIn("required-text file not found", lines[0])
+
+    def test_given_pages_file_without_a_default_text_file_when_run_then_reports_it(self):
+        (self.root / "required_text.txt").unlink()
+        code, lines = self.run_main()
+        self.assertEqual(code, 1)
+        self.assertIn("required-text file not found", lines[0])
+
+    def test_given_malformed_rules_file_when_run_then_reports_the_problem_and_exits_one(self):
+        write(self.root, "required_text.txt", "docs/ Plans\n")
+        code, lines = self.run_main()
+        self.assertEqual(code, 1)
+        self.assertEqual(lines[-1], "check_site: 1 problem(s)")
 
     def chdir(self, path: Path) -> None:
         previous = os.getcwd()
@@ -537,6 +550,7 @@ class MainTests(TempDirTestCase):
 
     def test_given_default_paths_when_run_from_the_repository_root_then_uses_public_content_and_required_pages(self):
         write(self.root, "scripts/required_pages.txt", "# Pages that must be built.\n\ndocs/\ndocs/usage/\n")
+        write(self.root, "scripts/required_text.txt", "# No text rules in this fixture.\n")
         self.chdir(self.root)
         out = io.StringIO()
         with contextlib.redirect_stdout(out):

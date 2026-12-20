@@ -1,4 +1,4 @@
-# Text a built page must show, one rule a line: page | text. Prices are written in data/plans.yaml only.
+# Text a built page must show, one rule a line: page | text. The public pages read the prices from data/plans.yaml; the operations page repeats them for Moneta's catalogue.
 plans/ | $4 / R$ 19,90
 plans/ | $40 / R$ 199,00
 plans/ | $10 / R$ 49,90
@@ -6,6 +6,7 @@ plans/ | $100 / R$ 499,00
 plans/ | Prices in US dollars and Brazilian reais. Moneta's checkout settles which currency applies.
 features/ | Self-hosted instances have no plans
 plans/ | Self-hosted instances have no plans
+docs/installation/ | Self-hosted instances have no plans
 plans/ | There is no free trial.
 plans/ | needs an invitation.
 legal/terms/ | The owner's full text replaces it
@@ -21,11 +22,11 @@ legal/privacy/ | Moneta
 legal/privacy/ | Stripe
 legal/privacy/ | not: merchant of record
 legal/terms/ | This page says only what Fortuna's requirements already fix.
-legal/terms/ | Last updated:
+legal/terms/ | Last updated: 20
 legal/refund-policy/ | This page says only what Fortuna's requirements already fix.
-legal/refund-policy/ | Last updated:
+legal/refund-policy/ | Last updated: 20
 legal/privacy/ | This page says only what Fortuna's requirements already fix.
-legal/privacy/ | Last updated:
+legal/privacy/ | Last updated: 20
 legal/terms/ | Artur Rios
 legal/privacy/ | Artur Rios
 legal/ | not: merchant of record

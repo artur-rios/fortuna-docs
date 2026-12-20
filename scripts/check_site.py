@@ -4,7 +4,8 @@
 It fails when:
 
 1. there is no built site (public/index.html is missing), or the file that
-   lists the required pages (scripts/required_pages.txt) cannot be found;
+   lists the required pages (scripts/required_pages.txt) cannot be found, or
+   scripts/required_text.txt is missing beside it;
 2. a page listed in scripts/required_pages.txt was not built;
 3. an internal link or asset does not resolve to a built file, points
    outside the site's base path, or names an #anchor the target page
@@ -192,7 +193,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--content", type=Path, default=Path("content"))
     parser.add_argument("--required", type=Path, default=Path("scripts/required_pages.txt"))
     parser.add_argument("--required-text", type=Path,
-                        help="rules 'page | text'; default: required_text.txt beside the required-pages file, if any")
+                        help="rules 'page | text'; default: required_text.txt beside the required-pages file, which is then required")
     parser.add_argument("--base-url")
     args = parser.parse_args(argv)
 
@@ -209,8 +210,8 @@ def main(argv: list[str] | None = None) -> int:
             errors += check_text(args.public, load_text_rules(text_file))
         except ValueError as problem:
             errors.append(str(problem))
-    elif args.required_text:
-        errors.append(f"required-text file not found: {args.required_text}")
+    elif args.required_text or args.required.is_file():
+        errors.append(f"required-text file not found: {text_file}")
     errors += check_pages(args.public, args.base_url or _base_url_from_config(), required)
     if args.build_log:
         errors += check_build_log(args.build_log.read_text(encoding="utf-8", errors="replace"))

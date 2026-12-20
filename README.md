@@ -58,14 +58,17 @@ hugo --minify
 Jenkins' `build` check builds the site image on every pull request, and the
 image builds the site and then checks it, so a site that fails the check fails
 the pull request and is never deployed. The check is that required pages exist, internal links
-and anchors resolve, Hugo printed no unexpected warnings, and no placeholder
-text is left. To run the same check locally:
+and anchors resolve, Hugo printed no unexpected warnings, no placeholder
+text is left, and the public pages (features, plans, terms, refund policy,
+privacy notice) show the text `scripts/required_text.txt` asks for. To run the same check locally:
 
 ```bash
 hugo --minify 2>&1 | tee hugo.log && python scripts/check_site.py --public public --build-log hugo.log
 ```
 
-The pages that must exist are listed in `scripts/required_pages.txt`. The
+The pages that must exist are listed in `scripts/required_pages.txt`, and the text a built page must show
+(or must not show) is listed in `scripts/required_text.txt`, one
+`page | text` rule a line. The
 checker has its own tests:
 
 ```bash
@@ -94,7 +97,8 @@ fortuna-docs/
 ├── scripts/
 │   ├── check_site.py         # post-build site checker
 │   ├── test_check_site.py    # tests for the checker
-│   └── required_pages.txt    # pages that must be built
+│   ├── required_pages.txt    # pages that must be built
+│   └── required_text.txt     # text built pages must show
 ├── LICENSE
 ├── .wakatime-project         # editor time-tracking project name
 ├── ci/build.sh               # the pull request check: builds the image
