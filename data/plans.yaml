@@ -1,0 +1,13 @@
+# The plans and their prices. The plans-table shortcode is the only place they are written.
+- id: sync
+  name: Sync
+  monthly: {usd: 4.00, brl: "19,90"}
+  yearly: {usd: 40.00, brl: "199,00"}
+  attachmentsGb: 1
+  connections: 0
+- id: sync-open-finance
+  name: Sync + Open Finance
+  monthly: {usd: 10.00, brl: "49,90"}
+  yearly: {usd: 100.00, brl: "499,00"}
+  attachmentsGb: 1
+  connections: 5

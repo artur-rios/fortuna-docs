@@ -26,3 +26,5 @@ docs/api/explorer/
 docs/operations/
 docs/development/
 docs/repositories/
+features/
+plans/

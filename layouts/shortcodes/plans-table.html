@@ -1,0 +1,24 @@
+{{- /* The plans and their prices come from data/plans.yaml: this is the only place they are written. */ -}}
+<table class="table">
+  <caption>Prices in US dollars and Brazilian reais. The checkout charges one of them, as your billing country decides.</caption>
+  <thead>
+    <tr>
+      <th scope="col">Plan</th>
+      <th scope="col">Monthly</th>
+      <th scope="col">Yearly</th>
+      <th scope="col">Attachments</th>
+      <th scope="col">Bank connections</th>
+    </tr>
+  </thead>
+  <tbody>
+    {{- range hugo.Data.plans }}
+    <tr>
+      <th scope="row">{{ .name }}</th>
+      <td>${{ printf "%.0f" .monthly.usd }} / R$&nbsp;{{ .monthly.brl }}</td>
+      <td>${{ printf "%.0f" .yearly.usd }} / R$&nbsp;{{ .yearly.brl }}</td>
+      <td>{{ .attachmentsGb }} GB</td>
+      <td>{{ if .connections }}Up to {{ .connections }}{{ else }}None{{ end }}</td>
+    </tr>
+    {{- end }}
+  </tbody>
+</table>

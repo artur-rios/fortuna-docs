@@ -348,6 +348,37 @@ class CheckContentTests(TempDirTestCase):
         self.assertEqual(check_site.check_content(content), [f"content directory not found: {content.as_posix()}"])
 
 
+class CheckTextTests(TempDirTestCase):
+    def setUp(self):
+        super().setUp()
+        self.public = self.root / "public"
+        write(self.public, "plans/index.html", "<td>R$ 19,90</td><p>No free trial.</p>")
+
+    def test_given_text_on_the_page_when_checked_then_reports_nothing(self):
+        self.assertEqual(check_site.check_text(self.public, [("plans/", "R$ 19,90")]), [])
+
+    def test_given_text_missing_from_the_page_when_checked_then_reports_it(self):
+        self.assertEqual(check_site.check_text(self.public, [("plans/", "R$ 499,00")]),
+                         ["plans/: required text not found: 'R$ 499,00'"])
+
+    def test_given_page_not_built_when_checked_then_reports_the_text_as_missing(self):
+        self.assertEqual(check_site.check_text(self.public, [("features/", "Plans")]),
+                         ["features/: required text not found: 'Plans' (page not built)"])
+
+    def test_given_html_entities_in_the_page_when_checked_then_the_text_is_compared_unescaped(self):
+        write(self.public, "features/index.html", "<p>Tom &amp; Jerry</p>")
+        self.assertEqual(check_site.check_text(self.public, [("features/", "Tom & Jerry")]), [])
+
+    def test_given_rules_file_when_loaded_then_comments_and_blank_lines_are_skipped(self):
+        path = write(self.root, "text.txt", "# note\n\nplans/ | R$ 19,90\nplans/|$4 a month\n")
+        self.assertEqual(check_site.load_text_rules(path), [("plans/", "R$ 19,90"), ("plans/", "$4 a month")])
+
+    def test_given_rule_without_a_separator_when_loaded_then_it_is_refused(self):
+        path = write(self.root, "text.txt", "plans/ R$ 19,90\n")
+        with self.assertRaises(ValueError):
+            check_site.load_text_rules(path)
+
+
 class MainTests(TempDirTestCase):
     def setUp(self):
         super().setUp()
@@ -365,6 +396,20 @@ class MainTests(TempDirTestCase):
         with contextlib.redirect_stdout(out):
             code = check_site.main(argv + list(extra))
         return code, out.getvalue().splitlines()
+
+    def test_given_required_text_file_when_the_text_is_missing_then_exits_one(self):
+        write(self.root, "text.txt", "docs/ | Plans\n")
+        self.assertEqual(self.run_main("--required-text", str(self.root / "text.txt")),
+                         (1, ["ERROR: docs/: required text not found: 'Plans'", "check_site: 1 problem(s)"]))
+
+    def test_given_required_text_file_next_to_the_pages_file_when_run_then_it_is_used(self):
+        write(self.root, "required_text.txt", "docs/ | Plans\n")
+        self.assertEqual(self.run_main()[0], 1)
+
+    def test_given_required_text_file_that_is_missing_when_named_then_reports_it(self):
+        code, lines = self.run_main("--required-text", str(self.root / "nope.txt"))
+        self.assertEqual(code, 1)
+        self.assertIn("required-text file not found", lines[0])
 
     def chdir(self, path: Path) -> None:
         previous = os.getcwd()

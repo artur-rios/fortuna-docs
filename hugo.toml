@@ -91,6 +91,16 @@ disableKinds = ["taxonomy", "term"]
 
 # Documentation and About add themselves from their own front matter.
 [[menu.main]]
+  name = "Features"
+  weight = 5
+  pageRef = "/features"
+
+[[menu.main]]
+  name = "Plans"
+  weight = 6
+  pageRef = "/plans"
+
+[[menu.main]]
   name = "GitHub"
   weight = 50
   url = "https://github.com/artur-rios/fortuna-api"
