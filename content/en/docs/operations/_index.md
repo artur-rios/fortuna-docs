@@ -82,8 +82,8 @@ flowchart TD
 
 {{% alert title="Host names are not published here" color="info" %}}
 The repositories write the servers' public addresses as `example.com`, which
-"stands for the real domain" (their own words), and the real domain is recorded
-in neither repository. This site therefore names no server address, and writes
+"stands for the real domain" (their own words). This site names no server
+address either, and writes
 them as `example.com` too, the Payments section included. Wherever you see
 `example.com`, read it as the address of your own deployment.
 {{% /alert %}}
@@ -448,7 +448,7 @@ Moneta in test mode there. Production comes last (step 6).
    `HERMES_CLIENTS__<n>__RECIPIENTPOLICY=any`. Then redeploy hermes-api.
 5. **Set the variables on the Application Server, enable payments and
    redeploy.** Run `ygg vars set fortuna-api@<env> KEY=value` for each setting
-   of the table above that has no default (`KEY=-` asks for a secret, typed
+   of the *Payment settings* table that has no default (`KEY=-` asks for a secret, typed
    hidden), with
    `FORTUNA_MONETA_PRICE_IDS=sync:<monthly id>:<yearly id>,sync-open-finance:<monthly id>:<yearly id>`,
    the Hermes key of step 4, and `FORTUNA_PAYMENTS_ENABLED=true`. Then redeploy
