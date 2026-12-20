@@ -8,3 +8,15 @@ features/ | Self-hosted instances have no plans
 plans/ | Self-hosted instances have no plans
 plans/ | There is no free trial.
 plans/ | needs an invitation.
+legal/terms/ | The owner's full text replaces it
+legal/terms/ | Moneta
+legal/terms/ | Stripe
+legal/terms/ | not: merchant of record
+legal/refund-policy/ | The owner's full text replaces it
+legal/refund-policy/ | Moneta
+legal/refund-policy/ | Stripe
+legal/refund-policy/ | not: merchant of record
+legal/privacy/ | The owner's full text replaces it
+legal/privacy/ | Moneta
+legal/privacy/ | Stripe
+legal/privacy/ | not: merchant of record

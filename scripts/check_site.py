@@ -13,6 +13,7 @@ It fails when:
 5. a page lacks text that scripts/required_text.txt asks for (one
    "page | text" rule a line; the text is compared with the page's
    markup read away and only the page's <main> read when it has one, so entities and tags do not matter);
+   a rule whose text starts "not:" instead fails when the page shows that text, in any case;
 6. the content directory is missing, or the content still holds
    placeholder text (the upper-case markers TODO, TBD and FIXME, or
    "lorem ipsum" in any case).
@@ -36,6 +37,7 @@ from urllib.parse import unquote, urljoin, urlsplit
 # status and "to-do" is ordinary prose. Only the shouted forms are leftovers.
 PLACEHOLDER = re.compile(r"\b(?:TODO|TBD|FIXME)\b|(?i:lorem ipsum)")
 LINK_TAGS = {"a", "link", "img", "script", "source", "iframe"}
+FORBIDDEN_PREFIX = "not:"
 SKIPPED_SCHEMES = ("mailto:", "tel:", "javascript:", "data:")
 
 
@@ -136,11 +138,17 @@ def check_text(public: Path, rules: list[tuple[str, str]]) -> list[str]:
                 markup = target.read_text(encoding="utf-8", errors="replace")
                 body = re.search(r"<main\b.*?</main>", markup, re.S)
                 markup = body.group(0) if body else markup
-                readable[rel] = " ".join(htmllib.unescape(re.sub(r"<[^>]*>", " ", markup)).split())
+                readable[rel] = " ".join(htmllib.unescape(re.sub(r"<[^>]*>", " ", markup)).replace("\u2019", "'").split())
             else:
                 readable[rel] = None
         content = readable[rel]
-        if content is None:
+        if text.startswith(FORBIDDEN_PREFIX):
+            banned = " ".join(text[len(FORBIDDEN_PREFIX):].split())
+            if content is None:
+                errors.append(f"{rel}: forbidden text not checked: {banned!r} (page not built)")
+            elif banned.lower() in content.lower():
+                errors.append(f"{rel}: forbidden text found: {banned!r}")
+        elif content is None:
             errors.append(f"{rel}: required text not found: {text!r} (page not built)")
         elif " ".join(text.split()) not in content:
             errors.append(f"{rel}: required text not found: {text!r}")

@@ -36,6 +36,6 @@ Artur Rios, the owner of Fortuna, sells the plans. Payment is by card only.
 
 ## Terms and policies
 
-- [Terms](../legal/terms/)
-- [Refund policy](../legal/refund-policy/)
-- [Privacy notice](../legal/privacy/)
+- [Terms]({{< relref "/legal/terms" >}})
+- [Refund policy]({{< relref "/legal/refund-policy" >}})
+- [Privacy notice]({{< relref "/legal/privacy" >}})

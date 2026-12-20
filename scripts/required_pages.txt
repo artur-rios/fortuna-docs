@@ -28,3 +28,7 @@ docs/development/
 docs/repositories/
 features/
 plans/
+legal/
+legal/terms/
+legal/refund-policy/
+legal/privacy/

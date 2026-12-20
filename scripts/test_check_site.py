@@ -383,6 +383,26 @@ class CheckTextTests(TempDirTestCase):
         self.assertEqual(check_site.check_text(self.public, [("plans/", "$4 / R$ 19,90")]),
                          ["plans/: required text not found: '$4 / R$ 19,90'"])
 
+    def test_given_curly_apostrophe_in_the_page_when_checked_then_it_matches_a_straight_one(self):
+        write(self.public, "features/index.html", "<main><p>The owner\u2019s text</p></main>")
+        self.assertEqual(check_site.check_text(self.public, [("features/", "The owner's text")]), [])
+
+    def test_given_forbidden_text_on_the_page_when_checked_then_reports_it(self):
+        write(self.public, "legal/index.html", "<main><p>The Merchant of Record is X.</p></main>")
+        self.assertEqual(check_site.check_text(self.public, [("legal/", "not: merchant of record")]),
+                         ["legal/: forbidden text found: 'merchant of record'"])
+
+    def test_given_forbidden_text_absent_from_the_page_when_checked_then_reports_nothing(self):
+        self.assertEqual(check_site.check_text(self.public, [("plans/", "not: merchant of record")]), [])
+
+    def test_given_forbidden_text_only_outside_the_main_content_when_checked_then_reports_nothing(self):
+        write(self.public, "legal/index.html", "<nav>merchant of record</nav><main><p>Fine</p></main>")
+        self.assertEqual(check_site.check_text(self.public, [("legal/", "not: merchant of record")]), [])
+
+    def test_given_forbidden_text_on_a_page_not_built_when_checked_then_reports_the_page(self):
+        self.assertEqual(check_site.check_text(self.public, [("legal/", "not: merchant of record")]),
+                         ["legal/: forbidden text not checked: 'merchant of record' (page not built)"])
+
     def test_given_rules_file_when_loaded_then_comments_and_blank_lines_are_skipped(self):
         path = write(self.root, "text.txt", "# note\n\nplans/ | R$ 19,90\nplans/|$4 a month\n")
         self.assertEqual(check_site.load_text_rules(path), [("plans/", "R$ 19,90"), ("plans/", "$4 a month")])
