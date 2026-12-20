@@ -1,7 +1,10 @@
 # Text a built page must show, one rule a line: page | text. Prices are written in data/plans.yaml only.
-plans/ | R$ 19,90
-plans/ | $4
-plans/ | R$ 499,00
+plans/ | $4 / R$ 19,90
+plans/ | $40 / R$ 199,00
+plans/ | $10 / R$ 49,90
+plans/ | $100 / R$ 499,00
+plans/ | Prices in US dollars and Brazilian reais.
+features/ | Self-hosted instances have no plans
 plans/ | Self-hosted instances have no plans
 plans/ | There is no free trial.
 plans/ | needs an invitation.

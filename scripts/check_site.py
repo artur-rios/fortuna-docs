@@ -12,7 +12,7 @@ It fails when:
 4. the Hugo build log holds a warning or error;
 5. a page lacks text that scripts/required_text.txt asks for (one
    "page | text" rule a line; the text is compared with the page's
-   markup read away, so entities and tags do not matter);
+   markup read away and only the page's <main> read when it has one, so entities and tags do not matter);
 6. the content directory is missing, or the content still holds
    placeholder text (the upper-case markers TODO, TBD and FIXME, or
    "lorem ipsum" in any case).
@@ -134,6 +134,8 @@ def check_text(public: Path, rules: list[tuple[str, str]]) -> list[str]:
             target = _target_file(public, rel)
             if target.is_file():
                 markup = target.read_text(encoding="utf-8", errors="replace")
+                body = re.search(r"<main\b.*?</main>", markup, re.S)
+                markup = body.group(0) if body else markup
                 readable[rel] = " ".join(htmllib.unescape(re.sub(r"<[^>]*>", " ", markup)).split())
             else:
                 readable[rel] = None

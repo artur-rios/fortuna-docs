@@ -369,6 +369,20 @@ class CheckTextTests(TempDirTestCase):
         write(self.public, "features/index.html", "<p>Tom &amp; Jerry</p>")
         self.assertEqual(check_site.check_text(self.public, [("features/", "Tom & Jerry")]), [])
 
+    def test_given_text_only_in_the_navigation_when_checked_then_reports_it(self):
+        write(self.public, "features/index.html", "<nav>Plans</nav><main><p>Free</p></main><footer>Plans</footer>")
+        self.assertEqual(check_site.check_text(self.public, [("features/", "Plans")]),
+                         ["features/: required text not found: 'Plans'"])
+
+    def test_given_text_in_the_main_content_when_checked_then_reports_nothing(self):
+        write(self.public, "features/index.html", "<nav>Menu</nav><main><p>Plans</p></main>")
+        self.assertEqual(check_site.check_text(self.public, [("features/", "Plans")]), [])
+
+    def test_given_a_dearer_price_that_starts_alike_when_the_pair_is_checked_then_it_does_not_match(self):
+        write(self.public, "plans/index.html", "<main><td>$40 / R$\xa0199,00</td></main>")
+        self.assertEqual(check_site.check_text(self.public, [("plans/", "$4 / R$ 19,90")]),
+                         ["plans/: required text not found: '$4 / R$ 19,90'"])
+
     def test_given_rules_file_when_loaded_then_comments_and_blank_lines_are_skipped(self):
         path = write(self.root, "text.txt", "# note\n\nplans/ | R$ 19,90\nplans/|$4 a month\n")
         self.assertEqual(check_site.load_text_rules(path), [("plans/", "R$ 19,90"), ("plans/", "$4 a month")])

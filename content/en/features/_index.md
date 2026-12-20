@@ -34,3 +34,6 @@ Two things are paid, and only on the server Fortuna hosts:
 
 The [Plans]({{< relref "/plans" >}}) page has the prices and how subscribing
 works.
+
+Self-hosted instances have no plans: they take no payments, and every feature
+is free on them.
