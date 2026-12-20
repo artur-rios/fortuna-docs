@@ -374,6 +374,90 @@ A user can take a complete copy of their own personal data through the
 personal-data export, which is a data right and not an operator backup; see
 [Privacy and data rights]({{< relref "/docs/user-guide/data-rights" >}}).
 
+## Payments
+
+Payments exist only on Fortuna's own hosted instance. They are off unless
+`FORTUNA_PAYMENTS_ENABLED` is `true`, and a self-hosted instance leaves it
+unset. With it on, a missing or malformed `FORTUNA_MONETA_*` or
+`FORTUNA_HERMES_*` setting stops the process at start and names the setting
+(IR-08). One Moneta seller bills Heimdall, Mosaic and Fortuna, on the owner's
+Stripe account.
+
+### Payment settings
+
+| Setting | Default and range | What it is |
+| --- | --- | --- |
+| `FORTUNA_PAYMENTS_ENABLED` | `false` by default | `true` only on Fortuna's own hosted instance. Off, there are no plans, no limits and no Moneta setting is read. |
+| `FORTUNA_MONETA_BASE_URL` | No default; required with payments on | The address of Moneta. |
+| `FORTUNA_MONETA_API_KEY` | No default; required with payments on | The key of Fortuna's integration in Moneta. Secret. |
+| `FORTUNA_MONETA_WEBHOOK_SECRET` | No default; required with payments on | The secret of the integration's webhook. Secret. |
+| `FORTUNA_MONETA_PRICE_IDS` | No default; required with payments on | `code:monthlyId:yearlyId` for the codes `sync` and `sync-open-finance`. |
+| `FORTUNA_MONETA_SUCCESS_URL` | No default; required with payments on | Where a paid checkout returns: `https://fortuna.techcraftsmen.net/billing/subscribed`. |
+| `FORTUNA_MONETA_CANCEL_URL` | No default; required with payments on | Where a closed checkout returns: `https://fortuna.techcraftsmen.net/billing/checkout-closed`. |
+| `FORTUNA_MONETA_RETURN_URL` | No default; required with payments on | Where Moneta's customer area returns: `https://fortuna.techcraftsmen.net/billing/done`. |
+| `FORTUNA_SUBSCRIPTION_RETENTION_DAYS` | Default `30`; 1 to 365 | Days the data of an ended subscription is kept. |
+| `FORTUNA_SUBSCRIPTION_WARNING_DAYS` | Default `7`; less than the retention | Days before the deletion that the warning email is sent. |
+| `FORTUNA_HERMES_BASE_URL` | No default; required with payments on | The address of Hermes, which sends the emails. |
+| `FORTUNA_HERMES_API_KEY` | No default; required with payments on | The key of the Hermes client `fortuna`. Secret. |
+| `FORTUNA_ARCHIVE_IMPORT_MAX_BYTES` | Default 2 GiB | The largest archive the data import accepts: room for the plans' 1 GiB of attachments and the data. |
+| `FORTUNA_ARCHIVE_IMPORT_MAX_DATA_BYTES` | Default 128 MiB | The most bytes an archive's manifest and data parts may inflate to. |
+| `FORTUNA_ARCHIVE_IMPORT_MAX_RECORDS` | Default 500 000 | The most records an archive's restored parts may count, checked from the manifest before any part is read. |
+| `FORTUNA_RECONCILIATION_AMOUNT_TOLERANCE` | Default `0.01`; not negative | Differences beyond this amount are accepted but flagged. |
+| `FORTUNA_RECONCILIATION_DATE_TOLERANCE_DAYS` | Default `1`; not negative | Differences beyond this many days are accepted but flagged. |
+
+The three return addresses are fortuna-ui's billing pages. The values above
+are those of production; each other environment uses its own web UI host.
+
+### Setting up payments
+
+Do these steps in each environment, homologation first, with Moneta in test
+mode there. Production comes last (step 7).
+
+1. **Create the four prices in Moneta.** Under the owner's one seller (connect
+   its Stripe account first, in test mode in homologation and live in
+   production, if Heimdall's or Mosaic's set-up has not already), create two
+   products in the Catalogue, *Fortuna Sync* and *Fortuna Sync + Open
+   Finance*, each with a monthly and a yearly price that carries a USD and a
+   BRL amount: $4 / R$ 19,90 and $40 / R$ 199,00 for `sync`, $10 / R$ 49,90
+   and $100 / R$ 499,00 for `sync-open-finance`. Read the price ids with
+   `curl -H "Authorization: Bearer <key>" <base>/api/v1/products` once step 2
+   has given you the key.
+2. **Create Fortuna's integration and its webhook.** In Moneta, create an
+   integration named "Fortuna" and copy its `mk_` API key. Set its webhook
+   endpoint to `https://fortuna-api.techcraftsmen.net/api/billing/moneta/webhook`
+   (`https://<api host>/api/billing/moneta/webhook` in another environment)
+   and copy the `whsec_` secret. Moneta's events for the seller's other apps
+   reach this webhook too when they name no Fortuna profile: Fortuna answers
+   them and records nothing.
+3. **Make Fortuna a Hermes client.** In that environment's Hermes, set
+   `HERMES_CLIENTS__<n>__ID=fortuna`, the SHA-256 hash of a new key as
+   `HERMES_CLIENTS__<n>__KEYHASHES__0`, the sender as
+   `HERMES_CLIENTS__<n>__SENDER=Fortuna <fortuna@mail.techcraftsmen.dev>` in
+   production (homologation's sandbox domain there) and
+   `HERMES_CLIENTS__<n>__RECIPIENTPOLICY=any`. Then redeploy hermes-api.
+4. **Set the variables on the Application Server.** Run
+   `ygg vars set fortuna-api@<env> KEY=value` for each setting of the table
+   above that has no default (`KEY=-` asks for a secret, typed hidden), with
+   `FORTUNA_MONETA_PRICE_IDS=sync:<monthly id>:<yearly id>,sync-open-finance:<monthly id>:<yearly id>`
+   and the Hermes key of step 3. Do homologation first, with Moneta in test
+   mode. Leave `FORTUNA_PAYMENTS_ENABLED` for step 5, and redeploy fortuna-api
+   once it is set.
+5. **Grant the users already on the instance their plan.** Before
+   `FORTUNA_PAYMENTS_ENABLED=true`, grant each of them Sync + Open Finance
+   with no end (BR-54), from the administration screen of fortuna-ui, before
+   anyone is told that billing has arrived. Then set
+   `FORTUNA_PAYMENTS_ENABLED=true` and redeploy.
+6. **Get the public pages approved and published.** The features, plans,
+   terms, refund policy and privacy notice pages of this site carry a note
+   that the owner's full text replaces them before the hosted service takes
+   payments. Approve the wording, replace the pages, and publish the site, so
+   that the addresses the app links to resolve.
+7. **Go to production last, and only with Project 3.** Repeat steps 1 to 5 in
+   production, with Moneta live, only once Project 3 is delivered.
+
+Check each step against the Operations & Infrastructure Document of
+fortuna-api, under *Payments through Moneta*.
+
 ## Build and delivery
 
 **The image.** A multi-stage `Dockerfile` restores from an explicit list of
