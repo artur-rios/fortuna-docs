@@ -1,0 +1,14 @@
+# The plans and their prices. The plans-table shortcode (the public pages) reads them from here; the operations page repeats them for Moneta's catalogue.
+# Amounts are strings so that they print exactly as written.
+- id: sync
+  name: Sync
+  monthly: {usd: "4", brl: "19,90"}
+  yearly: {usd: "40", brl: "199,00"}
+  attachmentsGb: 1
+  connections: 0
+- id: sync-open-finance
+  name: Sync + Open Finance
+  monthly: {usd: "10", brl: "49,90"}
+  yearly: {usd: "100", brl: "499,00"}
+  attachmentsGb: 1
+  connections: 5

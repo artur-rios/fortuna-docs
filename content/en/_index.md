@@ -9,6 +9,9 @@ linkTitle: Fortuna
   <a class="btn btn-lg btn-primary me-3 mb-4" href="{{< relref "/docs" >}}">
     Get started <i class="fas fa-arrow-alt-circle-right ms-2"></i>
   </a>
+  <a class="btn btn-lg btn-secondary me-3 mb-4" href="{{< relref "/plans" >}}">
+    Plans <i class="fas fa-tags ms-2"></i>
+  </a>
   <a class="btn btn-lg btn-secondary mb-4" href="https://github.com/artur-rios/fortuna-api">
     Source <i class="fab fa-github ms-2"></i>
   </a>

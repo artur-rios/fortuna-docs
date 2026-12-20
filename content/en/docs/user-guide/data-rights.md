@@ -11,6 +11,9 @@ on one screen, Privacy, reachable by both roles. The rules (what counts as conse
 what the personal-data archive contains, what erasure removes) are in
 [Concepts]({{< relref "/docs/concepts#consent-and-data-rights" >}}).
 
+The privacy notice of Fortuna's hosted instance is in
+[Privacy notice]({{< relref "/legal/privacy" >}}).
+
 The interface follows three rules here: consent comes before anything is sent to a
 third party, your data can be exported and erased without contacting anyone, and
 erasure is irreversible and is not the two-step deletion a single record goes

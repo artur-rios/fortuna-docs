@@ -26,3 +26,10 @@ docs/api/explorer/
 docs/operations/
 docs/development/
 docs/repositories/
+features/
+plans/
+legal/
+legal/terms/
+legal/refund-policy/
+legal/privacy/
+docs/user-guide/plans-and-billing/

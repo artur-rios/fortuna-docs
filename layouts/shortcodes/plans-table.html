@@ -1,0 +1,24 @@
+{{- /* The plans and their prices come from data/plans.yaml. The operations page repeats them for Moneta's catalogue: change both. */ -}}
+<table class="table">
+  <caption>Prices in US dollars and Brazilian reais. Moneta's checkout settles which currency applies.</caption>
+  <thead>
+    <tr>
+      <th scope="col">Plan</th>
+      <th scope="col">Monthly</th>
+      <th scope="col">Yearly</th>
+      <th scope="col">Attachments</th>
+      <th scope="col">Bank connections</th>
+    </tr>
+  </thead>
+  <tbody>
+    {{- range hugo.Data.plans }}
+    <tr>
+      <th scope="row">{{ .name }}</th>
+      <td>${{ .monthly.usd }} / R$&nbsp;{{ .monthly.brl }}</td>
+      <td>${{ .yearly.usd }} / R$&nbsp;{{ .yearly.brl }}</td>
+      <td>{{ .attachmentsGb }} GB</td>
+      <td>{{ if .connections }}Up to {{ .connections }}{{ else }}None{{ end }}</td>
+    </tr>
+    {{- end }}
+  </tbody>
+</table>

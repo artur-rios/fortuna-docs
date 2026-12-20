@@ -76,8 +76,10 @@ A browser keeps a site's data until you clear it, until it runs short of space,
 or, in Safari, until the site has gone 7 days unopened. An installed copy is safe
 from Safari's 7-day clean-up. The archive is the
 [personal-data archive]({{< relref "/docs/user-guide/data-rights" >}}), saved
-from the Privacy screen. It is a copy of your data to keep: Fortuna cannot yet
-restore an archive into local mode. That comes later.
+from the Privacy screen. It is a copy of your data to keep. The app puts an archive
+into local mode only when your data moves down from the server, with **Take my
+data**: see [Plans and billing]({{< relref "/docs/user-guide/plans-and-billing#taking-your-data-into-this-device" >}}).
+It has no import button of its own.
 
 **Asking the browser to keep it.** Choosing **Use this device only**, or the first
 local sign-in or account creation of a visit, asks the browser to keep the site's
@@ -180,10 +182,24 @@ application's offline adapter answers with its own message,
 interface treats it like any other "not available offline" answer. That is why
 connections (Open Finance and other institutions are reached by the server), the data
 sources list, sign-up and the server's password reset by email do not work in this
-mode. Privacy does not ask for the consent list at all: local mode sends nothing
-anywhere, so it asks for no consents. A forgotten local password is recovered with the local
+mode. Privacy does not ask for the consent list at all: local mode sends your data
+nowhere, so it asks for no consents. A forgotten local password is recovered with the local
 account's recovery codes instead (UC-08 below), which works offline. The full list is in the
 [native core README](https://github.com/artur-rios/fortuna-api/blob/develop/native/README.md).
+
+## Moving to Fortuna's server
+
+Local mode is free, and so is everything in it. Keeping your data on Fortuna's
+server, synced between your devices, is what the paid plans add. Subscribing leaves
+this device's data as it is: **Settings**, **Plans** (or **See plans** on the setup
+screen) shows the plans, on a build that has Fortuna's server as its instance (the web
+app), and **Subscribe** leads to signing in to an account on the
+server, or signing up with an invitation. Once the subscription is active, the app
+offers to bring this device's data up to the server, or to start with an empty server,
+and the device's own copy stays in place, unused. If the subscription ends later,
+**Take my data** brings the server's copy back into local mode. All of it, with the
+words the app uses, is on [Plans and billing]({{< relref "/docs/user-guide/plans-and-billing" >}}).
+The archive that carries the data is the same on the device and on the server.
 
 ## UC-02: Reach the Fortuna Core Over the Configured Transport
 
@@ -297,7 +313,10 @@ codes**.
 
 This page is written from the interface's
 [Use Case Specification](https://github.com/artur-rios/fortuna-ui/blob/develop/docs/requirements/Use%20Case%20Specification%20Document.md)
-(UC-01 AF-10 to AF-12, UC-02, UC-06, UC-07, UC-08) and its
+(UC-01 AF-10 to AF-12, UC-02, UC-06, UC-07, UC-08; for the plans, the move to the
+server and the privacy wording, the billing use cases) and the API's
+[System Requirements Document](https://github.com/artur-rios/fortuna-api/blob/develop/docs/requirements/System%20Requirements%20Document.md)
+(FR-BL-01 to FR-BL-24), and the interface's
 [changelog](https://github.com/artur-rios/fortuna-ui/blob/develop/CHANGELOG.md),
 checked against the code in
 [`lib/features/data_safety`](https://github.com/artur-rios/fortuna-ui/tree/develop/lib/features/data_safety),

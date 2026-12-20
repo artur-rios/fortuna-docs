@@ -348,6 +348,71 @@ class CheckContentTests(TempDirTestCase):
         self.assertEqual(check_site.check_content(content), [f"content directory not found: {content.as_posix()}"])
 
 
+class CheckTextTests(TempDirTestCase):
+    def setUp(self):
+        super().setUp()
+        self.public = self.root / "public"
+        write(self.public, "plans/index.html", "<td>R$ 19,90</td><p>No free trial.</p>")
+
+    def test_given_text_on_the_page_when_checked_then_reports_nothing(self):
+        self.assertEqual(check_site.check_text(self.public, [("plans/", "R$ 19,90")]), [])
+
+    def test_given_text_missing_from_the_page_when_checked_then_reports_it(self):
+        self.assertEqual(check_site.check_text(self.public, [("plans/", "R$ 499,00")]),
+                         ["plans/: required text not found: 'R$ 499,00'"])
+
+    def test_given_page_not_built_when_checked_then_reports_the_text_as_missing(self):
+        self.assertEqual(check_site.check_text(self.public, [("features/", "Plans")]),
+                         ["features/: required text not found: 'Plans' (page not built)"])
+
+    def test_given_html_entities_in_the_page_when_checked_then_the_text_is_compared_unescaped(self):
+        write(self.public, "features/index.html", "<p>Tom &amp; Jerry</p>")
+        self.assertEqual(check_site.check_text(self.public, [("features/", "Tom & Jerry")]), [])
+
+    def test_given_text_only_in_the_navigation_when_checked_then_reports_it(self):
+        write(self.public, "features/index.html", "<nav>Plans</nav><main><p>Free</p></main><footer>Plans</footer>")
+        self.assertEqual(check_site.check_text(self.public, [("features/", "Plans")]),
+                         ["features/: required text not found: 'Plans'"])
+
+    def test_given_text_in_the_main_content_when_checked_then_reports_nothing(self):
+        write(self.public, "features/index.html", "<nav>Menu</nav><main><p>Plans</p></main>")
+        self.assertEqual(check_site.check_text(self.public, [("features/", "Plans")]), [])
+
+    def test_given_a_dearer_price_that_starts_alike_when_the_pair_is_checked_then_it_does_not_match(self):
+        write(self.public, "plans/index.html", "<main><td>$40 / R$\xa0199,00</td></main>")
+        self.assertEqual(check_site.check_text(self.public, [("plans/", "$4 / R$ 19,90")]),
+                         ["plans/: required text not found: '$4 / R$ 19,90'"])
+
+    def test_given_curly_apostrophe_in_the_page_when_checked_then_it_matches_a_straight_one(self):
+        write(self.public, "features/index.html", "<main><p>The owner\u2019s text</p></main>")
+        self.assertEqual(check_site.check_text(self.public, [("features/", "The owner's text")]), [])
+
+    def test_given_forbidden_text_on_the_page_when_checked_then_reports_it(self):
+        write(self.public, "legal/index.html", "<main><p>The Merchant of Record is X.</p></main>")
+        self.assertEqual(check_site.check_text(self.public, [("legal/", "not: merchant of record")]),
+                         ["legal/: forbidden text found: 'merchant of record'"])
+
+    def test_given_forbidden_text_absent_from_the_page_when_checked_then_reports_nothing(self):
+        self.assertEqual(check_site.check_text(self.public, [("plans/", "not: merchant of record")]), [])
+
+    def test_given_forbidden_text_only_outside_the_main_content_when_checked_then_reports_nothing(self):
+        write(self.public, "legal/index.html", "<nav>merchant of record</nav><main><p>Fine</p></main>")
+        self.assertEqual(check_site.check_text(self.public, [("legal/", "not: merchant of record")]), [])
+
+    def test_given_forbidden_text_on_a_page_not_built_when_checked_then_reports_the_page(self):
+        self.assertEqual(check_site.check_text(self.public, [("legal/", "not: merchant of record")]),
+                         ["legal/: forbidden text not checked: 'merchant of record' (page not built)"])
+
+    def test_given_rules_file_when_loaded_then_comments_and_blank_lines_are_skipped(self):
+        path = write(self.root, "text.txt", "# note\n\nplans/ | R$ 19,90\nplans/|$4 a month\n")
+        self.assertEqual(check_site.load_text_rules(path), [("plans/", "R$ 19,90"), ("plans/", "$4 a month")])
+
+    def test_given_rule_without_a_separator_when_loaded_then_it_is_refused(self):
+        path = write(self.root, "text.txt", "plans/ R$ 19,90\n")
+        with self.assertRaises(ValueError):
+            check_site.load_text_rules(path)
+
+
 class MainTests(TempDirTestCase):
     def setUp(self):
         super().setUp()
@@ -355,6 +420,7 @@ class MainTests(TempDirTestCase):
         write(self.root, "public/docs/index.html", "<p>ok</p>")
         write(self.root, "content/en/a.md", "Fine.\n")
         write(self.root, "required.txt", "# Pages that must be built.\n\ndocs/\n")
+        write(self.root, "required_text.txt", "# No text rules in this fixture.\n")
 
     def run_main(self, *extra, required="required.txt", base_url=BASE):
         argv = ["--public", str(self.root / "public"), "--content", str(self.root / "content"),
@@ -365,6 +431,32 @@ class MainTests(TempDirTestCase):
         with contextlib.redirect_stdout(out):
             code = check_site.main(argv + list(extra))
         return code, out.getvalue().splitlines()
+
+    def test_given_required_text_file_when_the_text_is_missing_then_exits_one(self):
+        write(self.root, "text.txt", "docs/ | Plans\n")
+        self.assertEqual(self.run_main("--required-text", str(self.root / "text.txt")),
+                         (1, ["ERROR: docs/: required text not found: 'Plans'", "check_site: 1 problem(s)"]))
+
+    def test_given_required_text_file_next_to_the_pages_file_when_run_then_it_is_used(self):
+        write(self.root, "required_text.txt", "docs/ | Plans\n")
+        self.assertEqual(self.run_main()[0], 1)
+
+    def test_given_required_text_file_that_is_missing_when_named_then_reports_it(self):
+        code, lines = self.run_main("--required-text", str(self.root / "nope.txt"))
+        self.assertEqual(code, 1)
+        self.assertIn("required-text file not found", lines[0])
+
+    def test_given_pages_file_without_a_default_text_file_when_run_then_reports_it(self):
+        (self.root / "required_text.txt").unlink()
+        code, lines = self.run_main()
+        self.assertEqual(code, 1)
+        self.assertIn("required-text file not found", lines[0])
+
+    def test_given_malformed_rules_file_when_run_then_reports_the_problem_and_exits_one(self):
+        write(self.root, "required_text.txt", "docs/ Plans\n")
+        code, lines = self.run_main()
+        self.assertEqual(code, 1)
+        self.assertEqual(lines[-1], "check_site: 1 problem(s)")
 
     def chdir(self, path: Path) -> None:
         previous = os.getcwd()
@@ -458,6 +550,7 @@ class MainTests(TempDirTestCase):
 
     def test_given_default_paths_when_run_from_the_repository_root_then_uses_public_content_and_required_pages(self):
         write(self.root, "scripts/required_pages.txt", "# Pages that must be built.\n\ndocs/\ndocs/usage/\n")
+        write(self.root, "scripts/required_text.txt", "# No text rules in this fixture.\n")
         self.chdir(self.root)
         out = io.StringIO()
         with contextlib.redirect_stdout(out):

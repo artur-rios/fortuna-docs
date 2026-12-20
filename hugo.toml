@@ -88,8 +88,23 @@ disableKinds = ["taxonomy", "term"]
       url = "https://docs.artur-rios.tech/heimdall-docs/"
       icon = "fa-solid fa-shield-halved"
       desc = "The identity system Fortuna signs in through"
+    [[params.links.user]]
+      name = "Terms and policies"
+      url = "https://docs.artur-rios.tech/fortuna-docs/legal/"
+      icon = "fa-solid fa-scale-balanced"
+      desc = "The terms, refund policy and privacy notice"
 
 # Documentation and About add themselves from their own front matter.
+[[menu.main]]
+  name = "Features"
+  weight = 5
+  pageRef = "/features"
+
+[[menu.main]]
+  name = "Plans"
+  weight = 6
+  pageRef = "/plans"
+
 [[menu.main]]
   name = "GitHub"
   weight = 50

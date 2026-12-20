@@ -176,6 +176,11 @@ cover:
   `FORTUNA_HEALTH_JOB_MAX_PENDING_SECONDS`.
 - **Metrics and reverse proxy**: `FORTUNA_METRICS_PORT` (default 9464, `0`
   disables), `FORTUNA_FORWARDED_KNOWN_NETWORKS`, `FORTUNA_FORWARDED_KNOWN_PROXIES`.
+- **Payments**: `FORTUNA_PAYMENTS_ENABLED` (leave it `false`: see
+  [Self-hosted instances have no plans](#self-hosted-instances-have-no-plans)).
+- **Archive import**: `FORTUNA_ARCHIVE_IMPORT_MAX_BYTES` (default 2 GiB),
+  `FORTUNA_ARCHIVE_IMPORT_MAX_DATA_BYTES` (default 128 MiB) and
+  `FORTUNA_ARCHIVE_IMPORT_MAX_RECORDS` (default 500 000).
 - **Compose only**: `API_IMAGE`, `API_IMAGE_TAG`, `API_PORT`, and the pieces of
   the connection string, `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`,
   `DB_PASSWORD`, `DB_SEARCH_PATH`, `DB_CONNECTION_EXTRA`.
@@ -679,6 +684,17 @@ A local setup that signs in through Heimdall therefore needs a Heimdall on
 HTTPS. In the local example, `FORTUNA_HEIMDALL_BASE_URL` points at the development
 environment's Heimdall as a placeholder, and `FORTUNA_HEIMDALL_JWKS_URL` must
 name the same Heimdall if you sign in through it.
+
+## Self-hosted instances have no plans
+
+A self-hosted instance has no payments, no plans and no limits, and every feature is
+free on it. `FORTUNA_PAYMENTS_ENABLED` is `false` by default, and you leave it
+`false`: with it `false`, the API reads no Moneta setting, and the app shows no plan, price
+or **Billing** section. `true` is only for Fortuna's own hosted instance, which is
+what [Plans and billing]({{< relref "/docs/user-guide/plans-and-billing" >}}) is
+about. Open Finance on a self-hosted instance uses your own Pluggy credentials,
+`FORTUNA_PLUGGY_CLIENT_ID` and `FORTUNA_PLUGGY_CLIENT_SECRET`
+([Configuration](#configuration)), with no plan limit on bank connections.
 
 ## Where to go next
 

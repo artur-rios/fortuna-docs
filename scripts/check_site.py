@@ -4,13 +4,18 @@
 It fails when:
 
 1. there is no built site (public/index.html is missing), or the file that
-   lists the required pages (scripts/required_pages.txt) cannot be found;
+   lists the required pages (scripts/required_pages.txt) cannot be found, or
+   scripts/required_text.txt is missing beside it;
 2. a page listed in scripts/required_pages.txt was not built;
 3. an internal link or asset does not resolve to a built file, points
    outside the site's base path, or names an #anchor the target page
    does not have;
 4. the Hugo build log holds a warning or error;
-5. the content directory is missing, or the content still holds
+5. a page lacks text that scripts/required_text.txt asks for (one
+   "page | text" rule a line; the text is compared with the page's
+   markup read away and only the page's <main> read when it has one, so entities and tags do not matter);
+   a rule whose text starts "not:" instead fails when the page shows that text, in any case;
+6. the content directory is missing, or the content still holds
    placeholder text (the upper-case markers TODO, TBD and FIXME, or
    "lorem ipsum" in any case).
 
@@ -21,6 +26,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import html as htmllib
 import re
 import sys
 import tomllib
@@ -32,6 +38,7 @@ from urllib.parse import unquote, urljoin, urlsplit
 # status and "to-do" is ordinary prose. Only the shouted forms are leftovers.
 PLACEHOLDER = re.compile(r"\b(?:TODO|TBD|FIXME)\b|(?i:lorem ipsum)")
 LINK_TAGS = {"a", "link", "img", "script", "source", "iframe"}
+FORBIDDEN_PREFIX = "not:"
 SKIPPED_SCHEMES = ("mailto:", "tel:", "javascript:", "data:")
 
 
@@ -110,6 +117,45 @@ def check_pages(public: Path, base_url: str, required: list[str]) -> list[str]:
     return errors
 
 
+def load_text_rules(path: Path) -> list[tuple[str, str]]:
+    rules = []
+    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if not line.strip() or line.startswith("#"):
+            continue
+        page, separator, text = line.partition("|")
+        if not separator or not page.strip() or not text.strip():
+            raise ValueError(f"{path.as_posix()}:{number}: expected 'page | text'")
+        rules.append((page.strip(), text.strip()))
+    return rules
+
+
+def check_text(public: Path, rules: list[tuple[str, str]]) -> list[str]:
+    errors = []
+    readable: dict[str, str | None] = {}
+    for rel, text in rules:
+        if rel not in readable:
+            target = _target_file(public, rel)
+            if target.is_file():
+                markup = target.read_text(encoding="utf-8", errors="replace")
+                body = re.search(r"<main\b.*?</main>", markup, re.S)
+                markup = body.group(0) if body else markup
+                readable[rel] = " ".join(htmllib.unescape(re.sub(r"<[^>]*>", " ", markup)).replace("\u2019", "'").split())
+            else:
+                readable[rel] = None
+        content = readable[rel]
+        if text.startswith(FORBIDDEN_PREFIX):
+            banned = " ".join(text[len(FORBIDDEN_PREFIX):].split())
+            if content is None:
+                errors.append(f"{rel}: forbidden text not checked: {banned!r} (page not built)")
+            elif banned.lower() in content.lower():
+                errors.append(f"{rel}: forbidden text found: {banned!r}")
+        elif content is None:
+            errors.append(f"{rel}: required text not found: {text!r} (page not built)")
+        elif " ".join(text.split()) not in content:
+            errors.append(f"{rel}: required text not found: {text!r}")
+    return errors
+
+
 def check_build_log(text: str) -> list[str]:
     errors = []
     for line in text.splitlines():
@@ -146,6 +192,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--build-log", type=Path)
     parser.add_argument("--content", type=Path, default=Path("content"))
     parser.add_argument("--required", type=Path, default=Path("scripts/required_pages.txt"))
+    parser.add_argument("--required-text", type=Path,
+                        help="rules 'page | text'; default: required_text.txt beside the required-pages file, which is then required")
     parser.add_argument("--base-url")
     args = parser.parse_args(argv)
 
@@ -156,6 +204,14 @@ def main(argv: list[str] | None = None) -> int:
                     if line.strip() and not line.startswith("#")]
     else:
         errors.append(f"required-pages file not found: {args.required}")
+    text_file = args.required_text or args.required.with_name("required_text.txt")
+    if text_file.is_file():
+        try:
+            errors += check_text(args.public, load_text_rules(text_file))
+        except ValueError as problem:
+            errors.append(str(problem))
+    elif args.required_text or args.required.is_file():
+        errors.append(f"required-text file not found: {text_file}")
     errors += check_pages(args.public, args.base_url or _base_url_from_config(), required)
     if args.build_log:
         errors += check_build_log(args.build_log.read_text(encoding="utf-8", errors="replace"))

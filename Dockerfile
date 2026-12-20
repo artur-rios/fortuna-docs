@@ -24,8 +24,8 @@
 #      `sass` from the PATH: the sass-embedded package of package.json. `npm ci` installs them all from
 #      package-lock.json, and the build puts node_modules/.bin on the PATH.
 #   2. The site is checked before it is served, as the Deploy workflow did before it published: the checker's own tests,
-#      then scripts/check_site.py (required pages, internal links and anchors, unexpected Hugo warnings, placeholder
-#      text), given the build log and the address the site is built for. A site that fails the check is not built into
+#      then scripts/check_site.py (required pages, the text the public pages must show from required_text.txt,
+#      internal links and anchors, unexpected Hugo warnings, placeholder text), given the build log and the address the site is built for. A site that fails the check is not built into
 #      an image, so it is not deployed. Python is the python image's: the checker needs 3.11 or newer.
 
 FROM golang:1.26.10-bookworm@sha256:5de7c99eb78ca5e515a4c340235d0955ec5964a5071c492c15503d7c267da473 AS go
