@@ -18,7 +18,7 @@ It is written from the two Operations & Infrastructure Documents
 ([API](https://github.com/artur-rios/fortuna-api/blob/develop/docs/requirements/Operations%20%26%20Infrastructure%20Document.md),
 [UI](https://github.com/artur-rios/fortuna-ui/blob/develop/docs/requirements/Operations%20%26%20Infrastructure%20Document.md)),
 the API's `docker-compose.yml` and `Dockerfile`, and the configuration code,
-checked on 2026-10-13. Where the document and the code differ, the code wins and
+checked on 2026-10-13 (the Payments section on 2026-12-20). Where the document and the code differ, the code wins and
 the text says so.
 
 ## Environments
@@ -31,9 +31,9 @@ one example environment file per environment
 | Environment | Where | Deployed by | `ASPNETCORE_ENVIRONMENT` | Database |
 | --- | --- | --- | --- | --- |
 | **Local** | The developer's Windows machine, Docker Desktop | By hand, with `docker compose --env-file docker/local.env up -d --build` | `Development` | `fortuna_local`, on the PostgreSQL installed on the machine |
-| **Development** | A Linux VPS, on demand (started only when used) | Jenkins, on every push to `develop` | `Development` | `fortuna_development` |
-| **Homologation** | The same VPS, on demand | Jenkins, on every push of a `release/x.y.z` branch | `Production` | `fortuna_homologation` |
-| **Production** | The same VPS, always on | Jenkins, on a green `release/x.y.z` to `main` pull request | `Production` | `fortuna` |
+| **Development** | The Application Server, on demand (started only when used) | Jenkins, on every push to `develop` | `Development` | `fortuna_development` |
+| **Homologation** | The Application Server, on demand | Jenkins, on every push of a `release/x.y.z` branch | `Production` | `fortuna_homologation` |
+| **Production** | The Application Server, always on | Jenkins, on a green `release/x.y.z` to `main` pull request | `Production` | `fortuna` |
 
 ```mermaid
 flowchart TD
@@ -55,7 +55,7 @@ flowchart TD
 - **Development and homologation are on demand.** They are started only while
   used. A merge into `develop` deploys to development if it is running; if it
   is stopped, the build is deployed, checked healthy and stopped again.
-  `scripts/ygg.sh env start homologation` (or `development`) on the VPS turns
+  `scripts/ygg.sh env start homologation` (or `development`) on the Application Server turns
   one on, and `scripts/ygg.sh env stop homologation` turns it off.
 - **Homologation runs as `Production`** on purpose, because any other ASP.NET
   environment serves the OpenAPI UI and detailed errors. Development and the
@@ -83,9 +83,9 @@ flowchart TD
 {{% alert title="Host names are not published here" color="info" %}}
 The repositories write the servers' public addresses as `example.com`, which
 "stands for the real domain" (their own words), and the real domain is recorded
-in neither repository. This site therefore names no server address. Wherever you
-see `example.com` in the repositories, read it as the address of your own
-deployment.
+in neither repository. This site therefore names no server address, and writes
+them as `example.com` too, the Payments section included. Wherever you see
+`example.com`, read it as the address of your own deployment.
 {{% /alert %}}
 
 A **local-mode installation** is another shape rather than another
@@ -392,67 +392,78 @@ Stripe account.
 | `FORTUNA_MONETA_API_KEY` | No default; required with payments on | The key of Fortuna's integration in Moneta. Secret. |
 | `FORTUNA_MONETA_WEBHOOK_SECRET` | No default; required with payments on | The secret of the integration's webhook. Secret. |
 | `FORTUNA_MONETA_PRICE_IDS` | No default; required with payments on | `code:monthlyId:yearlyId` for the codes `sync` and `sync-open-finance`. |
-| `FORTUNA_MONETA_SUCCESS_URL` | No default; required with payments on | Where a paid checkout returns: `https://fortuna.techcraftsmen.net/billing/subscribed` in production, `https://fortuna-hml.techcraftsmen.net/billing/subscribed` in homologation. |
-| `FORTUNA_MONETA_CANCEL_URL` | No default; required with payments on | Where a closed checkout returns: `https://fortuna.techcraftsmen.net/billing/checkout-closed` in production, `https://fortuna-hml.techcraftsmen.net/billing/checkout-closed` in homologation. |
-| `FORTUNA_MONETA_RETURN_URL` | No default; required with payments on | Where Moneta's customer area returns: `https://fortuna.techcraftsmen.net/billing/done` in production, `https://fortuna-hml.techcraftsmen.net/billing/done` in homologation. |
+| `FORTUNA_MONETA_SUCCESS_URL` | No default; required with payments on | Where a paid checkout returns: `https://fortuna.example.com/billing/subscribed` in production, `https://fortuna-hml.example.com/billing/subscribed` in homologation. |
+| `FORTUNA_MONETA_CANCEL_URL` | No default; required with payments on | Where a closed checkout returns: `https://fortuna.example.com/billing/checkout-closed` in production, `https://fortuna-hml.example.com/billing/checkout-closed` in homologation. |
+| `FORTUNA_MONETA_RETURN_URL` | No default; required with payments on | Where Moneta's customer area returns: `https://fortuna.example.com/billing/done` in production, `https://fortuna-hml.example.com/billing/done` in homologation. |
 | `FORTUNA_SUBSCRIPTION_RETENTION_DAYS` | Default `30`; 1 to 365 | Days the data of an ended subscription is kept. |
 | `FORTUNA_SUBSCRIPTION_WARNING_DAYS` | Default `7`; less than the retention | Days before the deletion that the warning email is sent. |
 | `FORTUNA_HERMES_BASE_URL` | No default; required with payments on | The address of Hermes, which sends the emails. |
 | `FORTUNA_HERMES_API_KEY` | No default; required with payments on | The key of the Hermes client `fortuna`. Secret. |
+
+The three return addresses are fortuna-ui's billing pages.
+
+### Archive import settings
+
+These three apply to every instance, whether or not it takes payments: the
+personal-data archive import is not gated on `FORTUNA_PAYMENTS_ENABLED`.
+
+| Setting | Default and range | What it is |
+| --- | --- | --- |
 | `FORTUNA_ARCHIVE_IMPORT_MAX_BYTES` | Default 2 GiB | The largest archive the data import accepts: room for the plans' 1 GiB of attachments and the data. |
 | `FORTUNA_ARCHIVE_IMPORT_MAX_DATA_BYTES` | Default 128 MiB | The most bytes an archive's manifest and data parts may inflate to. |
 | `FORTUNA_ARCHIVE_IMPORT_MAX_RECORDS` | Default 500 000 | The most records an archive's restored parts may count, checked from the manifest before any part is read. |
 
-The three return addresses are fortuna-ui's billing pages.
-
 ### Setting up payments
 
-Do these steps in each environment, homologation first, with Moneta in test
-mode there. Production comes last (step 7).
+Do the steps in this order, and in each environment homologation first, with
+Moneta in test mode there. Production comes last (step 6).
 
-1. **Create the four prices in Moneta.** Under the owner's one seller (connect
+1. **Get the public pages approved and published, once, before payments are
+   enabled anywhere.** The terms, refund policy and privacy notice pages of this
+   site carry a note that the owner's full text replaces them before the hosted
+   service takes payments. Approve the wording, replace the pages, and publish
+   the site, so that the addresses the app links to resolve.
+2. **Create the four prices in Moneta.** Under the owner's one seller (connect
    its Stripe account first, in test mode in homologation and live in
    production, if Heimdall's or Mosaic's set-up has not already), create two
    products in the Catalogue, *Fortuna Sync* and *Fortuna Sync + Open
    Finance*, each with a monthly and a yearly price that carries a USD and a
    BRL amount: $4 / R$ 19,90 and $40 / R$ 199,00 for `sync`, $10 / R$ 49,90
    and $100 / R$ 499,00 for `sync-open-finance`. Read the price ids with
-   `curl -H "Authorization: Bearer <key>" <base>/api/v1/products` once step 2
+   `curl -H "Authorization: Bearer <key>" <base>/api/v1/products` once step 3
    has given you the key.
-2. **Create Fortuna's integration and its webhook.** In Moneta, create an
+3. **Create Fortuna's integration and its webhook.** In Moneta, create an
    integration named "Fortuna" and copy its `mk_` API key. Set its webhook
-   endpoint to `https://fortuna-api.techcraftsmen.net/api/billing/moneta/webhook`
-   in production, `https://fortuna-api-hml.techcraftsmen.net/api/billing/moneta/webhook`
+   endpoint to `https://fortuna-api.example.com/api/billing/moneta/webhook`
+   in production, `https://fortuna-api-hml.example.com/api/billing/moneta/webhook`
    in homologation,
    and copy the `whsec_` secret. Moneta's events for the seller's other apps
    reach this webhook too when they name no Fortuna profile: Fortuna answers
    them and records nothing.
-3. **Make Fortuna a Hermes client.** In that environment's Hermes, set
+4. **Make Fortuna a Hermes client.** In that environment's Hermes, set
    `HERMES_CLIENTS__<n>__ID=fortuna`, the SHA-256 hash of a new key as
    `HERMES_CLIENTS__<n>__KEYHASHES__0`, the sender as
-   `HERMES_CLIENTS__<n>__SENDER=Fortuna <fortuna@mail.techcraftsmen.dev>` in
+   `HERMES_CLIENTS__<n>__SENDER=Fortuna <fortuna@mail.example.com>` in
    production (homologation's sandbox domain there) and
    `HERMES_CLIENTS__<n>__RECIPIENTPOLICY=any`. Then redeploy hermes-api.
-4. **Set the variables on the Application Server.** Run
-   `ygg vars set fortuna-api@<env> KEY=value` for each setting of the table
-   above that has no default (`KEY=-` asks for a secret, typed hidden), with
-   `FORTUNA_MONETA_PRICE_IDS=sync:<monthly id>:<yearly id>,sync-open-finance:<monthly id>:<yearly id>`
-   and the Hermes key of step 3. Do homologation first, with Moneta in test
-   mode. Leave `FORTUNA_PAYMENTS_ENABLED` for step 5, and redeploy fortuna-api
-   once it is set.
-5. **Grant the users already on the instance their plan.** Before
-   `FORTUNA_PAYMENTS_ENABLED=true`, grant each of them Sync + Open Finance
-   with no end (BR-54), from the administration screen of fortuna-ui, before
-   anyone is told that billing has arrived. Then set
-   `FORTUNA_PAYMENTS_ENABLED=true` and redeploy.
-6. **Get the public pages approved and published.** The features, plans,
-   terms, refund policy and privacy notice pages of this site carry a note
-   that the owner's full text replaces them before the hosted service takes
-   payments. Approve the wording, replace the pages, and publish the site, so
-   that the addresses the app links to resolve.
-7. **Go to production last, and only once local copies synced with the
+5. **Set the variables on the Application Server, enable payments and
+   redeploy.** Run `ygg vars set fortuna-api@<env> KEY=value` for each setting
+   of the table above that has no default (`KEY=-` asks for a secret, typed
+   hidden), with
+   `FORTUNA_MONETA_PRICE_IDS=sync:<monthly id>:<yearly id>,sync-open-finance:<monthly id>:<yearly id>`,
+   the Hermes key of step 4, and `FORTUNA_PAYMENTS_ENABLED=true`. Then redeploy
+   fortuna-api.
+
+   **Then grant the users already on the instance their plan, at once.** Grant
+   each of them Sync + Open Finance with no end (BR-54), from the Users screen
+   of fortuna-ui, before anyone is told that billing has arrived. The grant
+   routes answer `404` while payments are off, so this can only follow the
+   redeploy, and until a user is granted they see the notice that a
+   subscription is needed.
+6. **Go to production last, and only once local copies synced with the
    server are released**, the next part of the billing work. Then repeat
-   steps 1 to 5 in production, with Moneta live.
+   steps 2 to 5 in production, with Moneta live; the public pages of step 1
+   are already published.
 
 Check each step against the Operations & Infrastructure Document of
 fortuna-api, under *Payments through Moneta*.

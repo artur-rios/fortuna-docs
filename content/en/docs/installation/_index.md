@@ -176,6 +176,11 @@ cover:
   `FORTUNA_HEALTH_JOB_MAX_PENDING_SECONDS`.
 - **Metrics and reverse proxy**: `FORTUNA_METRICS_PORT` (default 9464, `0`
   disables), `FORTUNA_FORWARDED_KNOWN_NETWORKS`, `FORTUNA_FORWARDED_KNOWN_PROXIES`.
+- **Payments**: `FORTUNA_PAYMENTS_ENABLED` (leave it `false`: see
+  [Self-hosted instances have no plans](#self-hosted-instances-have-no-plans)).
+- **Archive import**: `FORTUNA_ARCHIVE_IMPORT_MAX_BYTES` (default 2 GiB),
+  `FORTUNA_ARCHIVE_IMPORT_MAX_DATA_BYTES` (default 128 MiB) and
+  `FORTUNA_ARCHIVE_IMPORT_MAX_RECORDS` (default 500 000).
 - **Compose only**: `API_IMAGE`, `API_IMAGE_TAG`, `API_PORT`, and the pieces of
   the connection string, `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`,
   `DB_PASSWORD`, `DB_SEARCH_PATH`, `DB_CONNECTION_EXTRA`.
