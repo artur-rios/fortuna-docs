@@ -392,9 +392,9 @@ Stripe account.
 | `FORTUNA_MONETA_API_KEY` | No default; required with payments on | The key of Fortuna's integration in Moneta. Secret. |
 | `FORTUNA_MONETA_WEBHOOK_SECRET` | No default; required with payments on | The secret of the integration's webhook. Secret. |
 | `FORTUNA_MONETA_PRICE_IDS` | No default; required with payments on | `code:monthlyId:yearlyId` for the codes `sync` and `sync-open-finance`. |
-| `FORTUNA_MONETA_SUCCESS_URL` | No default; required with payments on | Where a paid checkout returns: `https://fortuna.techcraftsmen.net/billing/subscribed`. |
-| `FORTUNA_MONETA_CANCEL_URL` | No default; required with payments on | Where a closed checkout returns: `https://fortuna.techcraftsmen.net/billing/checkout-closed`. |
-| `FORTUNA_MONETA_RETURN_URL` | No default; required with payments on | Where Moneta's customer area returns: `https://fortuna.techcraftsmen.net/billing/done`. |
+| `FORTUNA_MONETA_SUCCESS_URL` | No default; required with payments on | Where a paid checkout returns: `https://fortuna.techcraftsmen.net/billing/subscribed` in production, `https://fortuna-hml.techcraftsmen.net/billing/subscribed` in homologation. |
+| `FORTUNA_MONETA_CANCEL_URL` | No default; required with payments on | Where a closed checkout returns: `https://fortuna.techcraftsmen.net/billing/checkout-closed` in production, `https://fortuna-hml.techcraftsmen.net/billing/checkout-closed` in homologation. |
+| `FORTUNA_MONETA_RETURN_URL` | No default; required with payments on | Where Moneta's customer area returns: `https://fortuna.techcraftsmen.net/billing/done` in production, `https://fortuna-hml.techcraftsmen.net/billing/done` in homologation. |
 | `FORTUNA_SUBSCRIPTION_RETENTION_DAYS` | Default `30`; 1 to 365 | Days the data of an ended subscription is kept. |
 | `FORTUNA_SUBSCRIPTION_WARNING_DAYS` | Default `7`; less than the retention | Days before the deletion that the warning email is sent. |
 | `FORTUNA_HERMES_BASE_URL` | No default; required with payments on | The address of Hermes, which sends the emails. |
@@ -402,11 +402,8 @@ Stripe account.
 | `FORTUNA_ARCHIVE_IMPORT_MAX_BYTES` | Default 2 GiB | The largest archive the data import accepts: room for the plans' 1 GiB of attachments and the data. |
 | `FORTUNA_ARCHIVE_IMPORT_MAX_DATA_BYTES` | Default 128 MiB | The most bytes an archive's manifest and data parts may inflate to. |
 | `FORTUNA_ARCHIVE_IMPORT_MAX_RECORDS` | Default 500 000 | The most records an archive's restored parts may count, checked from the manifest before any part is read. |
-| `FORTUNA_RECONCILIATION_AMOUNT_TOLERANCE` | Default `0.01`; not negative | Differences beyond this amount are accepted but flagged. |
-| `FORTUNA_RECONCILIATION_DATE_TOLERANCE_DAYS` | Default `1`; not negative | Differences beyond this many days are accepted but flagged. |
 
-The three return addresses are fortuna-ui's billing pages. The values above
-are those of production; each other environment uses its own web UI host.
+The three return addresses are fortuna-ui's billing pages.
 
 ### Setting up payments
 
@@ -425,7 +422,8 @@ mode there. Production comes last (step 7).
 2. **Create Fortuna's integration and its webhook.** In Moneta, create an
    integration named "Fortuna" and copy its `mk_` API key. Set its webhook
    endpoint to `https://fortuna-api.techcraftsmen.net/api/billing/moneta/webhook`
-   (`https://<api host>/api/billing/moneta/webhook` in another environment)
+   in production, `https://fortuna-api-hml.techcraftsmen.net/api/billing/moneta/webhook`
+   in homologation,
    and copy the `whsec_` secret. Moneta's events for the seller's other apps
    reach this webhook too when they name no Fortuna profile: Fortuna answers
    them and records nothing.
@@ -452,8 +450,9 @@ mode there. Production comes last (step 7).
    that the owner's full text replaces them before the hosted service takes
    payments. Approve the wording, replace the pages, and publish the site, so
    that the addresses the app links to resolve.
-7. **Go to production last, and only with Project 3.** Repeat steps 1 to 5 in
-   production, with Moneta live, only once Project 3 is delivered.
+7. **Go to production last, and only once local copies synced with the
+   server are released**, the next part of the billing work. Then repeat
+   steps 1 to 5 in production, with Moneta live.
 
 Check each step against the Operations & Infrastructure Document of
 fortuna-api, under *Payments through Moneta*.
