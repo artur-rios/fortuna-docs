@@ -22,7 +22,7 @@ feature is free: see [Installation]({{< relref "/docs/installation#self-hosted-i
 
 | Screen | Where |
 | --- | --- |
-| Plans | **Settings**, **Plans**; on the setup screen, **See plans** |
+| Plans | In local mode or without a subscription that admits the server: **Settings**, **Plans**; on the setup screen, **See plans**. A subscriber reaches the plans through **Billing**, **Change plan** |
 | Billing | **Settings**, **Billing** |
 | Users (administrators) | **Administration**, **Users** |
 
@@ -37,13 +37,15 @@ free trial." and "An account on Fortuna's server needs an invitation." It links 
 the features, prices, terms, refund policy and privacy notice on this site.
 
 - The prices are in the currency of your language setting: Brazilian reais for
-  Portuguese, otherwise US dollars. Where the instance lists no price for a plan, the
+  Portuguese, otherwise US dollars. The prices are the amounts in Moneta's catalogue,
+  and Moneta's checkout settles which currency applies. Where the instance lists no price for a plan, the
   screen says "Price at checkout".
 - You can open it signed in or not, and in local mode. In local mode it shows the plans
   of the instance the app was built with. A build without such an instance offers no
   plans in local mode.
 - Where a plan is yours, it is marked **Your plan**, and its buttons read **Change**
-  instead of **Subscribe**.
+  instead of **Subscribe**. Once a subscription admits the server, **Settings** no
+  longer lists **Plans**: you change plan through **Billing**, then **Change plan**.
 - If the instance takes no payments, reaching the screen by its address says "This
   instance has no plans. Every feature is free."
 - If the plans cannot be read, the screen says "The plans could not be loaded." with
@@ -128,11 +130,23 @@ data too, the screen "This device's data" says:
 > Your account on the server holds data, and so does this device. Save this device's
 > data as an archive before you use the server. It also stays on this device, unused.
 
-**Save this device's data** saves it as an archive where you choose, and only then
-does the device use the server's copy. In a browser, the app asks the browser to
-download the file and then asks you to confirm: "I have saved" the file, or **It was
-not saved**. **Go back to local mode** leaves the device as it was. If you cancel the
-save, nothing changes and the offer stays.
+**Save this device's data** first asks for the local account's name and secret
+("Enter this device's account name and secret. They unlock its data for this move
+only."); a wrong secret asks again with the core's message. It then saves the data as
+an archive where you choose, and only then does the device use the server's copy. In a
+browser, the app asks the browser to download the file and then asks you to confirm:
+"I have saved" the file, or **It was not saved**. **Go back to local mode** leaves the
+device as it was.
+
+A device with no local account is asked nothing. A move up that finds data on the
+server after all (the account changed meanwhile) becomes this question: the app says
+"Nothing has changed." and offers it. If the app cannot tell whether this device's data
+must be saved first, it says "Fortuna could not check whether this device's own data
+must be saved before you use your account on the server.", with **Try again** and
+**Go back to local mode**.
+
+If you cancel the save, or it is refused or not confirmed, the app gives the reason, says
+"Nothing has changed." and offers the question again.
 
 ## Settings, Billing
 
@@ -151,11 +165,13 @@ save, nothing changes and the offer stays.
 With no subscription it says "You have no subscription." with **Subscribe**.
 **Payments and receipts** opens Moneta's customer area, where you see your payments,
 receipts and payment methods, and, within 7 days of a payment, ask for its full
-refund: see the [Refund policy]({{< relref "/legal/refund-policy" >}}).
+refund: see the [Refund policy]({{< relref "/legal/refund-policy" >}}). It is shown
+only for a subscription you can manage: one that is not ended and not a grant.
 
 ## Changing your plan
 
-**Change plan** on **Billing**, or **Change** on **Plans**, takes you to the plans;
+**Change plan** on **Billing**, or **Change** on **Plans** where the plans are offered,
+takes you to the plans;
 choose a plan and a period. The app then asks "Change to {plan}?", and says before you
 confirm when the change applies and its new price:
 
@@ -232,16 +248,26 @@ While a subscription has ended and the server still keeps your data, **Take my d
 
 **Take my data** then:
 
-1. saves this device's own data as an archive first, if it holds any;
-2. asks you to choose a name and a secret for the device's local account, if it has none
-   ("This device has no account of its own yet."), and shows its recovery codes;
-3. downloads the server's archive, puts it into the device and switches the device to
-   local mode. The app ends with "Your data is on this device, in local mode."
+1. asks for the local account's name and secret ("Enter this device's account name and
+   secret. They unlock its data for this move only."), or, if the device has no
+   account, for a name and a secret to create one ("This device has no account of its
+   own yet. Choose a name and a secret for it; its recovery codes follow.");
+2. downloads the server's archive ("Getting your data from the server…");
+3. if the device has an account, saves its own data as an archive where you choose
+   (in a browser, you confirm that you have the file); if it has none, creates the
+   account and shows its recovery codes;
+4. puts the server's archive into the device and switches the device to local mode. The
+   app ends with "Your data is on this device, in local mode."
 
-**Cancel** leaves things as they were, and so does a refusal: the app says what happened
-and "Nothing has changed." If the data arrived but the device could not switch to local
-mode, it says so and tells you to keep the archive you saved of the device's earlier
-data.
+**Cancel** at the prompt leaves things as they were. If the save is refused or not
+confirmed, the app gives the reason and "Nothing has changed.", and the offer stays. If
+the server's archive is refused or the import fails, the app gives the reason and says
+"Nothing was replaced. This device stays on the server.", with **Try again** and
+**Close**. If the app cannot learn whether the import happened, it says "It is not known
+whether this device now holds the server's data. This device stays on the server. Keep
+the archive you saved of its earlier data." If the data arrived but the device could not
+switch to local mode, it says so and tells you to keep the archive you saved of the
+device's earlier data.
 
 ## Subscribing again
 
@@ -252,10 +278,14 @@ kept. The screen "Use this device's data" says:
 > this device's data instead: the server's copy is saved as an archive where you choose
 > before it is replaced.
 
-**Keep the server's copy** keeps it, and **Use this device's data** saves the server's
-copy as an archive and replaces it with the device's. Once that is done the app says
-"The server now holds this device's data. Its earlier copy is in the archive you saved."
-If the server deleted the data meanwhile, the offer is gone.
+**Keep the server's copy** keeps it. If this device holds data, the question
+"This device's data" (above) follows. **Use this device's data** asks for the local
+account's name and secret, then saves the server's copy as an archive and replaces it
+with the device's. Once that is done the app says "The server now holds this device's
+data. Its earlier copy is in the archive you saved." If the replace is refused, the app
+says "The server's copy is as it was."; if it cannot learn the outcome, "It is not known
+whether the server now holds this device's data. Keep the archive you saved of the
+server's data." If the server deleted the data meanwhile, the offer is gone.
 
 ## Grants, for administrators
 

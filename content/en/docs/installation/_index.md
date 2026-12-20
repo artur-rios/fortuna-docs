@@ -684,12 +684,12 @@ name the same Heimdall if you sign in through it.
 
 A self-hosted instance has no payments, no plans and no limits, and every feature is
 free on it. `FORTUNA_PAYMENTS_ENABLED` is `false` by default, and you leave it
-`false`: with it, the API reads no Moneta setting, and the app shows no plan, price
+`false`: with it `false`, the API reads no Moneta setting, and the app shows no plan, price
 or **Billing** section. `true` is only for Fortuna's own hosted instance, which is
 what [Plans and billing]({{< relref "/docs/user-guide/plans-and-billing" >}}) is
 about. Open Finance on a self-hosted instance uses your own Pluggy credentials,
 `FORTUNA_PLUGGY_CLIENT_ID` and `FORTUNA_PLUGGY_CLIENT_SECRET`
-([Configuration](#configuration)),, with no plan limit on bank connections.
+([Configuration](#configuration)), with no plan limit on bank connections.
 
 ## Where to go next
 

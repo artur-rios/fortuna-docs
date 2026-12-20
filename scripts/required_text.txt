@@ -3,7 +3,7 @@ plans/ | $4 / R$ 19,90
 plans/ | $40 / R$ 199,00
 plans/ | $10 / R$ 49,90
 plans/ | $100 / R$ 499,00
-plans/ | Prices in US dollars and Brazilian reais.
+plans/ | Prices in US dollars and Brazilian reais. Moneta's checkout settles which currency applies.
 features/ | Self-hosted instances have no plans
 plans/ | Self-hosted instances have no plans
 plans/ | There is no free trial.
