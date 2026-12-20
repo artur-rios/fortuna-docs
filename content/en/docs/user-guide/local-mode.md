@@ -182,8 +182,8 @@ application's offline adapter answers with its own message,
 interface treats it like any other "not available offline" answer. That is why
 connections (Open Finance and other institutions are reached by the server), the data
 sources list, sign-up and the server's password reset by email do not work in this
-mode. Privacy does not ask for the consent list at all: local mode sends nothing
-anywhere, so it asks for no consents. A forgotten local password is recovered with the local
+mode. Privacy does not ask for the consent list at all: local mode sends your data
+nowhere, so it asks for no consents. A forgotten local password is recovered with the local
 account's recovery codes instead (UC-08 below), which works offline. The full list is in the
 [native core README](https://github.com/artur-rios/fortuna-api/blob/develop/native/README.md).
 
@@ -192,7 +192,8 @@ account's recovery codes instead (UC-08 below), which works offline. The full li
 Local mode is free, and so is everything in it. Keeping your data on Fortuna's
 server, synced between your devices, is what the paid plans add. Subscribing leaves
 this device's data as it is: **Settings**, **Plans** (or **See plans** on the setup
-screen) shows the plans, and **Subscribe** leads to signing in to an account on the
+screen) shows the plans, on a build that has Fortuna's server as its instance (the web
+app), and **Subscribe** leads to signing in to an account on the
 server, or signing up with an invitation. Once the subscription is active, the app
 offers to bring this device's data up to the server, or to start with an empty server,
 and the device's own copy stays in place, unused. If the subscription ends later,
@@ -312,7 +313,10 @@ codes**.
 
 This page is written from the interface's
 [Use Case Specification](https://github.com/artur-rios/fortuna-ui/blob/develop/docs/requirements/Use%20Case%20Specification%20Document.md)
-(UC-01 AF-10 to AF-12, UC-02, UC-06, UC-07, UC-08) and its
+(UC-01 AF-10 to AF-12, UC-02, UC-06, UC-07, UC-08; for the plans, the move to the
+server and the privacy wording, the billing use cases) and the API's
+[System Requirements Document](https://github.com/artur-rios/fortuna-api/blob/develop/docs/requirements/System%20Requirements%20Document.md)
+(FR-BL-01 to FR-BL-24), and the interface's
 [changelog](https://github.com/artur-rios/fortuna-ui/blob/develop/CHANGELOG.md),
 checked against the code in
 [`lib/features/data_safety`](https://github.com/artur-rios/fortuna-ui/tree/develop/lib/features/data_safety),

@@ -28,7 +28,7 @@ Fortuna. Moneta decides everything about a payment: renewals, retries, suspensio
 cancellation for non-payment, refunds and disputes. Fortuna changes a paid subscription
 only when Moneta reports it, and ends it only when Moneta reports that it ended.
 
-Subscribing needs a Heimdall identity in Fortuna's scope. While sign-up to Fortuna is
+Subscribing needs an account on Fortuna's server. While sign-up to Fortuna is
 invite-only, that takes an invitation.
 
 ## Changing the plan
@@ -44,8 +44,7 @@ everything they imported stays.
 While Moneta is still retrying a renewal, nothing changes. If Moneta suspends the
 subscription for an overdue payment, your data stays on the server and bank
 synchronizations pause until the bill is paid. A suspension never stops your access to
-your data. A suspension alone never removes your bank connections: they are removed
-only when the subscription ends.
+your data. A suspension alone never removes your bank connections.
 
 ## Cancelling
 
@@ -77,7 +76,7 @@ the customer area, Fortuna says the billing service is unavailable and changes n
 ## Your data
 
 You can always take a complete copy of your data and erase your account, with or without
-a subscription. How the hosted instance handles your data is in the
+a subscription. Erasing your account cancels a live paid subscription at once. How the hosted instance handles your data is in the
 [privacy notice]({{< relref "/legal/privacy" >}}).
 
 ## Self-hosted instances

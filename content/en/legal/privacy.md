@@ -44,7 +44,7 @@ Fortuna never receives or keeps your card details.
 Your data is kept while your account exists. When a subscription ends, the server keeps
 your data for 30 days and then deletes it, unless you subscribe again first. You get an
 email when the subscription ends and another 7 days before the deletion. Your profile
-and subscription record stay, so you can sign in and subscribe again. You can ask for
+and subscription record stay, so you can sign in and subscribe again. You can save
 your personal-data archive at any time.
 
 Log lines follow the rotation of the log files and outlive an erasure of your account.

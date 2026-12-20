@@ -24,7 +24,7 @@ feature is free: see [Installation]({{< relref "/docs/installation#self-hosted-i
 | --- | --- |
 | Plans | In local mode or without a subscription that admits the server: **Settings**, **Plans**; on the setup screen, **See plans**. A subscriber reaches the plans through **Billing**, **Change plan** |
 | Billing | **Settings**, **Billing** |
-| Users (administrators) | **Administration**, **Users** |
+| Users (administrators) | **Users**, in the navigation |
 
 An administrator of the instance is offered neither **Plans** nor **Billing**: an
 administrator holds no subscription.
@@ -36,9 +36,9 @@ price. It says "Everything else in Fortuna is free on this device.", "There is n
 free trial." and "An account on Fortuna's server needs an invitation." It links to
 the features, prices, terms, refund policy and privacy notice on this site.
 
-- The prices are in the currency of your language setting: Brazilian reais for
-  Portuguese, otherwise US dollars. The prices are the amounts in Moneta's catalogue,
-  and Moneta's checkout settles which currency applies. Where the instance lists no price for a plan, the
+- The screen shows prices in Brazilian reais for Portuguese, otherwise in US dollars
+  (or the other currency when it is the only one listed). The prices are the amounts in
+  Moneta's catalogue, and Moneta's checkout settles which currency you pay. Where the instance lists no price for a plan, the
   screen says "Price at checkout".
 - You can open it signed in or not, and in local mode. In local mode it shows the plans
   of the instance the app was built with. A build without such an instance offers no
@@ -138,8 +138,8 @@ browser, the app asks the browser to download the file and then asks you to conf
 "I have saved" the file, or **It was not saved**. **Go back to local mode** leaves the
 device as it was.
 
-A device with no local account is asked nothing. A move up that finds data on the
-server after all (the account changed meanwhile) becomes this question: the app says
+A device with no local account is asked nothing. A move up that finds the server's copy
+holds data after all becomes this question: the app says
 "Nothing has changed." and offers it. If the app cannot tell whether this device's data
 must be saved first, it says "Fortuna could not check whether this device's own data
 must be saved before you use your account on the server.", with **Try again** and

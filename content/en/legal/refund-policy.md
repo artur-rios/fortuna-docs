@@ -15,7 +15,7 @@ processes the card payment.
 ## Within 7 days of a payment
 
 Within 7 days of a payment, you may ask in Moneta's customer area for its full refund.
-Moneta gives it at once, and it ends the subscription at once.
+Moneta refunds it automatically, with no one to approve it, and it ends the subscription at once.
 
 ## Any other refund
 

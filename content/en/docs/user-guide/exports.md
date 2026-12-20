@@ -96,7 +96,9 @@ the plan's allowance is refused with `413`.
 
 This page is written from the interface's
 [Use Case Specification](https://github.com/artur-rios/fortuna-ui/blob/develop/docs/requirements/Use%20Case%20Specification%20Document.md)
-(UC-39), checked against
+(UC-39), and, for the archive import, the API's
+[System Requirements Document](https://github.com/artur-rios/fortuna-api/blob/develop/docs/requirements/System%20Requirements%20Document.md)
+(FR-EX-16 to FR-EX-22), checked against
 [`export_sheet.dart`](https://github.com/artur-rios/fortuna-ui/blob/develop/lib/features/insight/ui/export_sheet.dart)
 and the filter wording in
 [`transaction_table.dart`](https://github.com/artur-rios/fortuna-ui/blob/develop/lib/features/transactions/state/transaction_table.dart).

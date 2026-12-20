@@ -6,9 +6,10 @@ description: >
   What is free in Fortuna, and what the paid plans add.
 ---
 
-Fortuna is free. Every feature of the app works on your device, in the browser
-and on a server you host yourself, and costs nothing. Two things are paid, and
-only on the server Fortuna hosts.
+Fortuna is free. Every feature of the app is free, on your device, in the browser
+and on a server you host yourself. Bank connections and automatic PTAX rates need a
+server: your own, or Fortuna's. Two things are paid, and only on the server Fortuna
+hosts.
 
 ## What is free
 
