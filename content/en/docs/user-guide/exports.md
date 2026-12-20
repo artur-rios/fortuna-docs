@@ -62,6 +62,36 @@ Notable alternatives:
 - **Local mode.** The core renders the data-set export itself, so the Export icon
   works as against an instance. See [Local mode]({{< relref "/docs/user-guide/local-mode" >}}).
 
+## The personal-data archive, on a device and on a server
+
+The personal-data archive, saved from the Privacy screen, is the same on the device
+and on a server: each writes the same parts, so each can restore the other's. The app
+imports it when your data moves between the two, and only then: **Bring this device's
+data** puts the device's archive on the server, **Use this device's data** replaces
+the server's copy with it, and **Take my data** puts the server's archive into the
+device. Before one side replaces the other, the copy about to be replaced is saved as
+an archive where you choose. The steps are on
+[Plans and billing]({{< relref "/docs/user-guide/plans-and-billing" >}}). The app has
+no import button of its own.
+
+**For API users.** `POST /api/me/data-import` queues the restore of an archive into
+your account as a job, and `GET /api/me/data-import/{jobId}` reports its progress and
+outcome. It runs in one of two modes:
+
+- `empty`, refused with `409 Conflict` while the account holds any record but its
+  profile;
+- `replace`, which removes every record the account holds before restoring.
+
+The import runs in one transaction: a refused or failed import leaves the account as
+it was. It restores your records and attachments' files, not the local account,
+connections, consents, audit entries or export history. An archive that is not valid,
+or is over the instance's limits, is refused with the reason and nothing is restored.
+An instance sets its limits with `FORTUNA_ARCHIVE_IMPORT_MAX_BYTES` (the archive's
+size), `FORTUNA_ARCHIVE_IMPORT_MAX_DATA_BYTES` (what its manifest and data parts may
+inflate to) and `FORTUNA_ARCHIVE_IMPORT_MAX_RECORDS` (how many records it may hold).
+On an instance that takes payments, an import that would take your attachments past
+the plan's allowance is refused with `413`.
+
 ## Sources
 
 This page is written from the interface's

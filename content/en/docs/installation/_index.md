@@ -680,6 +680,17 @@ HTTPS. In the local example, `FORTUNA_HEIMDALL_BASE_URL` points at the developme
 environment's Heimdall as a placeholder, and `FORTUNA_HEIMDALL_JWKS_URL` must
 name the same Heimdall if you sign in through it.
 
+## Self-hosted instances have no plans
+
+A self-hosted instance has no payments, no plans and no limits, and every feature is
+free on it. `FORTUNA_PAYMENTS_ENABLED` is `false` by default, and you leave it
+`false`: with it, the API reads no Moneta setting, and the app shows no plan, price
+or **Billing** section. `true` is only for Fortuna's own hosted instance, which is
+what [Plans and billing]({{< relref "/docs/user-guide/plans-and-billing" >}}) is
+about. Open Finance on a self-hosted instance uses your own Pluggy credentials,
+`FORTUNA_PLUGGY_CLIENT_ID` and `FORTUNA_PLUGGY_CLIENT_SECRET`
+([Configuration](#configuration)),, with no plan limit on bank connections.
+
 ## Where to go next
 
 - The [Architecture]({{< relref "/docs/architecture" >}}) page shows how the parts

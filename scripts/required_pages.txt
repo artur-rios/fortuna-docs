@@ -32,3 +32,4 @@ legal/
 legal/terms/
 legal/refund-policy/
 legal/privacy/
+docs/user-guide/plans-and-billing/
