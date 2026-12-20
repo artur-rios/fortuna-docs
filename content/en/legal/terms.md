@@ -65,8 +65,8 @@ your data down to your device at any time before then.
 
 Only the administrator of the instance can grant a user a plan without payment, until a
 date or with no end, and remove a grant. A grant is refused while the user has a live
-paid subscription. When billing was released, every user already on the hosted
-instance was granted Sync + Open Finance. A grant that ends or is removed is treated
+paid subscription. At the release of billing, every user already on the hosted
+instance is granted Sync + Open Finance. A grant that ends or is removed is treated
 like a subscription that ends.
 
 ## Availability

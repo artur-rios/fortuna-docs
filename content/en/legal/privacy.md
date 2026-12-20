@@ -30,7 +30,7 @@ data. The Owner sells the plans.
 - Your IP address, in the hosted API's request logs. It is kept as long as the log
   files are, and never in the database, an audit entry or an export.
 
-Fortuna never receives or keeps your card details. Stripe keeps them for renewals.
+Fortuna never receives or keeps your card details.
 
 ## Who processes it
 
@@ -56,8 +56,9 @@ withdraw consent, all on the Privacy screen of the app.
 
 ## Local mode and self-hosted instances
 
-In local mode your data stays on your device. The app still reads the plans, and
-whether payments are on, from Fortuna's hosted instance, and the hosted API logs each
+In local mode your data stays on your device. On a build with a default instance (the
+web app is one), the app still reads the plans, and whether payments are on, from
+Fortuna's hosted instance, and the hosted API logs each
 request with its IP address. A self-hosted instance sends nothing to the Owner.
 
 Last updated: 2026-12-20
