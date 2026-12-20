@@ -20,3 +20,14 @@ legal/privacy/ | The owner's full text replaces it
 legal/privacy/ | Moneta
 legal/privacy/ | Stripe
 legal/privacy/ | not: merchant of record
+legal/terms/ | This page says only what Fortuna's requirements already fix.
+legal/terms/ | Last updated:
+legal/refund-policy/ | This page says only what Fortuna's requirements already fix.
+legal/refund-policy/ | Last updated:
+legal/privacy/ | This page says only what Fortuna's requirements already fix.
+legal/privacy/ | Last updated:
+legal/terms/ | Artur Rios
+legal/privacy/ | Artur Rios
+legal/ | not: merchant of record
+plans/ | not: merchant of record
+features/ | not: merchant of record

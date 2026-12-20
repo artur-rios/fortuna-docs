@@ -1,4 +1,5 @@
 ---
+type: docs
 title: Privacy notice
 linkTitle: Privacy notice
 weight: 30
@@ -14,7 +15,7 @@ This notice is about the hosted instance. Your rights on any instance are descri
 ## Who controls the data
 
 On the hosted instance, Artur Rios, the owner of Fortuna (the Owner), controls your
-data.
+data. The Owner sells the plans.
 
 ## What is kept
 
@@ -22,23 +23,31 @@ data.
 - The email address of your Heimdall identity, read from Heimdall when payments are
   enabled. It is used only for the checkout's customer address and for the emails about
   a subscription that has ended.
+- Your subscription record: its plan, period, state, the end of the period and the date
+  the server data is deleted, with Moneta's customer and subscription identifiers.
 - Your financial data and your attachments.
 - Your Open Finance data, through Pluggy, if you connect a bank.
+- Your IP address, in the hosted API's request logs. It is kept as long as the log
+  files are, and never in the database, an audit entry or an export.
 
-Card details are never kept: they do not reach Fortuna.
+Fortuna never receives or keeps your card details. Stripe keeps them for renewals.
 
 ## Who processes it
 
 - Heimdall, the Owner's identity system.
 - Moneta, the Owner's own billing system, and Stripe, which processes card payments.
 - Pluggy, for bank connections.
-- Hermes, the Owner's email service.
+- Hermes, the Owner's email service, which sends email through Mailgun.
 
 ## How long it is kept
 
 Your data is kept while your account exists. When a subscription ends, the server keeps
-it for 30 days and then deletes it. You can ask for your personal-data archive at any
-time.
+your data for 30 days and then deletes it, unless you subscribe again first. You get an
+email when the subscription ends and another 7 days before the deletion. Your profile
+and subscription record stay, so you can sign in and subscribe again. You can ask for
+your personal-data archive at any time.
+
+Log lines follow the rotation of the log files and outlive an erasure of your account.
 
 ## Your rights
 
@@ -47,6 +56,8 @@ withdraw consent, all on the Privacy screen of the app.
 
 ## Local mode and self-hosted instances
 
-Local mode and self-hosted instances send nothing to the Owner.
+In local mode your data stays on your device. The app still reads the plans, and
+whether payments are on, from Fortuna's hosted instance, and the hosted API logs each
+request with its IP address. A self-hosted instance sends nothing to the Owner.
 
 Last updated: 2026-12-20

@@ -1,4 +1,5 @@
 ---
+type: docs
 title: Terms
 linkTitle: Terms
 weight: 10
@@ -42,8 +43,9 @@ everything they imported stays.
 
 While Moneta is still retrying a renewal, nothing changes. If Moneta suspends the
 subscription for an overdue payment, your data stays on the server and bank
-synchronizations pause until the bill is paid. Your access to your data is never
-suspended. The connections are removed only if the subscription ends.
+synchronizations pause until the bill is paid. A suspension never stops your access to
+your data. A suspension alone never removes your bank connections: they are removed
+only when the subscription ends.
 
 ## Cancelling
 
@@ -61,14 +63,16 @@ your data down to your device at any time before then.
 
 ## Grants
 
-Only the administrator of the instance can grant a user a plan without payment, or
-remove a grant. A grant that ends is treated like a subscription that ends.
+Only the administrator of the instance can grant a user a plan without payment, until a
+date or with no end, and remove a grant. A grant is refused while the user has a live
+paid subscription. When billing was released, every user already on the hosted
+instance was granted Sync + Open Finance. A grant that ends or is removed is treated
+like a subscription that ends.
 
 ## Availability
 
 When Moneta cannot be reached for a checkout, a plan change, a cancellation or a link to
 the customer area, Fortuna says the billing service is unavailable and changes nothing.
-The owner's full text will cover the rest of availability.
 
 ## Your data
 
@@ -80,9 +84,5 @@ a subscription. How the hosted instance handles your data is in the
 
 A self-hosted instance has no payments, no plans and no limits. These terms do not
 apply to it.
-
-## Changes to these terms
-
-The owner's full text will cover how these terms change.
 
 Last updated: 2026-12-20

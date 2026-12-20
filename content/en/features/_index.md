@@ -1,4 +1,5 @@
 ---
+type: docs
 title: Features
 linkTitle: Features
 description: >

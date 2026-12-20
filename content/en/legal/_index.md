@@ -1,4 +1,5 @@
 ---
+type: docs
 title: Terms and policies
 linkTitle: Terms and policies
 weight: 30

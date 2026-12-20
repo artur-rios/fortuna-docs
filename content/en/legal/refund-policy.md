@@ -1,4 +1,5 @@
 ---
+type: docs
 title: Refund policy
 linkTitle: Refund policy
 weight: 20
@@ -11,13 +12,19 @@ This page says only what Fortuna's requirements already fix. The owner's full te
 Refunds follow Moneta's rules. You pay by card on Moneta's checkout, and Stripe
 processes the card payment.
 
-## What Moneta refunds
+## Within 7 days of a payment
 
-- Within 7 days of a payment, you may ask in Moneta's customer area for its full refund.
-  Moneta gives it at once, and it ends the subscription at once.
-- Any other refund is the seller's call in Moneta.
-- A cancelled subscription keeps its plan until the end of the period you have already
-  paid.
+Within 7 days of a payment, you may ask in Moneta's customer area for its full refund.
+Moneta gives it at once, and it ends the subscription at once.
+
+## Any other refund
+
+Any other refund is the call of the seller, the Owner (Artur Rios), in Moneta.
+
+## A cancelled subscription
+
+A cancelled subscription keeps its plan until the end of the period you have already
+paid.
 
 ## How to ask for a refund
 
