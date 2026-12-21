@@ -15,7 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- The local-copy pages answer what they left open: what another device's copy does after the account is erased, what
+- The local-copy pages answer what they left open: what another device's copy does after the account is erased (its unsent changes are refused and it offers *Keep this device's copy* or *Sign out*), what
   happens to a copy left after the server deletes the data, uninstalling, the lost-key screen *Discard this device's
   copy*, and that a redone change shows at once. The privacy notice says how long the server keeps the sync data.
 - The privacy notice says how a local copy stores data on the device, and what signing out, *Server only*, erasing the

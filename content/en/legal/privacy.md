@@ -78,7 +78,7 @@ it from.
 When the server no longer admits you, the app offers to keep the copy as the device's local
 data. Kept, it is no longer synced and stays on the device; the server's copy is kept as
 [How long it is kept](#how-long-it-is-kept) says. See
-[Keep a copy on this device]({{< relref "/docs/user-guide/local-copy" >}}), which also says what other devices do after you erase your account.
+[Keep a copy on this device]({{< relref "/docs/user-guide/local-copy" >}}), which also says what other devices do after you erase your account: their unsent changes are refused and never reach a new account.
 
 ## Local mode and self-hosted instances
 

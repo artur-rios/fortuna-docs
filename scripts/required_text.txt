@@ -81,11 +81,16 @@ legal/privacy/ | not: is encrypted
 docs/user-guide/plans-and-billing/ | will not reach the server
 legal/privacy/ | offers to keep the copy
 docs/user-guide/local-copy/ | If the account is erased on another device
-docs/user-guide/local-copy/ | an empty profile with no subscription
 docs/user-guide/local-copy/ | until you keep it, sign out of it, or subscribe again
-docs/user-guide/local-copy/ | Where the instance takes payments
-docs/user-guide/local-copy/ | Where the instance takes no payments
-docs/user-guide/local-copy/ | the erased data leaves the device
+docs/user-guide/local-copy/ | server refuses a change that a copy of an erased account sends
+docs/user-guide/local-copy/ | This device's copy belongs to an account that was erased.
+docs/user-guide/local-copy/ | Keep this device's copy
+docs/user-guide/local-copy/ | Paused — payment
+docs/user-guide/local-copy/ | meets the same refusal
+docs/user-guide/local-copy/ | A device with nothing to send pulls instead
+docs/user-guide/local-copy/ | signing in again starts a new copy of the
+docs/user-guide/local-copy/ | Your account still exists, so the changes not yet sent go first
+legal/privacy/ | their unsent changes are refused and never reach a new account
 docs/user-guide/local-copy/ | within the 30 days
 docs/user-guide/local-copy/ | After the server deletes the data
 docs/user-guide/local-copy/ | takes the server's state

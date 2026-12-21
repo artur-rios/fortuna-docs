@@ -189,19 +189,27 @@ erases the copy on the device you erase it from, and the server's data with it.
 A copy on another device is not reached, and it stays there, unencrypted like
 any copy, until you keep it, sign out of it, or subscribe again.
 
-Where the instance takes payments, its next sync is answered as for an account
-that signs in anew: the server makes an empty profile with no subscription, and
-refuses the sync for want of a subscription. Sync pauses on *Paused — payment*,
-and the billing notice offers **Keep this device's copy**, as when a
-subscription ends, or signing out. If you subscribe again, the changes not yet
-sent go to the new, empty account, and the copy then takes the server's state,
-so the erased data leaves the device.
+What the device does depends on whether it has changes to send. The server
+refuses a change that a copy of an erased account sends, so none of the changes
+not yet sent reaches your new, empty account.
 
-Where the instance takes no payments (the development instance), sync goes on
-against the new, empty account: the changes not yet sent are sent, those that
-name erased records become [conflicts]({{< relref "/docs/user-guide/local-copy-conflicts" >}}),
-and once none remains the copy is taken afresh and the erased data leaves the
-device.
+A device with changes not yet sent stops at the first of them. The sync status
+line says "This device's copy belongs to an account that was erased." and offers
+**Keep this device's copy**, which makes the copy the device's local data as when a
+subscription ends, or **Sign out**. Nothing is sent or pulled until you choose
+one. Where the instance takes payments, the device first pauses on *Paused —
+payment*, since the server makes an empty profile with no subscription for the
+account that signs in anew; if you subscribe again, the sync meets the same
+refusal and stops the same way.
+
+A device with nothing to send pulls instead, and the server tells it that its
+place in the changes is lost. Once no
+[conflict]({{< relref "/docs/user-guide/local-copy-conflicts" >}}) remains, the
+copy is taken afresh from the new, empty account, and the erased data leaves
+the device.
+
+After you keep the copy or sign out, signing in again starts a new copy of the
+new account.
 
 ## After the server deletes the data
 
@@ -209,7 +217,8 @@ When a subscription has ended, the server deletes your data after 30 days (see
 the privacy notice's
 [How long it is kept]({{< relref "/legal/privacy#how-long-it-is-kept" >}})). A
 device that neither kept its copy nor signed out still holds it, unsynced.
-Syncing again means subscribing again: the changes not yet sent go first (those
+Syncing again means subscribing again. Your account still exists, so the
+changes not yet sent go first (those
 that create records make new ones, and those that edit deleted records become
 conflicts), and the copy then takes the server's state, so the deleted data
 leaves the device too. Keep the copy before then to hold on to it: see
