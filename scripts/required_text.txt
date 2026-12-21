@@ -70,3 +70,10 @@ docs/user-guide/local-copy-conflicts/ | in no other way
 docs/user-guide/local-copy-conflicts/ | not: merge
 docs/user-guide/local-copy-conflicts/ | not: automatically
 docs/user-guide/local-copy/ | see Changes the server refused
+docs/user-guide/plans-and-billing/ | Keep a copy on this device
+plans/ | Keep a copy on this device
+legal/privacy/ | Local copies
+legal/privacy/ | unencrypted
+legal/privacy/ | does not encrypt
+legal/privacy/ | the device key
+legal/privacy/ | not: end-to-end

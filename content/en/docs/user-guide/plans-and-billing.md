@@ -99,6 +99,9 @@ as an archive where you choose. The archive is the
 [personal-data archive]({{< relref "/docs/user-guide/data-rights" >}}), the same
 on the device and on the server.
 
+With a plan, you can also keep a copy on this device and use it offline: see
+[Keep a copy on this device]({{< relref "/docs/user-guide/local-copy" >}}).
+
 ### An account with no data on the server yet
 
 Once the subscription admits the server and your account there holds no data, and
@@ -224,7 +227,9 @@ and **Sign out**. **Plans**, **Settings** and **Privacy** stay open.
 
 A subscription that ends keeps the server copy for 30 days. You get an email when it
 ends and 7 days before the deletion, and you can take the data down to the device at
-any time before.
+any time before. The changes of a local copy that will not reach the server are covered
+in [When the subscription ends]({{< relref "/docs/user-guide/local-copy#when-the-subscription-ends" >}})
+of [Keep a copy on this device]({{< relref "/docs/user-guide/local-copy" >}}).
 
 ### Refusals where they happen
 

@@ -16,6 +16,9 @@ Both plans include the data on Fortuna's server and syncing between your
 devices, with 1 GB of attachments. The second adds Open Finance: up to 5 bank
 connections. Everything else is free.
 
+A plan also lets you keep a copy on a device and use it offline: see
+[Keep a copy on this device]({{< relref "/docs/user-guide/local-copy" >}}).
+
 Self-hosted instances have no plans: they take no payments, and every feature
 is free on them.
 

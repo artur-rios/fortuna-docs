@@ -54,6 +54,15 @@ Log lines follow the rotation of the log files and outlive an erasure of your ac
 You can export your data as a personal-data archive, erase your account, and give or
 withdraw consent, all on the Privacy screen of the app.
 
+## Local copies
+
+On a device where you keep a copy, your data is stored on that device as well as on the
+server. The copy is stored unencrypted on the device, as in local mode. A device key kept
+in the platform's secure storage opens it; the device key does not encrypt it. Signing out
+erases the copy and its key from the device. When a subscription ends, the device keeps its copy
+as its local data, which then stays on the device only. See
+[Keep a copy on this device]({{< relref "/docs/user-guide/local-copy" >}}).
+
 ## Local mode and self-hosted instances
 
 In local mode your data stays on your device. On a build with a default instance (the
@@ -61,4 +70,4 @@ web app is one), the app still reads the plans, and whether payments are on, fro
 Fortuna's hosted instance, and the hosted API logs each
 request with its IP address. A self-hosted instance sends nothing to the Owner.
 
-Last updated: 2026-12-20
+Last updated: 2026-12-21
