@@ -7,8 +7,8 @@ description: >
 ---
 
 A local copy is your account's data kept on a device and synced with the server.
-You work in it with the whole app, online or not, and the app sends what you
-change to the server when it can.
+You work in it with everything except the operations that run only on the
+server, online or not, and the app sends what you change to the server when it can.
 
 ## What a local copy is
 
@@ -16,7 +16,8 @@ The server holds the real copy. The device holds a copy of it, opened with a
 device key, and the app answers from that copy. Everything works offline except
 the operations that run only on the server, listed under
 [Working offline](#working-offline). Changes you make on the device are kept in
-order and sent to the server, which takes in the changes made elsewhere in return.
+order and sent to the server, and the device takes in the changes made elsewhere
+in return.
 
 **Who gets it.** You are offered a local copy when all of these hold:
 
@@ -30,7 +31,7 @@ order and sent to the server, which takes in the changes made elsewhere in retur
 When one of these does not hold, the choice is not offered.
 
 **It is different from local mode.** [Local mode]({{< relref "/docs/user-guide/local-mode" >}})
-is the free mode with no server, where the device is the only copy of your data.
+is the free mode with no server, where your data stays on the device, with no server.
 A local copy is a copy of an account on a server, kept in sync with it. *Server
 only* is the other choice: the device holds no copy and works on the server.
 
@@ -98,33 +99,37 @@ cycle sends your changes in order, takes in the server's changes, then downloads
 the attachment files the device lacks. The server's copy is the real one.
 
 The sync status is shown across the app, and in **Settings**, **This device**. It
-says one of:
+shows one of the first five states below, and the number of conflicts is shown
+beside it, whichever state it is, so *Synced* can appear next to *N conflicts*:
 
 | Status | What it means |
 | --- | --- |
-| *Synced* | Everything you changed has reached the server, and the copy holds the server's changes. |
+| *Synced* | Nothing is waiting to be sent, and the copy holds the server's changes. Changes the server refused are not waiting: they are the conflicts. |
 | *N changes waiting* | Changes made on this device have not yet reached the server. |
 | *Offline* | The server cannot be reached. |
 | *Paused — sign in* | The server rejected the token. Sync resumes once the same person signs in again. |
 | *Paused — payment* | The server needs a subscription. The billing notice shows. |
-| *N conflicts* | The server refused some changes, which wait for you to redo or discard them. |
+| *N conflicts* | The server refused some changes, which have not reached the server and wait for you to redo or discard them. Shown beside the state above. |
 
 When the server cannot be reached, times out or fails, the cycle stops and tries
 again, first after 5 seconds, then waiting twice as long each time up to 5
 minutes. A server that no longer serves the device's position makes the app send
-your changes and then take a fresh copy.
+your changes and then, once no conflict waits, take a fresh copy. While it takes
+it, the app says "Taking a fresh copy of your data…". Until no conflict waits, it
+takes nothing and says "Resolve the conflicts to catch up with the server."
 
-A refusal that needs a subscription pauses sync and shows the billing notice
+When the server asks for a payment, sync pauses and the billing notice shows. The notice is
 described in
 [When a payment is late, overdue, or the subscription ends]({{< relref "/docs/user-guide/plans-and-billing#when-a-payment-is-late-overdue-or-the-subscription-ends" >}}).
-A refusal that needs you to sign in pauses it until the same person signs in
-again; changes are never sent under another person's session.
+When the server asks you to sign in again, sync pauses until the same person
+signs in; changes are never sent under another person's session.
 
 ## On the web
 
 On the web, the copy is opened and synced only in the tab that holds it. Another tab of
 the same app works server only, online, and what you change there reaches the
-first tab through the server.
+first tab through the server. That tab says "Another tab keeps this device's
+copy. This tab works on the server."
 
 ## Signing out
 
@@ -148,12 +153,13 @@ them**.
 
 ## When the subscription ends
 
-When the server no longer admits you, sync stops and the billing notice offers to
-keep this device's copy. Keeping it makes the copy the device's free local data.
+When the server no longer admits you, sync stops and the billing notice offers
+**Keep this device's copy**. Keeping it makes the copy the device's free local data.
 
-1. The app says how many changes will not reach the server, conflicts included.
-   Those changes will not reach the server; they stay applied on the device.
-2. You set a local-account password, and the app shows the recovery codes once.
+1. The app says how many changes will not reach the server, conflicts included;
+   they stay applied on the device.
+2. You choose a **Name** and a **Secret** for the local account (its
+   local-account password), and the app shows the recovery codes once.
 3. The app drops the outbox and the conflict list, keeps the copy with every
    change applied on it, and the device goes on in
    [local mode]({{< relref "/docs/user-guide/local-mode" >}}).
@@ -164,7 +170,9 @@ instead works as described under [Signing out](#signing-out).
 ## Turning it off
 
 In **Settings**, **This device**, choose *Server only*. The app first sends every
-change, which needs a connection; offline, it says so and the copy stays. If
+change, which needs a connection; offline, it says so and the copy stays. If sending stops for another reason (a
+sign-in or a payment needed, or the server unreachable), the app says why and the
+copy stays. If
 conflicts remain after sending, you redo or discard each one, or keep the copy.
 Only then does the app erase the copy and the device key and go back to working on
 the server.

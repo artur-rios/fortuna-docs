@@ -44,7 +44,7 @@ docs/user-guide/local-copy/ | changes waiting
 docs/user-guide/local-copy/ | Offline
 docs/user-guide/local-copy/ | Paused — sign in
 docs/user-guide/local-copy/ | Paused — payment
-docs/user-guide/local-copy/ | conflicts
+docs/user-guide/local-copy/ | N conflicts
 docs/user-guide/local-copy/ | needs a connection
 docs/user-guide/local-copy/ | file imports
 docs/user-guide/local-copy/ | unencrypted
