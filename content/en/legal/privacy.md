@@ -47,6 +47,13 @@ email when the subscription ends and another 7 days before the deletion. Your pr
 and subscription record stay, so you can sign in and subscribe again. You can save
 your personal-data archive at any time.
 
+For local copies, the server also keeps what lets devices sync: the change journal and
+the records of deletions, which tell a device that a record is gone, kept for 180 days;
+and replay receipts, with the response bodies of the changes they answer, kept for
+90 days. All of it is deleted when you erase your account. At the 30-day deletion, the
+receipts are deleted and the records of deletions stay, so your devices learn that the
+data was deleted.
+
 Log lines follow the rotation of the log files and outlive an erasure of your account.
 
 ## Your rights

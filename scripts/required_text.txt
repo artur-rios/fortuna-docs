@@ -80,3 +80,25 @@ legal/privacy/ | not: end-to-end
 legal/privacy/ | not: is encrypted
 docs/user-guide/plans-and-billing/ | will not reach the server
 legal/privacy/ | offers to keep the copy
+docs/user-guide/local-copy/ | If the account is erased on another device
+docs/user-guide/local-copy/ | an empty profile with no subscription
+docs/user-guide/local-copy/ | stays on that device until you keep it or sign out
+docs/user-guide/local-copy/ | After the server deletes the data
+docs/user-guide/local-copy/ | takes the server's state
+docs/user-guide/local-copy/ | Keep the copy before then to hold on to it
+docs/user-guide/local-copy/ | Uninstalling the app
+docs/user-guide/local-copy/ | clearing the site's data
+docs/user-guide/local-copy/ | changes not yet sent are lost
+docs/user-guide/local-copy/ | If the copy's key is lost
+docs/user-guide/local-copy/ | Discard this device's copy
+docs/user-guide/local-copy/ | can't be opened: the key that opens it is no longer on this device
+docs/user-guide/local-copy/ | can't be recovered: they are lost with the copy
+docs/user-guide/local-copy/ | 1 change the server refused won't be kept.
+docs/user-guide/local-copy-conflicts/ | shows at once
+legal/privacy/ | change journal
+legal/privacy/ | records of deletions
+legal/privacy/ | 180 days
+legal/privacy/ | replay receipts
+legal/privacy/ | 90 days
+legal/privacy/ | deleted when you erase your account
+legal/privacy/ | the records of deletions stay
