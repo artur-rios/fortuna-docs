@@ -66,6 +66,10 @@ current data.
   leaves the list, and the records reach the device with the next sync.
 - If the server refuses it again, the conflict stays in the list with the new
   reason.
+- If the account was erased on another device, the server refuses it: the device stops with "This device's copy belongs
+  to an account that was erased." and **Redo** sends nothing until you keep the copy, sign out, or discard the
+  conflicts. See
+  [If the account is erased on another device]({{< relref "/docs/user-guide/local-copy#if-the-account-is-erased-on-another-device" >}}).
 
 When one conflict depends on another, redo the earlier one first. That is why
 the list starts with the oldest.
@@ -105,7 +109,7 @@ when you sign out or turn the copy off:
   list with the outbox. The changes not yet sent stay applied on the device;
   the refused ones do not. To keep them, redo them before the subscription
   ends, or subscribe again: the list stays, and **Redo** works once the server
-  admits you again. See
+  admits you again (not if the account was erased: see above). See
   [When the subscription ends]({{< relref "/docs/user-guide/local-copy#when-the-subscription-ends" >}}).
 
 For the status states, see
