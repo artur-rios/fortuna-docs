@@ -68,8 +68,8 @@ current data.
   reason.
 - If the account was erased on another device, the server refuses it: the
   device stops with "This device's copy belongs to an account that was erased."
-  and **Redo** sends nothing until you keep the copy or sign out (or the app
-  restarts). See
+  and **Redo** sends nothing until you keep the copy or sign out, also after
+  Fortuna restarts. See
   [If the account is erased on another device]({{< relref "/docs/user-guide/local-copy#if-the-account-is-erased-on-another-device" >}}).
 
 When one conflict depends on another, redo the earlier one first. That is why

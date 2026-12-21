@@ -21,6 +21,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   after the server deletes the data, uninstalling, the lost-key screen
   *Discard this device's copy*, and that a redone change shows at once. The
   privacy notice says how long the server keeps the sync data.
+- *Keep a copy on this device* says what a start finds on the device first:
+  data no account here can open is offered for discarding, with its warning,
+  and the start then goes on; the data an earlier copy kept is never offered
+  for discarding, and *Use this device only* opens it in local mode. A copy
+  can't be started after the secure storage was reset or can't be used, until
+  Fortuna restarts. The stop of a copy whose account was erased now holds
+  after a restart until the copy ends, and *Server only* erases such a copy
+  with nothing waiting without a connection. A lost key's discard that fails,
+  or that another tab prevents, says so.
+- *Signing in* says that a device whose secure storage can't be used still
+  signs in, but asks to sign in each time Fortuna starts, and that on Android
+  a storage that can't be opened is reset.
 - The privacy notice says how a local copy stores data on the device, and what signing out, *Server only*, erasing the
   account and the end of a subscription do to the copy.
 - The billing guide and the plans page link to *Keep a copy on this device*, and the billing guide says that on a

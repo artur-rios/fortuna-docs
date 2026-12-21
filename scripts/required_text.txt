@@ -61,7 +61,8 @@ docs/user-guide/local-copy/ | not: end-to-end
 docs/user-guide/local-copy/ | not: is encrypted
 docs/user-guide/local-copy-conflicts/ | Redo
 docs/user-guide/local-copy-conflicts/ | Discard
-docs/user-guide/local-copy-conflicts/ | until you keep the copy or sign out (or the app restarts)
+docs/user-guide/local-copy-conflicts/ | Redo sends nothing until you keep the copy or sign out, also after Fortuna restarts
+docs/user-guide/local-copy-conflicts/ | not: or the app restarts
 docs/user-guide/local-copy-conflicts/ | are not conflicts
 docs/user-guide/local-copy-conflicts/ | oldest first
 docs/user-guide/local-copy-conflicts/ | the server's reason
@@ -92,7 +93,7 @@ docs/user-guide/local-copy/ | A device with nothing to send pulls instead
 docs/user-guide/local-copy/ | the next sign-in takes a new copy of the new account once the server admits you
 docs/user-guide/local-copy/ | A kept copy leaves the device in local mode
 docs/user-guide/local-copy/ | discarding them leads to the fresh copy
-docs/user-guide/local-copy/ | only keeping the copy or signing out goes on
+docs/user-guide/local-copy/ | it neither syncs nor takes a fresh copy, also after Fortuna restarts
 docs/user-guide/local-copy/ | nothing reaches the account until you choose one
 docs/user-guide/local-copy/ | Your account still exists, so the changes not yet sent go first
 legal/privacy/ | their unsent changes are refused and never reach a new account
@@ -128,3 +129,21 @@ legal/privacy/ | deleted when you erase your account
 legal/privacy/ | the records of deletions stay
 docs/user-guide/local-copy/ | The sync status line says the key is lost
 docs/user-guide/local-copy-conflicts/ | the account was erased on another device
+docs/user-guide/local-copy/ | Paused — payment The server needs a subscription.
+docs/user-guide/local-copy/ | The app checks what this device already holds
+docs/user-guide/local-copy/ | This device keeps the data of an earlier copy. Open it in local mode before keeping a new copy here.
+docs/user-guide/local-copy/ | It is never offered for discarding
+docs/user-guide/local-copy/ | Use this device only
+docs/user-guide/local-copy/ | creating the local account there opens that data
+docs/user-guide/local-copy/ | This device holds data that no account here can open. Discard it to keep a copy on this device.
+docs/user-guide/local-copy/ | Once it is discarded, the start goes on
+docs/user-guide/local-copy/ | Restart Fortuna before keeping a copy on this device.
+docs/user-guide/local-copy/ | This device's copy could not be discarded.
+docs/user-guide/local-copy/ | A discard that another tab prevents
+docs/user-guide/local-copy/ | The stop is kept with the copy, so it holds after Fortuna restarts
+docs/user-guide/local-copy/ | erases it without a connection
+docs/user-guide/local-copy/ | not: kept only while the app runs
+docs/user-guide/local-copy/ | not: until the app restarts
+docs/user-guide/signing-in/ | This device can't keep you signed in: you'll be asked to sign in each time Fortuna starts.
+docs/user-guide/signing-in/ | the session holds only until Fortuna closes
+docs/user-guide/signing-in/ | not: cannot store a session securely

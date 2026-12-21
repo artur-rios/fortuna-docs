@@ -41,15 +41,30 @@ only* is the other choice: the device holds no copy and works on the server.
 Open **Settings**, then **This device**. It shows *Server only* selected; choose
 *Keep a copy on this device*.
 
-1. The app checks that this device's core holds no data, or data already settled.
-   If it holds data of its own not yet settled, the app has you save it as an
-   archive first, and cancelling the save changes nothing. Settling is described
-   in [Moving your data to the server]({{< relref "/docs/user-guide/plans-and-billing#moving-your-data-to-the-server" >}}),
-   and the archive is the
-   [personal-data archive]({{< relref "/docs/user-guide/data-rights" >}}).
-   If the device holds a local account of its own, the app first asks for its
-   **Name** and **Secret**, and erases that account and its data, once saved,
-   to make room for the copy.
+1. The app checks what this device already holds, before anything is
+   downloaded:
+   - nothing: the start goes on;
+   - a local account of its own: the app first asks for its **Name** and
+     **Secret**, and erases that account and its data to make room for the
+     copy. If that data is not yet settled, the app has you save it as an
+     archive first, and cancelling the save changes nothing. Settling is
+     described in [Moving your data to the server]({{< relref "/docs/user-guide/plans-and-billing#moving-your-data-to-the-server" >}}),
+     and the archive is the
+     [personal-data archive]({{< relref "/docs/user-guide/data-rights" >}});
+   - the data an earlier copy left when it was kept as local data, while its
+     local account is not yet made: the start stops with "This device keeps the data of an
+     earlier copy. Open it in local mode before keeping a new copy here." That
+     data is yours. It is never offered for discarding. Where the instance has
+     local mode, **Use this device only** signs you out and leads to the local
+     sign-in, and creating the local account there opens that data. If the
+     sign-out fails, the app says why and the device stays as it was;
+   - a copy this device has no key for, or data that no account here can open:
+     the start stops with "This device holds data that no account here can
+     open. Discard it to keep a copy on this device." and offers **Discard this
+     device's copy**. It warns first: "Changes made on this device that haven't
+     reached the server can't be recovered: they are lost with the copy." Once
+     it is discarded, the start goes on. A discard that fails says "This
+     device's copy could not be discarded." and is offered again.
 2. The app makes the device key and keeps it in the platform's secure storage.
 3. The app downloads your copy and shows its progress, then takes in the changes
    made since.
@@ -59,6 +74,16 @@ Open **Settings**, then **This device**. It shows *Server only* selected; choose
 If the connection is lost, or the download fails, before the copy is complete,
 the app says why. The device stays server only, and the partial copy and the
 device key are erased.
+
+**Secure storage that was reset or can't be used.** If the device's secure
+storage was reset since Fortuna started (on Android, a storage that couldn't be
+opened at all, as after the app's data is restored onto another phone, is reset
+at start), or it can't be used (it can be neither read nor reset, or a write
+to it failed), the start stops before anything is downloaded with "Restart Fortuna before keeping a copy on this device." A copy
+can't be started until Fortuna restarts. Signing in still works: see
+[Restore a session at start]({{< relref "/docs/user-guide/signing-in#uc-11-restore-a-session-at-start" >}}).
+If the device key can't be read or written during a start, the start fails with
+the same words, nothing is downloaded, and you can try again.
 
 On the web, the app first asks the browser for persistent storage and shows
 whether the browser granted it. This matters because a copy the browser evicts
@@ -200,8 +225,8 @@ line says "This device's copy belongs to an account that was erased." and
 offers **Keep this device's copy**, which makes the copy the device's local
 data as when a subscription ends, or **Sign out**. While it is stopped nothing
 reaches the account until you choose one, and **Redo** on a conflict sends
-nothing and answers the same text. The stop is kept only while the app runs:
-after a restart the first change is sent once more and refused again.
+nothing and answers the same text. The stop is kept with the copy, so it holds
+after Fortuna restarts, until the copy ends.
 
 A device with nothing to send pulls instead, and the server tells it that its
 place in the changes is lost. Once no
@@ -209,8 +234,15 @@ place in the changes is lost. Once no
 copy is taken afresh from the new, empty account, and the erased data leaves
 the device. If conflicts remain, discarding them leads to the fresh copy. A
 **Redo** is refused instead, and the device stops with the same text and
-buttons; from then on, until the app restarts, only keeping the copy or
-signing out goes on.
+buttons; from then on it neither syncs nor takes a fresh copy, also after
+Fortuna restarts, and what is left is keeping the copy, signing out, or
+*Server only* once nothing waits.
+
+Once a stopped copy has nothing left to send and no conflict (its conflicts
+discarded), choosing *Server only* erases it without a connection, as long as
+the copy's own account is signed in: there is nothing on it to lose. With changes not yet sent or
+conflicts, *Server only* says "This device's copy belongs to an account that
+was erased." and the copy stays.
 
 After you sign out, the device keeps its choice, so the next sign-in takes a
 new copy of the new account once the server admits you. A kept copy leaves the
@@ -246,7 +278,11 @@ working on the server." The sync status line says the key is lost; the
 **Discard this device's copy** button is in **Settings**, **This device**, and in
 the sign-out dialog. It warns: "Changes made on this device that haven't reached the server can't be
 recovered: they are lost with the copy." Discarding removes the copy and its
-marker, and the device goes on working on the server.
+marker, and the device goes on working on the server. A discard that fails
+says "This device's copy could not be discarded." and is offered again. A
+discard that another tab prevents, on the web, says "Another tab keeps this
+device's copy. This tab works on the server.": only the tab that keeps the copy
+can discard it.
 
 ## Turning it off
 
@@ -259,11 +295,15 @@ each one before this device works on the server only, or to choose **Keep the
 copy**. Once none remain, choose *Server only* again: the app then erases the
 copy and the device key and goes back to working on the server.
 
+A copy of an account erased on another device sends nothing: with nothing
+waiting and no conflict it is erased without a connection, as described under
+[If the account is erased on another device](#if-the-account-is-erased-on-another-device).
+
 ## Sources
 
 This page is written from the interface's
 [Use Case Specification](https://github.com/artur-rios/fortuna-ui/blob/develop/docs/requirements/Use%20Case%20Specification%20Document.md)
 (UC-55 to UC-61) and
 [System Requirements](https://github.com/artur-rios/fortuna-ui/blob/develop/docs/requirements/System%20Requirements%20Document.md)
-(FR-SY-01 to FR-SY-17), checked against the interface's code and the API's
+(FR-SY-01 to FR-SY-18), checked against the interface's code and the API's
 design for local copies.
