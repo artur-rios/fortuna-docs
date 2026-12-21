@@ -32,3 +32,30 @@ legal/privacy/ | Artur Rios
 legal/ | not: merchant of record
 plans/ | not: merchant of record
 features/ | not: merchant of record
+docs/user-guide/local-copy/ | Keep a copy on this device
+docs/user-guide/local-copy/ | Settings
+docs/user-guide/local-copy/ | This device
+docs/user-guide/local-copy/ | Server only
+docs/user-guide/local-copy/ | A self-hosted server stays server only
+docs/user-guide/local-copy/ | not: the same as local mode
+docs/user-guide/local-copy/ | local mode
+docs/user-guide/local-copy/ | Synced
+docs/user-guide/local-copy/ | changes waiting
+docs/user-guide/local-copy/ | Offline
+docs/user-guide/local-copy/ | Paused — sign in
+docs/user-guide/local-copy/ | Paused — payment
+docs/user-guide/local-copy/ | conflicts
+docs/user-guide/local-copy/ | needs a connection
+docs/user-guide/local-copy/ | file imports
+docs/user-guide/local-copy/ | unencrypted
+docs/user-guide/local-copy/ | does not encrypt
+docs/user-guide/local-copy/ | Send them
+docs/user-guide/local-copy/ | Save a copy and sign out
+docs/user-guide/local-copy/ | Cancel
+docs/user-guide/local-copy/ | erases the copy
+docs/user-guide/local-copy/ | only in the tab that holds
+docs/user-guide/local-copy/ | persistent storage
+docs/user-guide/local-copy/ | will not reach the server
+docs/user-guide/local-copy/ | local-account password
+docs/user-guide/local-copy/ | not: end-to-end
+docs/user-guide/local-copy/ | not: encrypted at rest
