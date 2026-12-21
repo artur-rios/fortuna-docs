@@ -77,3 +77,5 @@ legal/privacy/ | unencrypted
 legal/privacy/ | does not encrypt
 legal/privacy/ | the device key
 legal/privacy/ | not: end-to-end
+docs/user-guide/plans-and-billing/ | will not reach the server
+legal/privacy/ | offers to keep the copy
