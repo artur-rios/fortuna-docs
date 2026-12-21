@@ -17,7 +17,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - The privacy notice says how a local copy stores data on the device, and what signing out, *Server only*, erasing the
   account and the end of a subscription do to the copy.
-- The billing guide and the plans page link to *Keep a copy on this device*.
+- The billing guide and the plans page link to *Keep a copy on this device*, and the billing guide says that on a
+  device keeping a copy, the subscription notice offers *Keep this device's copy* in place of *Take my data*.
 
 ## 2026-12-21
 

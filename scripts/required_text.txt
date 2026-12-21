@@ -45,7 +45,7 @@ docs/user-guide/local-copy/ | Offline
 docs/user-guide/local-copy/ | Paused — sign in
 docs/user-guide/local-copy/ | Paused — payment
 docs/user-guide/local-copy/ | N conflicts
-docs/user-guide/local-copy/ | offline each shows the app's existing
+docs/user-guide/local-copy/ | “needs a connection” message
 docs/user-guide/local-copy/ | file imports
 docs/user-guide/local-copy/ | unencrypted
 docs/user-guide/local-copy/ | does not encrypt

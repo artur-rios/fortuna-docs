@@ -23,7 +23,7 @@ in return.
 
 - you are signed in through Heimdall and the server admits you, through a
   subscription, a grant, or an instance that takes no payments (Fortuna's
-  development instances);
+  development instance);
 - the platform has local mode: Windows, Linux, Android, or the web;
 - the instance offers local copies. Heimdall-signed instances on PostgreSQL do:
   Fortuna's hosted instance and its development and homologation instances. A
@@ -47,9 +47,9 @@ Open **Settings**, then **This device**. It shows *Server only* selected; choose
    in [Moving your data to the server]({{< relref "/docs/user-guide/plans-and-billing#moving-your-data-to-the-server" >}}),
    and the archive is the
    [personal-data archive]({{< relref "/docs/user-guide/data-rights" >}}).
-   Either way, the app then asks for the **Name** and **Secret** of the
-   device's own local account and erases that account's data to make room for
-   the copy. It does not stay on the device.
+   If the device holds a local account of its own, the app first asks for its
+   **Name** and **Secret**, and erases that account and its data, once saved,
+   to make room for the copy.
 2. The app makes the device key and keeps it in the platform's secure storage.
 3. The app downloads your copy and shows its progress, then takes in the changes
    made since.
@@ -168,8 +168,9 @@ When the server no longer admits you, sync stops and the billing notice offers
 1. The app says how many changes will not reach the server, conflicts included.
    The changes not yet sent stay applied on the device. The refused ones do
    not: the device already shows the server's data for them, and they are lost
-   with the conflict list. Redo them before this, while the server can still be
-   reached.
+   with the conflict list. To keep them, redo them before the subscription
+   ends, or subscribe again: the list stays, and **Redo** works once the server
+   admits you again.
 2. You choose a **Name** and a **Secret** for the local account (its
    local-account password), and the app shows the recovery codes once.
 3. The app drops the outbox and the [conflict list]({{< relref "/docs/user-guide/local-copy-conflicts" >}}), keeps the copy with every

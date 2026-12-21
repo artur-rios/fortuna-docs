@@ -9,7 +9,7 @@ description: >
 In a [local copy]({{< relref "/docs/user-guide/local-copy" >}}), the app sends
 the changes you make on the device to the server in order. The server can
 refuse one. A refused change is not dropped silently: it moves to a list of
-conflicts, with the server's reason. While the device keeps its copy, it waits
+conflicts, with the server's reason. While the device keeps a local copy, it waits
 there for you to redo it or discard it.
 
 ## Why a change is refused
@@ -73,7 +73,7 @@ this change?": the change will not reach the server, and the device already
 shows the server's data for what it changed. Choose **Discard** to confirm, or
 **Cancel**.
 
-While the device keeps its copy, a conflict leaves the list in no other way:
+While the device keeps a local copy, a conflict leaves the list in no other way:
 only through **Redo**, once the server accepts it, or **Discard**. Signing out
 erases the list with the copy, and choosing **Keep this device's copy** when the
 subscription ends drops it: see [While conflicts wait](#while-conflicts-wait).
@@ -90,8 +90,8 @@ Conflicts count in the sync status, whichever state it shows, and they count
 when you sign out or turn the copy off:
 
 - signing out: the app counts them among the changes that have not reached the
-  server. The copy already shows the server's data for them, so *Save a copy
-  and sign out* does not save them, and signing out erases the list with the
+  server. The copy already shows the server's data for them, so **Save a copy
+  and sign out** does not save them, and signing out erases the list with the
   copy. To keep a refused change, redo it before you sign out. See
   [Signing out]({{< relref "/docs/user-guide/local-copy#signing-out" >}});
 - turning the copy off: the app first sends every change, and if conflicts
@@ -99,8 +99,9 @@ when you sign out or turn the copy off:
   [Turning it off]({{< relref "/docs/user-guide/local-copy#turning-it-off" >}});
 - the end of the subscription: choosing **Keep this device's copy** drops the
   list with the outbox. The changes not yet sent stay applied on the device;
-  the refused ones do not, so redo them first. Subscribing again keeps the
-  list. See
+  the refused ones do not. To keep them, redo them before the subscription
+  ends, or subscribe again: the list stays, and **Redo** works once the server
+  admits you again. See
   [When the subscription ends]({{< relref "/docs/user-guide/local-copy#when-the-subscription-ends" >}}).
 
 For the status states, see
