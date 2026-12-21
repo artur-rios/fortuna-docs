@@ -116,3 +116,4 @@ legal/privacy/ | replay receipts
 legal/privacy/ | 90 days
 legal/privacy/ | deleted when you erase your account
 legal/privacy/ | the records of deletions stay
+docs/user-guide/local-copy/ | The sync status line says the key is lost

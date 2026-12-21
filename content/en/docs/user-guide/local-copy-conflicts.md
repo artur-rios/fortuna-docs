@@ -61,9 +61,9 @@ current data.
   shows at once on the device: the app reads the records the server accepted
   and settles them into the copy. If a record the server replaced had been
   given an id on the device, the later changes and conflicts that name it take
-  the server's id, so redoing a dependant works once the redone change has settled into the copy. Should reading or settling fail,
-  the conflict still leaves the list, and the records reach the device with
-  the next sync.
+  the server's id, so redoing a dependant works once the redone change has
+  settled into the copy. Should reading or settling fail, the conflict still
+  leaves the list, and the records reach the device with the next sync.
 - If the server refuses it again, the conflict stays in the list with the new
   reason.
 

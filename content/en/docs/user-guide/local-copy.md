@@ -228,9 +228,9 @@ stays in the system's keyring (Linux) or credential store (Windows).
 If the copy's key is lost, as when the app's data is moved to a new phone
 without the key, the app says "This device's copy can't be opened: the key that
 opens it is no longer on this device. Discard this device's copy to go on
-working on the server." It offers **Discard this device's copy** in **Settings**,
-**This device**, on the sync status line and in the sign-out dialog, and warns:
-"Changes made on this device that haven't reached the server can't be
+working on the server." The sync status line says the key is lost; the
+**Discard this device's copy** button is in **Settings**, **This device**, and in
+the sign-out dialog. It warns: "Changes made on this device that haven't reached the server can't be
 recovered: they are lost with the copy." Discarding removes the copy and its
 marker, and the device goes on working on the server.
 
