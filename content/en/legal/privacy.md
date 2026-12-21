@@ -60,9 +60,9 @@ On a device where you keep a copy, your data is stored on that device as well as
 server. The copy is stored unencrypted on the device, as in local mode. A device key kept
 in the platform's secure storage opens it; the device key does not encrypt it.
 
-Signing out erases the copy and its key from the device, unless you first save it as a
-personal-data archive, which stays where you save it. Choosing *Server only* erases them
-too.
+Signing out erases the copy and its key from the device. If you first save the copy as a
+personal-data archive, the archive stays where you save it. Choosing *Server only* also
+erases the copy and its key.
 
 When the server no longer admits you, the app offers to keep the copy as the device's local
 data. Kept, it is no longer synced and stays on the device; the server's copy is kept as
