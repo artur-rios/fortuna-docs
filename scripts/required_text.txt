@@ -147,3 +147,10 @@ docs/user-guide/local-copy/ | not: until the app restarts
 docs/user-guide/signing-in/ | This device can't keep you signed in: you'll be asked to sign in each time Fortuna starts.
 docs/user-guide/signing-in/ | the session holds only until Fortuna closes
 docs/user-guide/signing-in/ | not: cannot store a session securely
+docs/user-guide/local-copy/ | A copy stopped because its account was erased on another device sends nothing
+docs/user-guide/local-copy/ | not: A copy of an account erased on another device sends nothing
+docs/user-guide/local-copy/ | Wherever the core loads, Use this device only
+docs/user-guide/local-copy/ | not: Where the instance has local mode
+docs/user-guide/local-copy/ | it does not start while the device holds a local account
+docs/user-guide/signing-in/ | a stored token that can't be parsed
+docs/user-guide/signing-in/ | not: the stored token cannot be read

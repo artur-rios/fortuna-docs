@@ -270,9 +270,9 @@ before showing any screen that depends on it.
   device key included, so that copy can then only be
   [discarded]({{< relref "/docs/user-guide/local-copy#uninstalling-and-a-key-that-is-lost" >}}).
   No local copy can be started until Fortuna restarts.
-- **The API rejects the token**, or the stored token cannot be read: it is
+- **The API rejects the token**, or a stored token that can't be parsed: it is
   discarded and you sign in again, with "The stored session could not be read.
-  Please sign in again." for an unreadable one.
+  Please sign in again." for one that can't be parsed.
 - **Local mode.** The core cannot verify a token at all, so a stored session is discarded with the core's reason, and you sign in again.
 
 The token is attached to requests that need it and is never put in an address

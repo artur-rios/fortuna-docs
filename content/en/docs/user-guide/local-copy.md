@@ -54,8 +54,8 @@ Open **Settings**, then **This device**. It shows *Server only* selected; choose
    - the data an earlier copy left when it was kept as local data, while its
      local account is not yet made: the start stops with "This device keeps the data of an
      earlier copy. Open it in local mode before keeping a new copy here." That
-     data is yours. It is never offered for discarding. Where the instance has
-     local mode, **Use this device only** signs you out and leads to the local
+     data is yours. It is never offered for discarding. Wherever the core loads,
+     **Use this device only** signs you out and leads to the local
      sign-in, and creating the local account there opens that data. If the
      sign-out fails, the app says why and the device stays as it was;
    - a copy this device has no key for, or data that no account here can open:
@@ -164,7 +164,10 @@ copy. This tab works on the server."
 
 If nothing is waiting and no conflict remains, signing out erases the copy and its
 device key and ends the session. The device keeps its choice, so the next sign-in
-on it downloads the copy again.
+on it downloads the copy again. That start checks what the device holds and its
+secure storage first, as under [Turning it on](#turning-it-on), and what stops it
+is said in **Settings**, **This device**; it does not start while the device
+holds a local account.
 
 Otherwise the app says how many changes have not reached the server, conflicts
 included, and offers:
@@ -245,7 +248,8 @@ conflicts, *Server only* says "This device's copy belongs to an account that
 was erased." and the copy stays.
 
 After you sign out, the device keeps its choice, so the next sign-in takes a
-new copy of the new account once the server admits you. A kept copy leaves the
+new copy of the new account once the server admits you, as under
+[Signing out](#signing-out). A kept copy leaves the
 device in local mode.
 
 ## After the server deletes the data
@@ -295,8 +299,9 @@ each one before this device works on the server only, or to choose **Keep the
 copy**. Once none remain, choose *Server only* again: the app then erases the
 copy and the device key and goes back to working on the server.
 
-A copy of an account erased on another device sends nothing: with nothing
-waiting and no conflict it is erased without a connection, as described under
+A copy stopped because its account was erased on another device sends
+nothing: with nothing waiting and no conflict, *Server only* erases it without
+a connection, as described under
 [If the account is erased on another device](#if-the-account-is-erased-on-another-device).
 
 ## Sources
