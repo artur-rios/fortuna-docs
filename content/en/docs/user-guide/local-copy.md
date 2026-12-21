@@ -165,61 +165,74 @@ them**.
 When the server no longer admits you, sync stops and the billing notice offers
 **Keep this device's copy**. Keeping it makes the copy the device's free local data.
 
-1. The app says how many changes will not reach the server, conflicts included.
-   The refused changes are told apart: "1 change the server refused won't be
-   kept." (or "N changes the server refused won't be kept.").
-   The changes not yet sent stay applied on the device. The refused ones do
-   not: the device already shows the server's data for them, and they are lost
-   with the conflict list. To keep them, redo them before the subscription
-   ends, or subscribe again: the list stays, and **Redo** works once the server
-   admits you again.
+1. The app says how many changes made on this device won't reach the server
+   (for one: "1 change made on this device won't reach the server. It stays on
+   this device."), and, apart, how many the server refused ("1 change the
+   server refused won't be kept."). The changes not yet sent stay applied on the
+   device. The refused ones do not: the device already shows the server's data
+   for them, and they are lost with the conflict list. To keep them, redo them
+   before the subscription ends, or subscribe again: the list stays, and **Redo**
+   works once the server admits you again.
 2. You choose a **Name** and a **Secret** for the local account (its
    local-account password), and the app shows the recovery codes once.
 3. The app drops the outbox and the [conflict list]({{< relref "/docs/user-guide/local-copy-conflicts" >}}), keeps the copy with every
    change applied on it, and the device goes on in
    [local mode]({{< relref "/docs/user-guide/local-mode" >}}).
 
-If you subscribe again instead, sync resumes and the copy stays. Signing out
+If you subscribe again within the 30 days instead, sync resumes and the copy stays. Signing out
 instead works as described under [Signing out](#signing-out).
 
 ## If the account is erased on another device
 
-Erasing your account (see
-[the personal-data archive]({{< relref "/docs/user-guide/data-rights" >}}))
-erases the copy on the device you erase it from, and the server's data with
-it. A copy on another device is not reached. Its next sync is answered as for
-an account that is signed in again: the server makes an empty profile with no
-subscription, so the server refuses the sync for want of a subscription, and
-sync pauses on *Paused — payment*. The billing notice then offers **Keep this
-device's copy**, as when a subscription ends, or signing out. The copy stays
-on that device until you keep it or sign out of it, and is unencrypted there
-like any copy.
+[Erasing your account]({{< relref "/docs/user-guide/data-rights#uc-44-erase-the-account" >}})
+erases the copy on the device you erase it from, and the server's data with it.
+A copy on another device is not reached, and it stays there, unencrypted like
+any copy, until you keep it, sign out of it, or subscribe again.
+
+Where the instance takes payments, its next sync is answered as for an account
+that signs in anew: the server makes an empty profile with no subscription, and
+refuses the sync for want of a subscription. Sync pauses on *Paused — payment*,
+and the billing notice offers **Keep this device's copy**, as when a
+subscription ends, or signing out. If you subscribe again, the changes not yet
+sent go to the new, empty account, and the copy then takes the server's state,
+so the erased data leaves the device.
+
+Where the instance takes no payments (the development instance), sync goes on
+against the new, empty account: the changes not yet sent are sent, those that
+name erased records become [conflicts]({{< relref "/docs/user-guide/local-copy-conflicts" >}}),
+and once none remains the copy is taken afresh and the erased data leaves the
+device.
 
 ## After the server deletes the data
 
 When a subscription has ended, the server deletes your data after 30 days (see
 the privacy notice's
 [How long it is kept]({{< relref "/legal/privacy#how-long-it-is-kept" >}})). A
-device that neither kept its copy nor signed out still holds it, unsynced. If
-that device syncs again after the deletion, the copy takes the server's state,
-so the deleted data leaves the device too. Keep the copy before then to hold on
-to it: see [When the subscription ends](#when-the-subscription-ends).
+device that neither kept its copy nor signed out still holds it, unsynced.
+Syncing again means subscribing again: the changes not yet sent go first (those
+that create records make new ones, and those that edit deleted records become
+conflicts), and the copy then takes the server's state, so the deleted data
+leaves the device too. Keep the copy before then to hold on to it: see
+[When the subscription ends](#when-the-subscription-ends).
 
 ## Uninstalling, and a key that is lost
 
-Uninstalling the app, clearing its data, or clearing the site's data on the
-web, erases the copy and its device key with it, and the changes not yet sent
-are lost. The key is kept in the platform's secure storage (the Android
-Keystore on Android; encrypted storage of the site on the web), and the copy
-in the app's own storage (on the web, the browser's storage for the site).
+Uninstalling the Android app, clearing its data, or clearing the site's data on
+the web, erases the copy and its device key with it, and the changes not yet
+sent are lost. On Android the key is kept with an Android Keystore key, and the
+copy in the app's own storage; on the web both are in the browser's storage for
+the site. On Windows and Linux there is no installer yet: deleting the app's
+folder deletes the copy, which sits beside the executable, but the device key
+stays in the system's keyring (Linux) or credential store (Windows).
 
-If the copy's key is lost, as when a phone's backup is restored without the
-key, the app says "This device's copy can't be opened: the key that opens it
-is no longer on this device. Discard this device's copy to go on working on
-the server." It offers **Discard this device's copy**, and warns: "Changes
-made on this device that haven't reached the server can't be recovered: they
-are lost with the copy." Discarding removes the copy and its marker, and the
-device goes on working on the server.
+If the copy's key is lost, as when the app's data is moved to a new phone
+without the key, the app says "This device's copy can't be opened: the key that
+opens it is no longer on this device. Discard this device's copy to go on
+working on the server." It offers **Discard this device's copy** in **Settings**,
+**This device**, on the sync status line and in the sign-out dialog, and warns:
+"Changes made on this device that haven't reached the server can't be
+recovered: they are lost with the copy." Discarding removes the copy and its
+marker, and the device goes on working on the server.
 
 ## Turning it off
 

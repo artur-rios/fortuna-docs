@@ -55,7 +55,7 @@ docs/user-guide/local-copy/ | Cancel
 docs/user-guide/local-copy/ | erases the copy
 docs/user-guide/local-copy/ | only in the tab that holds
 docs/user-guide/local-copy/ | persistent storage
-docs/user-guide/local-copy/ | will not reach the server
+docs/user-guide/local-copy/ | won't reach the server
 docs/user-guide/local-copy/ | local-account password
 docs/user-guide/local-copy/ | not: end-to-end
 docs/user-guide/local-copy/ | not: is encrypted
@@ -82,12 +82,21 @@ docs/user-guide/plans-and-billing/ | will not reach the server
 legal/privacy/ | offers to keep the copy
 docs/user-guide/local-copy/ | If the account is erased on another device
 docs/user-guide/local-copy/ | an empty profile with no subscription
-docs/user-guide/local-copy/ | stays on that device until you keep it or sign out
+docs/user-guide/local-copy/ | until you keep it, sign out of it, or subscribe again
+docs/user-guide/local-copy/ | Where the instance takes payments
+docs/user-guide/local-copy/ | Where the instance takes no payments
+docs/user-guide/local-copy/ | the erased data leaves the device
+docs/user-guide/local-copy/ | within the 30 days
 docs/user-guide/local-copy/ | After the server deletes the data
 docs/user-guide/local-copy/ | takes the server's state
 docs/user-guide/local-copy/ | Keep the copy before then to hold on to it
-docs/user-guide/local-copy/ | Uninstalling the app
+docs/user-guide/local-copy/ | Uninstalling the Android app
+docs/user-guide/local-copy/ | deleting the app's folder deletes the copy
+docs/user-guide/local-copy/ | kept with an Android Keystore key
+docs/user-guide/local-copy/ | 1 change made on this device won't reach the server. It stays on this device.
 docs/user-guide/local-copy/ | clearing the site's data
+docs/user-guide/local-copy/ | moved to a new phone
+docs/user-guide/local-copy/ | the sign-out dialog
 docs/user-guide/local-copy/ | changes not yet sent are lost
 docs/user-guide/local-copy/ | If the copy's key is lost
 docs/user-guide/local-copy/ | Discard this device's copy
@@ -95,9 +104,14 @@ docs/user-guide/local-copy/ | can't be opened: the key that opens it is no longe
 docs/user-guide/local-copy/ | can't be recovered: they are lost with the copy
 docs/user-guide/local-copy/ | 1 change the server refused won't be kept.
 docs/user-guide/local-copy-conflicts/ | shows at once
+docs/user-guide/local-copy-conflicts/ | once the redone change has settled into the copy
 legal/privacy/ | change journal
 legal/privacy/ | records of deletions
+legal/privacy/ | kept while the record exists
 legal/privacy/ | 180 days
+legal/privacy/ | superseded-id mappings
+legal/privacy/ | can change these figures
+legal/privacy/ | what other devices do after you erase your account
 legal/privacy/ | replay receipts
 legal/privacy/ | 90 days
 legal/privacy/ | deleted when you erase your account
