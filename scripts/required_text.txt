@@ -59,3 +59,14 @@ docs/user-guide/local-copy/ | will not reach the server
 docs/user-guide/local-copy/ | local-account password
 docs/user-guide/local-copy/ | not: end-to-end
 docs/user-guide/local-copy/ | not: encrypted at rest
+docs/user-guide/local-copy-conflicts/ | Redo
+docs/user-guide/local-copy-conflicts/ | Discard
+docs/user-guide/local-copy-conflicts/ | oldest first
+docs/user-guide/local-copy-conflicts/ | the server's reason
+docs/user-guide/local-copy-conflicts/ | Redo needs a connection
+docs/user-guide/local-copy-conflicts/ | against its current data
+docs/user-guide/local-copy-conflicts/ | depends on a refused change
+docs/user-guide/local-copy-conflicts/ | in no other way
+docs/user-guide/local-copy-conflicts/ | not: merge
+docs/user-guide/local-copy-conflicts/ | not: automatically
+docs/user-guide/local-copy/ | Changes the server refused

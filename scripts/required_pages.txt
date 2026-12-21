@@ -34,3 +34,4 @@ legal/refund-policy/
 legal/privacy/
 docs/user-guide/plans-and-billing/
 docs/user-guide/local-copy/
+docs/user-guide/local-copy-conflicts/

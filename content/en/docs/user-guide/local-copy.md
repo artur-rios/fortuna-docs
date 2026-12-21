@@ -31,7 +31,7 @@ in return.
 When one of these does not hold, the choice is not offered.
 
 **It is different from local mode.** [Local mode]({{< relref "/docs/user-guide/local-mode" >}})
-is the free mode with no server, where your data stays on the device, with no server.
+is the free mode with no server, where your data stays on the device.
 A local copy is a copy of an account on a server, kept in sync with it. *Server
 only* is the other choice: the device holds no copy and works on the server.
 
@@ -89,7 +89,7 @@ sign-in.
 **Attachments.** The app downloads the attachment files in the background, within
 the plan's 1 GB of attachments and the device's storage. A file not yet downloaded
 opens online only. A file you attach offline is sent with your changes, and a
-refusal because the storage allowance is exceeded becomes a conflict.
+refusal because the storage allowance is exceeded becomes a [conflict]({{< relref "/docs/user-guide/local-copy-conflicts" >}}).
 
 ## The sync status
 
@@ -99,17 +99,17 @@ cycle sends your changes in order, takes in the server's changes, then downloads
 the attachment files the device lacks. The server's copy is the real one.
 
 The sync status is shown across the app, and in **Settings**, **This device**. It
-shows one of the first five states below, and the number of conflicts is shown
+shows one of the first five states below, and the number of [conflicts]({{< relref "/docs/user-guide/local-copy-conflicts" >}}) is shown
 beside it, whichever state it is, so *Synced* can appear next to *N conflicts*:
 
 | Status | What it means |
 | --- | --- |
-| *Synced* | Nothing is waiting to be sent, and the copy holds the server's changes. Changes the server refused are not waiting: they are the conflicts. |
-| *N changes waiting* | Changes made on this device have not yet reached the server. |
+| *Synced* | Nothing is waiting to be sent, and the copy holds the server's changes. Changes the server refused are not waiting: they are the [conflicts]({{< relref "/docs/user-guide/local-copy-conflicts" >}}). |
+| *N changes waiting* (*1 change waiting* for one) | Changes made on this device have not yet reached the server. |
 | *Offline* | The server cannot be reached. |
 | *Paused — sign in* | The server rejected the token. Sync resumes once the same person signs in again. |
 | *Paused — payment* | The server needs a subscription. The billing notice shows. |
-| *N conflicts* | The server refused some changes, which have not reached the server and wait for you to redo or discard them. Shown beside the state above. |
+| *N conflicts* (*1 conflict* for one) | The server refused some changes, which have not reached the server and wait for you to redo or discard them: see [Changes the server refused]({{< relref "/docs/user-guide/local-copy-conflicts" >}}). Shown beside the state above. |
 
 When the server cannot be reached, times out or fails, the cycle stops and tries
 again, first after 5 seconds, then waiting twice as long each time up to 5
@@ -141,7 +141,7 @@ Otherwise the app says how many changes have not reached the server, conflicts
 included, and offers:
 
 - **Send them**, online only: the app sends the changes, and once nothing is
-  waiting, signing out continues. If conflicts are left, the app asks again;
+  waiting, signing out continues. If conflicts are left, the app asks again (see [Changes the server refused]({{< relref "/docs/user-guide/local-copy-conflicts" >}}));
 - **Save a copy and sign out**: the app saves the whole copy as a
   [personal-data archive]({{< relref "/docs/user-guide/data-rights" >}}) where you
   choose, then erases the copy and signs you out;
