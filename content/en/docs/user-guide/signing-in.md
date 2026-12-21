@@ -260,8 +260,9 @@ before showing any screen that depends on it.
   blocked: it can be neither read nor reset, or a write to it fails. The
   application never stops at start-up for it: it goes on to sign-in. Signing in
   still works, but the token is held in memory, so the session holds only until
-  Fortuna closes, and the sign-in screen says "This device can't keep you signed
-  in: you'll be asked to sign in each time Fortuna starts." No
+  Fortuna closes. Where the storage can't be read, the sign-in screen says "This
+  device can't keep you signed in: you'll be asked to sign in each time Fortuna
+  starts." No
   [local copy]({{< relref "/docs/user-guide/local-copy#turning-it-on" >}}) can be
   started on the device until Fortuna restarts.
 - **On Android, secure storage that can't be opened at all**, as after the
