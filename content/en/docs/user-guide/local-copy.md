@@ -160,7 +160,7 @@ When the server no longer admits you, sync stops and the billing notice offers
    they stay applied on the device.
 2. You choose a **Name** and a **Secret** for the local account (its
    local-account password), and the app shows the recovery codes once.
-3. The app drops the outbox and the conflict list, keeps the copy with every
+3. The app drops the outbox and the [conflict list]({{< relref "/docs/user-guide/local-copy-conflicts" >}}), keeps the copy with every
    change applied on it, and the device goes on in
    [local mode]({{< relref "/docs/user-guide/local-mode" >}}).
 
@@ -173,7 +173,7 @@ In **Settings**, **This device**, choose *Server only*. The app first sends ever
 change, which needs a connection; offline, it says so and the copy stays. If sending stops for another reason (a
 sign-in or a payment needed, or the server unreachable), the app says why and the
 copy stays. If
-conflicts remain after sending, you redo or discard each one, or keep the copy.
+[conflicts]({{< relref "/docs/user-guide/local-copy-conflicts" >}}) remain after sending, you redo or discard each one, or keep the copy.
 Only then does the app erase the copy and the device key and go back to working on
 the server.
 

@@ -69,4 +69,4 @@ docs/user-guide/local-copy-conflicts/ | depends on a refused change
 docs/user-guide/local-copy-conflicts/ | in no other way
 docs/user-guide/local-copy-conflicts/ | not: merge
 docs/user-guide/local-copy-conflicts/ | not: automatically
-docs/user-guide/local-copy/ | Changes the server refused
+docs/user-guide/local-copy/ | see Changes the server refused

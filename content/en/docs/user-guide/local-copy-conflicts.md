@@ -19,14 +19,14 @@ the change touched. What you saw on the device for those records goes back to
 what the server holds.
 
 The change moves to the conflict list with the server's message. Nothing is
-dropped silently, and nothing is sent twice. Sync goes on with the next change.
+dropped silently, and nothing is applied twice. Sync goes on with the next change.
 
 ### Changes that depend on a refused one
 
 A later change that you have not sent yet can name a record the refused change
-touched or created. The server cannot accept it either, so it is listed too,
-unsent, with the reason "depends on a refused change". The same holds for a
-change that names a record one of those touched, and so on.
+touched or created. So that the device can take the server's state of those
+records, it is listed too, unsent, with the reason "depends on a refused change". The same holds for a
+change that names a record one of those touched or created, and so on.
 
 For example, you create an account and then add a transaction to it, offline.
 If the server refuses the account, the transaction moves to the list as well,
@@ -43,21 +43,21 @@ The list is titled **Conflicts**. You reach it in two ways:
 The conflicts are listed oldest first, because a later one may depend on an
 earlier one. Each shows what the change was, in words (for example "Added an
 account" or "Changed a transaction"), when it was made, and the server's reason.
-When nothing is refused, the list says "No conflicts."
+When no conflict waits, the list says "No conflicts."
 
 ## Redo
 
-*Redo* sends the change to the server again. It works online only: without a
-connection, *Redo* is not available, and the app says "Redo needs a
+**Redo** sends the change to the server again. It works online only: without a
+connection, **Redo** is not available, and the app says "Redo needs a
 connection."
 
-*Redo* does not go through the device's copy, which already went back to the
+**Redo** does not go through the device's copy, which already went back to the
 server's state. The app sends the change straight to the server, against its
 current data.
 
 - If the server accepts it, the conflict leaves the list. The records it
-  touched reach the device with the next sync, which waits until nothing is
-  waiting to be sent.
+  touched reach the device with the next sync, once the changes waiting
+  before it have been sent.
 - If the server refuses it again, the conflict stays in the list with the new
   reason.
 
@@ -66,26 +66,39 @@ the list starts with the oldest.
 
 ## Discard
 
-*Discard* removes a conflict from the list. The app asks first, in "Discard
+**Discard** removes a conflict from the list. The app asks first, in "Discard
 this change?": the change will not reach the server, and the device already
 shows the server's data for what it changed. Choose **Discard** to confirm, or
 **Cancel**.
 
-A conflict leaves the list in no other way: only *Redo*, once the server
-accepts it, or *Discard*. The app does not remove one for you.
+While the device keeps its copy, a conflict leaves the list in no other way:
+only through **Redo**, once the server accepts it, or **Discard**. Signing out
+erases the list with the copy, and the end of the subscription drops it: see
+[While conflicts wait](#while-conflicts-wait).
 
 ## Files over the storage allowance
 
 A file you attach offline is sent with your changes. If the server refuses it
 because it goes over the plan's 1 GB of attachments, it becomes a conflict like
-any other. See [Attachments]({{< relref "/docs/user-guide/local-copy#working-offline" >}}).
+any other. See Attachments, under [Working offline]({{< relref "/docs/user-guide/local-copy#working-offline" >}}).
 
 ## While conflicts wait
 
-Conflicts count in the sync status, whichever state it shows. They also count
-when you sign out or turn the copy off: see
-[The sync status]({{< relref "/docs/user-guide/local-copy#the-sync-status" >}}) and
-[Signing out]({{< relref "/docs/user-guide/local-copy#signing-out" >}}).
+Conflicts count in the sync status, whichever state it shows, and they count
+when you sign out or turn the copy off:
+
+- signing out: the app counts them among the changes that have not reached the
+  server, and signing out erases the list with the copy. See
+  [Signing out]({{< relref "/docs/user-guide/local-copy#signing-out" >}});
+- turning the copy off: the app first sends every change, and if conflicts
+  remain you redo or discard each one, or keep the copy. See
+  [Turning it off]({{< relref "/docs/user-guide/local-copy#turning-it-off" >}});
+- the end of the subscription: the app drops the list with the outbox, and the
+  changes stay applied on the device. See
+  [When the subscription ends]({{< relref "/docs/user-guide/local-copy#when-the-subscription-ends" >}}).
+
+For the status states, see
+[The sync status]({{< relref "/docs/user-guide/local-copy#the-sync-status" >}}).
 
 ## For reference
 
