@@ -15,21 +15,29 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- The privacy notice says how a local copy stores data on the device.
+- The privacy notice says how a local copy stores data on the device, and what signing out, *Server only*, erasing the
+  account and the end of a subscription do to the copy.
 - The billing guide and the plans page link to *Keep a copy on this device*.
+
+## 2026-12-21
+
+### Changed
+
+- The Installation notes say that the web core may be served as `application/octet-stream`, a little more slowly,
+  where the server's types do not know `.wasm`.
 
 ## 2026-12-20
 
 ### Added
 
 - Public pages for the hosted service: *Features*, *Plans*, the *Terms*, the *Refund policy* and the *Privacy
-  notice*. The plans page lists the plans and their prices, and says that a self-hosted instance has no plans,
-  payments or limits.
+  notice*, with a *Terms and policies* index page. *Features* and *Plans* are in the top menu, and *Terms and
+  policies* is in the footer links. The plans page lists the plans and their prices, and says that a self-hosted
+  instance has no plans, no payments, and that every feature is free.
 - The user guide *Plans and billing*: subscribing through Moneta's checkout, changing plan, cancelling, reading
   payments and receipts, moving data between this device and the server, and what happens to the data when a
   subscription ends.
-- The *Payments* section of Operations covers the settings and the set-up order for the owner of the hosted instance;
-  the Installation notes say that a self-hosted instance has no plans and leaves payments off.
+- The *Payments* section of Operations covers the settings and the set-up order for the owner of the hosted instance.
 
 ### Changed
 
@@ -39,3 +47,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - *Exports* has a new section on the personal-data archive on a device and on a server, with the API's data-import
   endpoints and limits.
 - *Your data rights* links to the privacy notice of the hosted instance.
+- The Installation notes say that a self-hosted instance has no plans and leaves payments off, and list the
+  archive-import settings.
+- Operations has a section on the archive-import settings.

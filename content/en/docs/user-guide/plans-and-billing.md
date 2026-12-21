@@ -224,7 +224,8 @@ subscription." with no subscription, "Your subscription has ended." when it ende
 the server no longer keeps the data, or the ended text above while it does. It adds "Everything
 else in Fortuna is free on this device." and offers **See plans**, **Take my data**
 while the server keeps the data, **Billing** where there is a subscription to show,
-and **Sign out**. **Plans**, **Settings** and **Privacy** stay open.
+and **Sign out**. On a device that keeps a local copy, **Keep this device's copy**
+takes the place of **Take my data**. **Plans**, **Settings** and **Privacy** stay open.
 
 A subscription that ends keeps the server copy for 30 days. You get an email when it
 ends and 7 days before the deletion, and you can take the data down to the device at

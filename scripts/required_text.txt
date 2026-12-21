@@ -32,7 +32,7 @@ legal/privacy/ | Artur Rios
 legal/ | not: merchant of record
 plans/ | not: merchant of record
 features/ | not: merchant of record
-docs/user-guide/local-copy/ | Keep a copy on this device
+docs/user-guide/local-copy/ | choose Keep a copy on this device
 docs/user-guide/local-copy/ | Settings
 docs/user-guide/local-copy/ | This device
 docs/user-guide/local-copy/ | Server only
@@ -45,7 +45,7 @@ docs/user-guide/local-copy/ | Offline
 docs/user-guide/local-copy/ | Paused — sign in
 docs/user-guide/local-copy/ | Paused — payment
 docs/user-guide/local-copy/ | N conflicts
-docs/user-guide/local-copy/ | needs a connection
+docs/user-guide/local-copy/ | offline each shows the app's existing
 docs/user-guide/local-copy/ | file imports
 docs/user-guide/local-copy/ | unencrypted
 docs/user-guide/local-copy/ | does not encrypt
@@ -58,7 +58,7 @@ docs/user-guide/local-copy/ | persistent storage
 docs/user-guide/local-copy/ | will not reach the server
 docs/user-guide/local-copy/ | local-account password
 docs/user-guide/local-copy/ | not: end-to-end
-docs/user-guide/local-copy/ | not: encrypted at rest
+docs/user-guide/local-copy/ | not: is encrypted
 docs/user-guide/local-copy-conflicts/ | Redo
 docs/user-guide/local-copy-conflicts/ | Discard
 docs/user-guide/local-copy-conflicts/ | oldest first
@@ -77,5 +77,6 @@ legal/privacy/ | unencrypted
 legal/privacy/ | does not encrypt
 legal/privacy/ | the device key
 legal/privacy/ | not: end-to-end
+legal/privacy/ | not: is encrypted
 docs/user-guide/plans-and-billing/ | will not reach the server
 legal/privacy/ | offers to keep the copy

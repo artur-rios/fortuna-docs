@@ -62,11 +62,12 @@ in the platform's secure storage opens it; the device key does not encrypt it.
 
 Signing out erases the copy and its key from the device. If you first save the copy as a
 personal-data archive, the archive stays where you save it. Choosing *Server only* also
-erases the copy and its key.
+erases the copy and its key. Erasing your account erases the copy on the device you erase
+it from.
 
 When the server no longer admits you, the app offers to keep the copy as the device's local
 data. Kept, it is no longer synced and stays on the device; the server's copy is kept as
-"How long it is kept" says. See
+[How long it is kept](#how-long-it-is-kept) says. See
 [Keep a copy on this device]({{< relref "/docs/user-guide/local-copy" >}}).
 
 ## Local mode and self-hosted instances

@@ -22,7 +22,8 @@ in return.
 **Who gets it.** You are offered a local copy when all of these hold:
 
 - you are signed in through Heimdall and the server admits you, through a
-  subscription, a grant, or an instance that takes no payments;
+  subscription, a grant, or an instance that takes no payments (Fortuna's
+  development instances);
 - the platform has local mode: Windows, Linux, Android, or the web;
 - the instance offers local copies. Heimdall-signed instances on PostgreSQL do:
   Fortuna's hosted instance and its development and homologation instances. A
@@ -46,6 +47,9 @@ Open **Settings**, then **This device**. It shows *Server only* selected; choose
    in [Moving your data to the server]({{< relref "/docs/user-guide/plans-and-billing#moving-your-data-to-the-server" >}}),
    and the archive is the
    [personal-data archive]({{< relref "/docs/user-guide/data-rights" >}}).
+   Either way, the app then asks for the **Name** and **Secret** of the
+   device's own local account and erases that account's data to make room for
+   the copy. It does not stay on the device.
 2. The app makes the device key and keeps it in the platform's secure storage.
 3. The app downloads your copy and shows its progress, then takes in the changes
    made since.
@@ -142,10 +146,15 @@ included, and offers:
 
 - **Send them**, online only: the app sends the changes, and once nothing is
   waiting, signing out continues. If conflicts are left, the app asks again (see [Changes the server refused]({{< relref "/docs/user-guide/local-copy-conflicts" >}}));
-- **Save a copy and sign out**: the app saves the whole copy as a
+- **Save a copy and sign out**: the app saves the copy's data, the changes not
+  yet sent included, as a
   [personal-data archive]({{< relref "/docs/user-guide/data-rights" >}}) where you
   choose, then erases the copy and signs you out;
 - **Cancel**: nothing changes.
+
+The refused changes are counted, but they are not in the saved copy: the copy
+already shows the server's data for them. To keep a refused change, redo it
+before you sign out (see [Changes the server refused]({{< relref "/docs/user-guide/local-copy-conflicts" >}})).
 
 Signing out erases the copy, so choose before you do it. When another person signs
 in on the device, the first person is signed out the same way, without **Send
@@ -156,8 +165,11 @@ them**.
 When the server no longer admits you, sync stops and the billing notice offers
 **Keep this device's copy**. Keeping it makes the copy the device's free local data.
 
-1. The app says how many changes will not reach the server, conflicts included;
-   they stay applied on the device.
+1. The app says how many changes will not reach the server, conflicts included.
+   The changes not yet sent stay applied on the device. The refused ones do
+   not: the device already shows the server's data for them, and they are lost
+   with the conflict list. Redo them before this, while the server can still be
+   reached.
 2. You choose a **Name** and a **Secret** for the local account (its
    local-account password), and the app shows the recovery codes once.
 3. The app drops the outbox and the [conflict list]({{< relref "/docs/user-guide/local-copy-conflicts" >}}), keeps the copy with every
@@ -173,9 +185,10 @@ In **Settings**, **This device**, choose *Server only*. The app first sends ever
 change, which needs a connection; offline, it says so and the copy stays. If sending stops for another reason (a
 sign-in or a payment needed, or the server unreachable), the app says why and the
 copy stays. If
-[conflicts]({{< relref "/docs/user-guide/local-copy-conflicts" >}}) remain after sending, you redo or discard each one, or keep the copy.
-Only then does the app erase the copy and the device key and go back to working on
-the server.
+[conflicts]({{< relref "/docs/user-guide/local-copy-conflicts" >}}) remain after sending, the app asks you to redo or discard
+each one before this device works on the server only, or to choose **Keep the
+copy**. Once none remain, choose *Server only* again: the app then erases the
+copy and the device key and goes back to working on the server.
 
 ## Sources
 

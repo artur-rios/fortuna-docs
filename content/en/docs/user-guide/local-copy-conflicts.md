@@ -8,12 +8,14 @@ description: >
 
 In a [local copy]({{< relref "/docs/user-guide/local-copy" >}}), the app sends
 the changes you make on the device to the server in order. The server can
-refuse one. A refused change is not lost: it moves to a list of conflicts, with
-the server's reason, and waits for you to redo it or discard it.
+refuse one. A refused change is not dropped silently: it moves to a list of
+conflicts, with the server's reason. While the device keeps its copy, it waits
+there for you to redo it or discard it.
 
 ## Why a change is refused
 
-The server's copy is the real one. When the server refuses a change, it does
+The server's copy is the real one. A common reason is that the record changed on
+the server after the device took it. When the server refuses a change, it does
 not apply it, and the device takes the server's current state of the records
 the change touched. What you saw on the device for those records goes back to
 what the server holds.
@@ -56,8 +58,8 @@ server's state. The app sends the change straight to the server, against its
 current data.
 
 - If the server accepts it, the conflict leaves the list. The records it
-  touched reach the device with the next sync, once the changes waiting
-  before it have been sent.
+  touched reach the device with the next sync, once every change
+  waiting has been sent.
 - If the server refuses it again, the conflict stays in the list with the new
   reason.
 
@@ -73,8 +75,8 @@ shows the server's data for what it changed. Choose **Discard** to confirm, or
 
 While the device keeps its copy, a conflict leaves the list in no other way:
 only through **Redo**, once the server accepts it, or **Discard**. Signing out
-erases the list with the copy, and the end of the subscription drops it: see
-[While conflicts wait](#while-conflicts-wait).
+erases the list with the copy, and choosing **Keep this device's copy** when the
+subscription ends drops it: see [While conflicts wait](#while-conflicts-wait).
 
 ## Files over the storage allowance
 
@@ -88,13 +90,17 @@ Conflicts count in the sync status, whichever state it shows, and they count
 when you sign out or turn the copy off:
 
 - signing out: the app counts them among the changes that have not reached the
-  server, and signing out erases the list with the copy. See
+  server. The copy already shows the server's data for them, so *Save a copy
+  and sign out* does not save them, and signing out erases the list with the
+  copy. To keep a refused change, redo it before you sign out. See
   [Signing out]({{< relref "/docs/user-guide/local-copy#signing-out" >}});
 - turning the copy off: the app first sends every change, and if conflicts
   remain you redo or discard each one, or keep the copy. See
   [Turning it off]({{< relref "/docs/user-guide/local-copy#turning-it-off" >}});
-- the end of the subscription: the app drops the list with the outbox, and the
-  changes stay applied on the device. See
+- the end of the subscription: choosing **Keep this device's copy** drops the
+  list with the outbox. The changes not yet sent stay applied on the device;
+  the refused ones do not, so redo them first. Subscribing again keeps the
+  list. See
   [When the subscription ends]({{< relref "/docs/user-guide/local-copy#when-the-subscription-ends" >}}).
 
 For the status states, see
