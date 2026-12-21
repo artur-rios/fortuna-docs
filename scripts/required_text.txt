@@ -61,6 +61,8 @@ docs/user-guide/local-copy/ | not: end-to-end
 docs/user-guide/local-copy/ | not: is encrypted
 docs/user-guide/local-copy-conflicts/ | Redo
 docs/user-guide/local-copy-conflicts/ | Discard
+docs/user-guide/local-copy-conflicts/ | until you keep the copy or sign out (or the app restarts)
+docs/user-guide/local-copy-conflicts/ | are not conflicts
 docs/user-guide/local-copy-conflicts/ | oldest first
 docs/user-guide/local-copy-conflicts/ | the server's reason
 docs/user-guide/local-copy-conflicts/ | Redo needs a connection
@@ -85,12 +87,12 @@ docs/user-guide/local-copy/ | until you keep it or sign out of it
 docs/user-guide/local-copy/ | server refuses a change that a copy of an erased account sends
 docs/user-guide/local-copy/ | This device's copy belongs to an account that was erased.
 docs/user-guide/local-copy/ | which makes the copy the device's local data as when a subscription ends
-docs/user-guide/local-copy/ | pauses on Paused — payment
 docs/user-guide/local-copy/ | it meets the refusal described next
 docs/user-guide/local-copy/ | A device with nothing to send pulls instead
 docs/user-guide/local-copy/ | the next sign-in takes a new copy of the new account once the server admits you
 docs/user-guide/local-copy/ | A kept copy leaves the device in local mode
-docs/user-guide/local-copy/ | only Discard leads to the fresh copy
+docs/user-guide/local-copy/ | discarding them leads to the fresh copy
+docs/user-guide/local-copy/ | only keeping the copy or signing out goes on
 docs/user-guide/local-copy/ | nothing reaches the account until you choose one
 docs/user-guide/local-copy/ | Your account still exists, so the changes not yet sent go first
 legal/privacy/ | their unsent changes are refused and never reach a new account

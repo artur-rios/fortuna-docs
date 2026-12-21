@@ -196,21 +196,25 @@ makes an empty profile with no subscription for the account that signs in anew;
 if you subscribe again, it meets the refusal described next.
 
 A device with changes not yet sent stops at the first of them. The sync status
-line says "This device's copy belongs to an account that was erased." and offers
-**Keep this device's copy**, which makes the copy the device's local data as when a
-subscription ends, or **Sign out**. While it is stopped nothing reaches the account until you choose one,
-and **Redo** on a conflict sends nothing and answers the same text. The stop is
-kept only while the app runs: after a restart the first change is sent once more
-and refused again.
+line says "This device's copy belongs to an account that was erased." and
+offers **Keep this device's copy**, which makes the copy the device's local
+data as when a subscription ends, or **Sign out**. While it is stopped nothing
+reaches the account until you choose one, and **Redo** on a conflict sends
+nothing and answers the same text. The stop is kept only while the app runs:
+after a restart the first change is sent once more and refused again.
 
 A device with nothing to send pulls instead, and the server tells it that its
 place in the changes is lost. Once no
 [conflict]({{< relref "/docs/user-guide/local-copy-conflicts" >}}) remains, the
 copy is taken afresh from the new, empty account, and the erased data leaves
-the device. If conflicts remain, a **Redo** is refused and the device stops with
-the same text and buttons: only Discard leads to the fresh copy.
+the device. If conflicts remain, discarding them leads to the fresh copy. A
+**Redo** is refused instead, and the device stops with the same text and
+buttons; from then on, until the app restarts, only keeping the copy or
+signing out goes on.
 
-After you sign out, the device keeps its choice, so the next sign-in takes a new copy of the new account once the server admits you. A kept copy leaves the device in local mode.
+After you sign out, the device keeps its choice, so the next sign-in takes a
+new copy of the new account once the server admits you. A kept copy leaves the
+device in local mode.
 
 ## After the server deletes the data
 

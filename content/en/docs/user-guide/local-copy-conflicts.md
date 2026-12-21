@@ -66,9 +66,10 @@ current data.
   leaves the list, and the records reach the device with the next sync.
 - If the server refuses it again, the conflict stays in the list with the new
   reason.
-- If the account was erased on another device, the server refuses it: the device stops with "This device's copy belongs
-  to an account that was erased." and **Redo** sends nothing until you keep the copy, sign out, or discard the
-  conflicts. See
+- If the account was erased on another device, the server refuses it: the
+  device stops with "This device's copy belongs to an account that was erased."
+  and **Redo** sends nothing until you keep the copy or sign out (or the app
+  restarts). See
   [If the account is erased on another device]({{< relref "/docs/user-guide/local-copy#if-the-account-is-erased-on-another-device" >}}).
 
 When one conflict depends on another, redo the earlier one first. That is why
@@ -118,6 +119,10 @@ For the status states, see
 ## For reference
 
 The server refuses a change by answering 400, 403, 404, 409, 412, 413 or 422.
+Two of these refusals are not conflicts: 400 invalid-cursor and 409
+copy-account-erased say that the device's copy is out of date or belongs to an
+erased account, and the device handles them as described in
+[If the account is erased on another device]({{< relref "/docs/user-guide/local-copy#if-the-account-is-erased-on-another-device" >}}).
 
 ## Sources
 
