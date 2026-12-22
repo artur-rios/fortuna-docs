@@ -47,12 +47,38 @@ email when the subscription ends and another 7 days before the deletion. Your pr
 and subscription record stay, so you can sign in and subscribe again. You can save
 your personal-data archive at any time.
 
+For local copies, the server also keeps what lets devices sync: the change journal, one
+entry per record noting that it changed, kept while the record exists; the records of
+deletions, which tell a device that a record is gone, kept for 180 days; and replay
+receipts, with the response bodies of the changes they answer, and superseded-id
+mappings, kept for 90 days. The Owner can change these figures, which are defaults, and
+the clean-up that removes what is older runs while sync is on. All of it is deleted when
+you erase your account. At the 30-day deletion, the receipts and the mappings are
+deleted and the records of deletions stay, so your devices learn that the data was
+deleted.
+
 Log lines follow the rotation of the log files and outlive an erasure of your account.
 
 ## Your rights
 
 You can export your data as a personal-data archive, erase your account, and give or
 withdraw consent, all on the Privacy screen of the app.
+
+## Local copies
+
+On a device where you keep a copy, your data is stored on that device as well as on the
+server. The copy is stored unencrypted on the device, as in local mode. A device key kept
+in the platform's secure storage opens it; the device key does not encrypt it.
+
+Signing out erases the copy and its key from the device. If you first save the copy as a
+personal-data archive, the archive stays where you save it. Choosing *Server only* also
+erases the copy and its key. Erasing your account erases the copy on the device you erase
+it from.
+
+When the server no longer admits you, the app offers to keep the copy as the device's local
+data. Kept, it is no longer synced and stays on the device; the server's copy is kept as
+[How long it is kept](#how-long-it-is-kept) says. See
+[Keep a copy on this device]({{< relref "/docs/user-guide/local-copy" >}}), which also says what other devices do after you erase your account: their unsent changes are refused and never reach a new account.
 
 ## Local mode and self-hosted instances
 
@@ -61,4 +87,4 @@ web app is one), the app still reads the plans, and whether payments are on, fro
 Fortuna's hosted instance, and the hosted API logs each
 request with its IP address. A self-hosted instance sends nothing to the Owner.
 
-Last updated: 2026-12-20
+Last updated: 2026-12-22

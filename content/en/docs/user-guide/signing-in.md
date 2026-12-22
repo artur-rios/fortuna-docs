@@ -256,13 +256,24 @@ before showing any screen that depends on it.
 - **The instance cannot be reached.** A screen titled "Could not restore your
   session" shows the reason with a **Retry** button. The token is kept, because it
   may still be valid, and you are not admitted on an unverified token.
-- **Secure storage is unavailable**, for example on the web with site data
-  blocked: "This device cannot store a session securely, so a previous one could
-  not be restored. Please sign in." There is no retry, since it would fail
-  identically.
-- **The API rejects the token**, or the stored token cannot be read: it is
+- **Secure storage can't be used**, for example on the web with site data
+  blocked: it can be neither read nor reset, or a write to it fails. The
+  application never stops at start-up for it: it goes on to sign-in. Signing in
+  still works, but the token is held in memory, so the session holds only until
+  Fortuna closes. Where the storage can't be read, the sign-in screen says "This
+  device can't keep you signed in: you'll be asked to sign in each time Fortuna
+  starts." No
+  [local copy]({{< relref "/docs/user-guide/local-copy#turning-it-on" >}}) can be
+  started on the device until Fortuna restarts.
+- **On Android, secure storage that can't be opened at all**, as after the
+  app's data is restored onto another phone, is reset instead of stopping the
+  application: what it held is gone, the session token and a local copy's
+  device key included, so that copy can then only be
+  [discarded]({{< relref "/docs/user-guide/local-copy#uninstalling-and-a-key-that-is-lost" >}}).
+  No local copy can be started until Fortuna restarts.
+- **The API rejects the token**, or a stored token that can't be parsed: it is
   discarded and you sign in again, with "The stored session could not be read.
-  Please sign in again." for an unreadable one.
+  Please sign in again." for one that can't be parsed.
 - **Local mode.** The core cannot verify a token at all, so a stored session is discarded with the core's reason, and you sign in again.
 
 The token is attached to requests that need it and is never put in an address
