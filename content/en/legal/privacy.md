@@ -87,4 +87,4 @@ web app is one), the app still reads the plans, and whether payments are on, fro
 Fortuna's hosted instance, and the hosted API logs each
 request with its IP address. A self-hosted instance sends nothing to the Owner.
 
-Last updated: 2026-12-21
+Last updated: 2026-12-22
