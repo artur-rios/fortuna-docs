@@ -102,8 +102,8 @@ Things to know before you use one:
 
 | Requirement | Used for |
 | --- | --- |
-| .NET 10 SDK | Building and running the API from source. The `Dockerfile` builds on `mcr.microsoft.com/dotnet/sdk:10.0` and runs on `mcr.microsoft.com/dotnet/aspnet:10.0`. |
-| PostgreSQL | The database of a shared instance. The repository states no minimum version; its functional tests start `postgres:17-alpine` and `postgres:18-alpine` containers. |
+| .NET 10 SDK | Building and running the API from source. The `Dockerfile` builds on `mcr.microsoft.com/dotnet/sdk:10.0.405` and runs on `mcr.microsoft.com/dotnet/aspnet:10.0.16`. |
+| PostgreSQL | The database of a shared instance. The repository states no minimum version; its functional tests start `postgres:18-alpine` containers. |
 | Docker | The container workflow below, and the functional tests (Testcontainers). |
 | Python 3 | The helper scripts under `scripts/`, such as the migrations menu. |
 | Rust, stable channel | Only for the native core. |
@@ -352,7 +352,7 @@ python3 scripts/migrations.py
 
 The native core is a Rust library inside the API repository, in
 `native/fortuna-core`. You need it for local mode and nowhere else. It
-needs the stable Rust toolchain; the declared minimum is Rust `1.85`.
+needs the stable Rust toolchain; the declared minimum is Rust `1.89`.
 
 ```bash
 cargo test  --manifest-path native/fortuna-core/Cargo.toml
@@ -383,7 +383,7 @@ not when it starts.
 
 | Requirement | Used for |
 | --- | --- |
-| Flutter SDK, stable channel, latest release | Everything. The repository pins no number. `pubspec.yaml` needs Dart `^3.13.2`, which first ships in Flutter 3.47.2, and the web `Dockerfile` pins Flutter 3.47.4. |
+| Flutter SDK, stable channel, latest release | Everything. The repository pins no number. `pubspec.yaml` needs Dart `^3.13.2`, which first ships in Flutter 3.47.2, and the web `Dockerfile` pins Flutter 3.50.1. |
 | The desktop toolchain of the platform you build for | Windows or Linux desktop builds. |
 | On Linux: `clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libstdc++-12-dev libsecret-1-dev` | What the CI Linux job installs before `flutter build linux`. |
 | For Android: a Java 17 JDK | What the CI Android job uses (Temurin 17). |
@@ -599,7 +599,7 @@ archive and installing the app, is on the user guide's
 ### Web container image
 
 The repository's `Dockerfile` builds the web target into an image: a pinned
-Flutter SDK (3.47.4) compiles `build/web`, and `nginxinc/nginx-unprivileged:alpine`
+Flutter SDK (3.50.1) compiles `build/web`, and `nginxinc/nginx-unprivileged:1.31.7-alpine3.24`
 serves it as a non-root user on port `8080`, with a fallback to `index.html` for
 deep links. It expects TLS to be terminated in front of it.
 

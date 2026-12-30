@@ -309,7 +309,7 @@ InMemory/OperatingSystem · `AuditOutcome` Succeeded/Refused · `TableColumnType
   SQLite via EF (`FORTUNA_DATA_DATABASETYPE=SQLite`) — "an alternative local deployment" (A:README
   "Running"; A:OPS §6 last paragraph). Managed and native SQLite schemas "are not interchangeable files" (A:OPS §6).
 - **Native core**: a **Rust** `cdylib` (crate `fortuna-native-core` v`0.1.0`, lib name `fortuna_core`,
-  edition 2024, `rust-version = "1.85"`) with its own SQLite persistence (`rusqlite` bundled, tables
+  edition 2024, `rust-version = "1.89"`) with its own SQLite persistence (`rusqlite` bundled, tables
   prefixed `native_`, idempotent migrations at init). Chosen "after the .NET NativeAOT feasibility probe
   showed that EF Core 10 could not produce this library reliably"; it does not link the .NET assemblies
   (A:native/README.md intro, "Persistence boundary"; A:native/fortuna-core/Cargo.toml; A:TSD §4.1).
@@ -441,13 +441,13 @@ InMemory/OperatingSystem · `AuditOutcome` Succeeded/Refused · `TableColumnType
 
 ### Prerequisites (exact where pinned)
 - API: **.NET 10 SDK** (`net10.0`, C# 14); PostgreSQL (shared) or SQLite (offline); **Rust stable**
-  (MSRV `1.85`, edition 2024) for the native core; Docker for container workflow and functional tests
+  (MSRV `1.89`, edition 2024) for the native core; Docker for container workflow and functional tests
   (Testcontainers); Python 3 for `scripts/` (A:README "Installation"; A:CONTRIBUTING "Prerequisites"; A:TSD §2).
-- Local dotnet tools pinned in `.config/dotnet-tools.json`: `dotnet-ef` 10.0.12,
-  `dotnet-reportgenerator-globaltool` 5.5.11, `swashbuckle.aspnetcore.cli` 10.3.0 (A:.config/dotnet-tools.json).
+- Local dotnet tools pinned in `.config/dotnet-tools.json`: `dotnet-ef` 10.0.16,
+  `dotnet-reportgenerator-globaltool` 5.6.3, `swashbuckle.aspnetcore.cli` 11.0.1 (A:.config/dotnet-tools.json).
 - UI: **Flutter SDK stable, latest** (no pin in docs, U:TSD §1.1); `pubspec.yaml` `sdk: ^3.13.2`;
-  `pubspec.lock` sdks `dart: ">=3.13.2 <4.0.0"`, `flutter: ">=3.44.0"`; Docker image pins Flutter
-  **3.47.4** ("the first 3.47 release is 3.47.2, the earliest Flutter whose Dart satisfies `sdk: ^3.13.2`")
+  `pubspec.lock` sdks `dart: ">=3.13.2 <4.0.0"`, `flutter: ">=3.47.0"`; Docker image pins Flutter
+  **3.50.1** ("the first 3.47 release is 3.47.2, the earliest Flutter whose Dart satisfies `sdk: ^3.13.2`")
   (U:README "Container image (web)"; U:Dockerfile). Linux desktop toolchain: `clang cmake ninja-build
   pkg-config libgtk-3-dev liblzma-dev libstdc++-12-dev libsecret-1-dev`; Android build uses Temurin Java 17 (U:.github/workflows/build.yml).
 
@@ -492,8 +492,8 @@ docker compose --env-file docker/local.env up -d --build      # API on http://lo
   `${API_PORT:-8080}:8080`, volumes `logs`, `attachments`, healthcheck `curl --fail --silent
   http://localhost:8080/healthcheck` every 15s, `extra_hosts host.docker.internal:host-gateway`;
   PostgreSQL is not a service (A:docker-compose.yml).
-- Dockerfile: `mcr.microsoft.com/dotnet/sdk:10.0` (digest-pinned) build → `dotnet publish` → `dotnet ef
-  migrations bundle` to `/app/fortuna-migrate`; runtime `mcr.microsoft.com/dotnet/aspnet:10.0` (digest-pinned),
+- Dockerfile: `mcr.microsoft.com/dotnet/sdk:10.0.405` (digest-pinned) build → `dotnet publish` → `dotnet ef
+  migrations bundle` to `/app/fortuna-migrate`; runtime `mcr.microsoft.com/dotnet/aspnet:10.0.16` (digest-pinned),
   runs as `$APP_UID`, `EXPOSE 8080 9464`, entrypoint `docker/entrypoint.sh` (A:Dockerfile).
 - **Migrations**: entrypoint runs `/app/fortuna-migrate` when `FORTUNA_RUN_MIGRATIONS` is `true`
   (default) using `FORTUNA_DATA_CONNECTIONSTRING`; developer menu `python3 scripts/migrations.py`
@@ -513,9 +513,9 @@ cargo test  --manifest-path native/fortuna-core/Cargo.toml
 cargo build --manifest-path native/fortuna-core/Cargo.toml --release
 git diff --exit-code -- native/fortuna-core/include/fortuna_core.h   # header drift check
 ```
-- Crates: argon2 0.6.0, base64 0.23.1, chrono 0.4.45, rusqlite 0.40.2 (bundled), serde 1.0.228,
-  serde_json 1.0.151 (arbitrary_precision), sha2 0.11.0, rust_decimal 1.40.0, uuid 1.26.0, zeroize 1.9.0,
-  zip 7.2.0; build: cbindgen 0.29.4 (A:native/fortuna-core/Cargo.toml). (A:TSD §3.3 says serde `1.0.229` — see §10.)
+- Crates: argon2 0.6.0, base64 0.23.1, chrono 0.4.45, rusqlite 0.44.0 (bundled), serde 1.0.228,
+  serde_json 1.0.157 (arbitrary_precision), sha2 0.11.0, rust_decimal 1.40.0, uuid 1.26.0, zeroize 1.9.0,
+  zip 9.0.5; build: cbindgen 0.29.4 (A:native/fortuna-core/Cargo.toml). (A:TSD §3.3 says serde `1.0.229` — see §10.)
 
 ### UI: run per target (U:README "Installation", "Running"; U:CONTRIBUTING)
 ```bash
@@ -542,7 +542,7 @@ flutter run -d chrome --dart-define-from-file=config/local.json --web-browser-fl
   `--no-web-resources-cdn` and `FORTUNA_TRANSPORT_FFI=false`; a `core` stage builds the web core
   (`ci/fetch-core.sh web`, from `native/CORE_VERSION`) into `web/core/`, served at `core/` (`worker.js`,
   `fortuna_core.js`, `fortuna_core_bg.wasm`), nginx `location /core/` answers 404 for a missing file
-  (U:Dockerfile; U:docker/nginx.conf); runtime `nginxinc/nginx-unprivileged:alpine`
+  (U:Dockerfile; U:docker/nginx.conf); runtime `nginxinc/nginx-unprivileged:1.31.7-alpine3.24`
   on 8080, `/healthz` returns `ok`, SPA fallback `try_files $uri $uri/ /index.html` (U:README; U:Dockerfile; U:docker/nginx.conf).
   Warning: build args "are public. Never pass a secret" (U:README).
 
@@ -885,22 +885,22 @@ UI: 60 fps, no frame > 16 ms; paint < 100 ms after response; cold start < 3 s de
   pull request; Status follows Todo, In Progress, Testing, Done.") (`gh project view`).
 
 ### Tech stack versions
-- **API pinned** (A:Directory.Packages.props): ArturRios.Data.PostgreSql 3.0.2, ArturRios.Data.Relational.Core
-  5.0.0, ArturRios.Mediator 2.0.0, ArturRios.Util 2.1.0, ArturRios.Util.Test 4.0.0, ArturRios.Util.WebApi 5.1.0,
+- **API pinned** (A:Directory.Packages.props): ArturRios.Data.PostgreSql 4.0.4, ArturRios.Data.Relational.Core
+  5.0.4, ArturRios.Mediator 2.0.4, ArturRios.Util 2.3.2, ArturRios.Util.Test 6.1.3, ArturRios.Util.WebApi 6.0.3,
   ClosedXML 0.105.1, PdfPig 0.1.16, EFCore.NamingConventions 10.0.1, Microsoft.EntityFrameworkCore(+Abstractions,
-  Analyzers, Design, Relational, Sqlite) 10.0.12, Microsoft.AspNetCore.DataProtection(+EntityFrameworkCore) 10.0.12,
-  Microsoft.AspNetCore.Mvc.Testing 10.0.12, AWSSDK.S3 4.0.104.1, FluentValidation 12.1.1, Serilog 4.4.0,
-  Serilog.AspNetCore 10.0.0, Serilog.Sinks.Map 2.0.0, Swashbuckle.AspNetCore 10.3.0,
-  OpenTelemetry.Extensions.Hosting 1.19.1, OpenTelemetry.Instrumentation.AspNetCore/Http 1.19.0,
-  OpenTelemetry.Exporter.Prometheus.AspNetCore 1.19.1-beta.1, Bogus 35.6.5, Microsoft.NET.Test.Sdk 18.10.1,
-  Moq 4.21.0, SSH.NET 2026.0.0, Testcontainers.PostgreSql 4.15.0, coverlet.collector 10.1.0, xunit 2.9.3,
-  xunit.runner.visualstudio 4.0.0. `TreatWarningsAsErrors` true (A:Directory.Build.props).
-- API platform: .NET 10 / C# 14; native Rust 2024, MSRV 1.85 (A:TSD §2).
-- **UI resolved** (U:pubspec.lock): flutter_riverpod 3.4.3, go_router 18.0.2, dio 5.11.1, retrofit 4.10.0,
-  json_annotation 4.12.0, decimal 3.2.6, intl 0.20.3, flutter_secure_storage 11.2.0, shared_preferences 2.5.5,
-  file_picker 13.1.0, ffi 2.2.0, google_sign_in 7.2.0, qr_flutter 4.1.0, file_saver 0.4.0, fl_chart 1.2.0
-  (pubspec `^1.1.1`), flutter_lints 6.0.0, mocktail 1.0.5, build_runner 2.16.1, json_serializable 6.14.1,
-  retrofit_generator 10.2.11, swagger_parser 1.45.0, ffigen 22.0.0. Material 3 (U:TSD §2).
+  Analyzers, Design, Relational, Sqlite) 10.0.16, Microsoft.AspNetCore.DataProtection(+EntityFrameworkCore) 10.0.16,
+  Microsoft.AspNetCore.Mvc.Testing 10.0.16, AWSSDK.S3 4.1.4.3, FluentValidation 12.2.0, Serilog 4.4.2,
+  Serilog.AspNetCore 10.0.0, Serilog.Sinks.Map 2.0.0, Swashbuckle.AspNetCore 11.0.1,
+  OpenTelemetry.Extensions.Hosting 1.22.0, OpenTelemetry.Instrumentation.AspNetCore/Http 1.21.0,
+  OpenTelemetry.Exporter.Prometheus.AspNetCore 1.20.1-beta.1, Bogus 35.6.5, Microsoft.NET.Test.Sdk 18.13.0,
+  Moq 4.21.0, SSH.NET 2026.0.1, Testcontainers.PostgreSql 4.17.0, coverlet.collector 10.1.1, xunit.v3.mtp-off 4.0.4,
+  xunit.runner.visualstudio 4.0.2. `TreatWarningsAsErrors` true (A:Directory.Build.props).
+- API platform: .NET 10 / C# 14; native Rust 2024, MSRV 1.89 (A:TSD §2).
+- **UI resolved** (U:pubspec.lock): flutter_riverpod 3.5.0, go_router 18.1.4, dio 5.11.1, retrofit 4.10.0,
+  json_annotation 4.12.0, decimal 3.2.6, intl 0.20.3, flutter_secure_storage 11.2.0, shared_preferences 2.5.6,
+  file_picker 13.3.3, ffi 2.2.0, google_sign_in 7.2.0, qr_flutter 4.1.0, file_saver 0.7.0, fl_chart 1.3.1
+  (pubspec `^1.3.1`), flutter_lints 6.0.0, mocktail 1.0.5, build_runner 2.17.1, json_serializable 6.15.2,
+  retrofit_generator 10.3.3, swagger_parser 2.3.0, ffigen 23.0.0. Material 3 (U:TSD §2).
 
 ---
 

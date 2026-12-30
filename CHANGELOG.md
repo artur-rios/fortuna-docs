@@ -38,6 +38,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The billing guide and the plans page link to *Keep a copy on this device*, and the billing guide says that on a
   device keeping a copy, the subscription notice offers *Keep this device's copy* in place of *Take my data*.
 
+### Fixed
+
+- The installation and architecture pages name the versions and images the released applications pin: Rust 1.89 as
+  the core's minimum, the .NET SDK and runtime images, PostgreSQL 18 in the tests, Flutter 3.50.1 and nginx 1.31.7
+  in the web image.
+
 ## 2026-12-21
 
 ### Changed
