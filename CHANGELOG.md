@@ -43,6 +43,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The installation and architecture pages name the versions and images the released applications pin: Rust 1.89 as
   the core's minimum, the .NET SDK and runtime images, PostgreSQL 18 in the tests, Flutter 3.50.1 and nginx 1.31.7
   in the web image.
+- The pages name the released versions, API v4.7.0 and UI v2.2.0, where they gave v2.1.0 and v1.0.0 as the latest.
+  *Getting a release* says what a UI release carries (the web zip, the Android APK, the Linux archive and the
+  Windows zip, each with the Fortuna core), where it said that no release had files.
+- The Operations, Installation and Development pages describe the checks Jenkins runs from each repository's
+  `yggdrasil.yml`, and the two GitHub workflows that remain (`native-core.yml` and `release-windows.yml`), in place
+  of the GitHub workflows that were removed. The Repositories and Development pages say that the repositories live
+  on the project's git server and that the GitHub ones are read-only mirrors.
+- The API reference follows the OpenAPI document of v4.7.0: 162 operations in 35 groups, the eighteen anonymous
+  routes, who may call what, the `402` answer and the billing webhook's own rate limit. Operations names
+  `FORTUNA_CLOUDFLARE_PROXIED` among the client address rules.
+- The user guide no longer gives sign-up, the two-factor challenge, the Recurring screen and attachments as
+  unreleased. *Import a file* lists what the screen asks for, where it said the screen sent the file alone, and
+  *Signing in* mentions the invitation code.
 
 ## 2026-12-21
 

@@ -10,19 +10,24 @@ Fortuna lives in two code repositories, the API and the UI, and this
 documentation site has a repository of its own. Both code repositories keep
 their context documents in `docs/initial/` and their normative specification in
 `docs/requirements/`, and both track their work on GitHub project boards and
-milestones.
+milestones. Their home is the project's own git server
+([fortuna-api](https://git.techcraftsmen.net/artur-rios/fortuna-api),
+[fortuna-ui](https://git.techcraftsmen.net/artur-rios/fortuna-ui)); the GitHub
+repositories this site links to are read-only mirrors of it, so a pull request
+is opened on the git server.
 
 ## The repositories
 
 | Repository | What it holds | Default branch | Latest release |
 | --- | --- | --- | --- |
-| [fortuna-api](https://github.com/artur-rios/fortuna-api) | The API, built with ASP.NET Core on .NET 10, and the native core in Rust (`native/`), with the committed OpenAPI document, the specification documents and the tests. | `develop` | [v2.1.0](https://github.com/artur-rios/fortuna-api/releases/tag/v2.1.0) |
-| [fortuna-ui](https://github.com/artur-rios/fortuna-ui) | The Flutter application for the web, Windows, Linux and Android that reads and writes through the API, with its specification documents. | `develop` | [v1.0.0](https://github.com/artur-rios/fortuna-ui/releases/tag/v1.0.0) |
-| [fortuna-docs](https://github.com/artur-rios/fortuna-docs) | This site: documentation only, no software and no package. | `main`, the branch its Pages workflow publishes from | None |
+| [fortuna-api](https://github.com/artur-rios/fortuna-api) | The API, built with ASP.NET Core on .NET 10, and the native core in Rust (`native/`), with the committed OpenAPI document, the specification documents and the tests. | `develop` | [v4.7.0](https://github.com/artur-rios/fortuna-api/releases/tag/v4.7.0) |
+| [fortuna-ui](https://github.com/artur-rios/fortuna-ui) | The Flutter application for the web, Windows, Linux and Android that reads and writes through the API, with its specification documents. | `develop` | [v2.2.0](https://github.com/artur-rios/fortuna-ui/releases/tag/v2.2.0) |
+| [fortuna-docs](https://github.com/artur-rios/fortuna-docs) | This site: documentation only, no software and no package. | `main`, the branch Jenkins deploys the site from | None |
 
-Both code repositories mark those releases **Latest** on GitHub. The API's
-earlier release is
-[v2.0.0](https://github.com/artur-rios/fortuna-api/releases/tag/v2.0.0), and
+Those are the newest release of each code repository. The releases
+before them are API
+[v4.6.1](https://github.com/artur-rios/fortuna-api/releases/tag/v4.6.1) and UI
+[v2.1.0](https://github.com/artur-rios/fortuna-ui/releases/tag/v2.1.0), and
 v1.0.0 of the API has a tag but no GitHub release. Each repository's releases
 page ([API](https://github.com/artur-rios/fortuna-api/releases),
 [UI](https://github.com/artur-rios/fortuna-ui/releases)) lists every version,
@@ -30,9 +35,10 @@ and each repository's `CHANGELOG.md` is the curated record of what changed:
 [API](https://github.com/artur-rios/fortuna-api/blob/develop/CHANGELOG.md),
 [UI](https://github.com/artur-rios/fortuna-ui/blob/develop/CHANGELOG.md).
 
-{{% alert title="GitHub releases carry no files" color="warning" %}}
-The releases of both code repositories have no attached files, and no installer
-or package exists yet. What you can build or take from CI instead is in
+{{% alert title="Only UI releases carry files" color="warning" %}}
+A UI release carries the web build, the Android APK, a Linux archive and a
+Windows zip. An API release has no attached files, and no installer or package
+exists yet. What each file is, and what you build yourself, is in
 [Getting a release]({{< relref "/docs/installation#getting-a-release" >}}).
 {{% /alert %}}
 

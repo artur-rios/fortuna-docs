@@ -176,8 +176,8 @@ a password account it will not link, the API's reason is shown.
 
 ## UC-47: Sign Up
 
-**Release state:** this use case is on the `develop` branch and listed as
-Unreleased in the UI changelog. It is not in the v1.0.0 release.
+**Release state:** released in v1.1.0 of the UI. The invitation code, below,
+came with v2.0.0.
 
 **Screens:** Create an account, `/sign-up`, then Verify your email address,
 `/verify-email?token=…`. Not offered in local mode, where the local account has
@@ -200,6 +200,11 @@ its own creation screen.
 
 Notable alternatives:
 
+- **An instance that asks for an invitation** shows an invitation code field;
+  one that is closed or takes no invitations shows none. Opening an invitation
+  link fills the code and checks it. An account created with a code is ready at
+  once, and the screen offers **Sign in**; signing up with Google passes the
+  code along.
 - **An address that already has an account** gets the same answer as a new one,
   worded the same; the account's holder is emailed by the instance.
 - **A wrong confirmation password** is shown under the password field, and you

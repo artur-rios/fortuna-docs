@@ -117,7 +117,13 @@ An upload of more than one file is refused there, with the reason.
    refused: "… is not a file this source reads. Choose a .xlsx or .xls file." A file
    over 25 MB is refused: "… is N MB, and the limit is 25.0 MB." In both cases the
    card "That file was not sent" explains, and nothing leaves your device.
-4. A good file shows its name and "N KB, ready to send." with **Import this file**.
+4. A good file shows its name and "N KB, ready to send.", and the screen asks
+   where the import belongs: the **Credit card** for a PDF invoice, or the
+   **Account or card** for a workbook. For a workbook it also asks for the
+   columns, each named as its header reads in the workbook: the **Date column**,
+   the **Amount column** and the **Direction column (expense or earning)**, with
+   the description, category and reference columns optional, and the choice
+   **Create the categories it names that I lack**. Then press **Import this file**.
 5. While it uploads the card reads "Sending …" with a progress bar.
 6. When the API accepts the upload it answers with a job, and the card says "The
    import has started": "It runs on the instance. You can follow it under Imports,
@@ -131,17 +137,18 @@ Notable alternatives:
 - An unreadable file is refused by the API and its reason is shown; the interface
   does not try to fix it.
 
-**What this screen does not ask for.** It sends the file and nothing else. The
-API's import endpoints also take a target and, for a workbook, a column mapping:
-a financial account or credit card for a spreadsheet, a credit card for a PDF, and
-the date, amount and direction columns. The API's own checks require them (see the
+**What the API requires.** The API's import endpoints take a target and, for a
+workbook, a column mapping: a financial account or credit card for a spreadsheet,
+a credit card for a PDF, and the date, amount and direction columns. The API's own
+checks require them (see the
 [Excel](https://github.com/artur-rios/fortuna-api/blob/develop/src/Application/ArturRios.Fortuna.Command/Input/Validation/ImportExcelWorkbookCommandValidator.cs)
 and
 [PDF](https://github.com/artur-rios/fortuna-api/blob/develop/src/Application/ArturRios.Fortuna.Command/Input/Validation/ImportPdfInvoiceCommandValidator.cs)
-validators). This version's screen has no field for any of them, so as built, expect
-the API to refuse an upload started here, and the refusal appears on this screen as
-"The import did not start". The mismatch is between the interface and the API, not
-something you can work around on this screen.
+validators). Since v2.1.0 the screen asks for them once a file is chosen, and
+refuses in the form a required column left blank or one column named twice, as
+the API would. Before v2.1.0 the screen sent the file alone, and the API refused
+every import started here. With no account or card to choose, the screen says to
+add one first.
 
 ## UC-33: Monitor an Import Job
 

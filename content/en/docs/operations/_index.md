@@ -164,6 +164,7 @@ limiter uses.
 | The proxy is listed | The caller's: the rightmost `X-Forwarded-For` entry, the one hop the proxy vouches for. An earlier entry a caller forged is ignored. |
 | The proxy is not listed | The proxy's, which identifies nobody, so every caller shares one rate-limit partition. |
 | A connection from outside the listed ranges sends `X-Forwarded-For` | The connection's own address. The header is ignored. |
+| Cloudflare is in front of the listed proxy, with `FORTUNA_CLOUDFLARE_PROXIED=true` (since API v4.7.0) | The visitor's: the entry Cloudflare appended, before its own address. Without the setting it is the Cloudflare address that served the visitor, which unrelated visitors share. |
 
 Never list a range a caller can originate from: anything trusted here can claim
 any address it likes. Set the proxy's network in production, or every caller is
@@ -477,25 +478,41 @@ and no secret, and its entrypoint applies pending migrations when
 to any public registry; see
 [Getting a release]({{< relref "/docs/installation#getting-a-release" >}}).
 
-**Continuous integration** runs on every pull request into, and every commit to,
-`develop` and `main`. The workflows that report a required check run with no
-path filters, so a change to an unlisted path cannot merge without evidence that
-everything still passes.
+**Continuous integration** is Jenkins. It runs the checks each repository
+declares in its `yggdrasil.yml`, each one a script under `ci/` that also runs on
+a developer machine, on every pull request into, and every commit to, `develop`
+and `main`. Some checks are path-filtered: they run only when a file they are
+built from changes, and Jenkins reports a skipped one as passed. In the API
+those are `docker` and the four native checks; in the UI, `analyze-and-test`,
+`api-client-drift` and `bindings-drift`.
 
-| Repository | Workflow | What it does |
+| Repository | Check | What it does |
 | --- | --- | --- |
-| API | `tests.yml` | Tests the helper scripts, checks for a blank line above every `return`, `break` and `yield`, restores, scans for vulnerable dependencies, builds once in Release, fails any test with no category, runs the unit suite, then the functional suite on a Testcontainers PostgreSQL, fails below the coverage floor, uploads the report, and builds the container image in a separate job. |
-| API | `check-openapi.yml` | Regenerates the OpenAPI document from the code and fails if the committed one differs (IR-14). |
-| API | `native-core.yml` | Tests on the declared minimum Rust version, then format-checks, lints and tests the native core on Windows and Linux, builds each release library, rejects generated-header drift and uploads the library and header as artifacts. It runs only when the native core or the OpenAPI document changes. |
-| API | `audit.yml` | Checks the native core's Cargo dependencies against the RustSec advisory database on every pull request. |
-| API | `branch-policy.yml` | Enforces the branching model on pull requests into `develop` and `main`. |
-| UI | `ci.yml` | Verifies formatting, runs `flutter analyze`, the boundary rules and `flutter test --coverage`. The gate for merging. |
-| UI | `check-generated.yml` | Regenerates the API client and the FFI bindings, diffs the vendored header against the API's published one, and fails on any difference. |
-| UI | `branch-policy.yml` | Enforces the branching model. |
-| UI | `build.yml` | On a `v*` tag and on demand, builds the four targets and keeps the outputs as workflow artifacts. |
+| API | `test` | Tests the helper scripts, checks for a blank line above every `return`, `break` and `yield`, restores, scans for vulnerable dependencies, checks formatting (`dotnet format --verify-no-changes`), builds once in Release, regenerates the OpenAPI document from the code and fails if the committed one differs (IR-14), fails any test with no category, runs every unit and functional test once (the functional ones on a Testcontainers PostgreSQL), and fails below the coverage floor, keeping the report with the build. |
+| API | `docker` | Builds the container image, only to check that the `Dockerfile` builds. Nothing is pushed. |
+| API | `audit` | Checks the native core's Cargo dependencies against the RustSec advisory database on every pull request. |
+| API | `native-msrv` | Tests the native core on the declared minimum Rust version. Like the other native checks, it runs only when the native core or the OpenAPI document changes. |
+| API | `native-build` | Format-checks, lints and tests the native core on Linux, builds the release library, rejects generated-header drift and compiles the C and C++ consumers of the header. |
+| API | `native-android` | Builds the native core for Android (arm64-v8a and x86_64) and keeps the libraries with the build. |
+| API | `native-web` | Builds the core for browsers (WebAssembly), runs it in Chromium, Firefox and WebKit, and checks the module against its size budget. |
+| API | `branch-policy` | Enforces the branching model on pull requests into `develop` and `main`. |
+| UI | `analyze-and-test` | Verifies formatting, runs `flutter analyze`, the boundary rules and `flutter test --coverage`, then compiles the web app. The gate for merging. |
+| UI | `api-client-drift` | Regenerates the API client and fails on any difference from what is committed. |
+| UI | `header-drift` | Fails when the vendored C header differs from the one the API publishes. |
+| UI | `bindings-drift` | Regenerates the FFI bindings and fails on any difference from what is committed. |
+| UI | `branch-policy` | Enforces the branching model. |
 
-What those artifacts are, and that no installer or package is published yet, is
-under [What CI keeps]({{< relref "/docs/installation#what-ci-keeps" >}}). The
+Two GitHub Actions workflows remain, on the GitHub copies of the repositories,
+and neither is a required check. The API's `native-core.yml` format-checks,
+lints, tests and builds the native core on Windows when the native core or the
+OpenAPI document changes, and keeps `fortuna_core.dll` and the header as a
+workflow artifact. The UI's `release-windows.yml` builds the Windows zip of a
+release: Jenkins starts it on the release's tag and adds the zip to the release,
+beside the web, Android and Linux files it builds itself with
+`ci/release-build.sh`.
+
+What a release carries, and what CI keeps, is under
+[Getting a release]({{< relref "/docs/installation#getting-a-release" >}}). The
 branching model and the release steps are on the
 [Development]({{< relref "/docs/development" >}}) page.
 
@@ -533,11 +550,11 @@ The API's README still says the platform requirements run from `IR-01` to
 | IR-18 | One `docker-compose.yml` for every environment, differing only in the environment file. |
 | IR-19 | The container declares a health check against the liveness endpoint. |
 | IR-20 | No Heimdall connection on the request path, and a local-mode installation runs with no network at all. |
-| IR-21 | The native core publishes `fortuna_core.dll` (Windows x64) and `libfortuna_core.so` (Linux x64, and Android arm64-v8a and x86_64) with its generated C header. |
+| IR-21 | The native core publishes `fortuna_core.dll` (Windows x64) and `libfortuna_core.so` (Linux x64, and Android arm64-v8a and x86_64) with its generated C header, and the WebAssembly build of the same core for the web. |
 | IR-22 | Native initialization takes an explicit database path and configuration; shutdown invalidates all process-local sessions. |
 | IR-23 | A native operation called before initialization returns status `503` and a JSON failure envelope rather than crashing. |
 | IR-24 | Every native function that returns JSON allocates it natively, documents ownership, and accepts release through `fortuna_string_free`. |
-| IR-25 | Native CI builds and tests on Windows and Linux, rejects generated-header drift and publishes the platform artifacts. The requirements now add Android arm64-v8a and x86_64 builds, which are in the unreleased local-mode work. |
+| IR-25 | Native CI builds and tests on Windows and Linux, builds for Android arm64-v8a and x86_64 and for the web, rejects generated-header drift and publishes the platform artifacts. |
 | IR-26 | The native core owns a namespaced SQLite schema independent of EF migrations, with money stored as `TEXT`. |
 | IR-27 | Prometheus metrics only on a dedicated private listener, selected by the connection's local port. |
 

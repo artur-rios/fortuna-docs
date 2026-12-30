@@ -3,7 +3,7 @@ title: API reference
 linkTitle: API reference
 weight: 60
 description: >
-  What the Fortuna API accepts and returns: how callers authenticate, who may call what, the response envelope and error statuses, paging, filtering and sorting, rate limiting, and the 31 endpoint groups.
+  What the Fortuna API accepts and returns: how callers authenticate, who may call what, the response envelope and error statuses, paging, filtering and sorting, rate limiting, and the 35 endpoint groups.
 ---
 
 This page is the map to the Fortuna API. It explains the rules every endpoint
@@ -16,7 +16,7 @@ code. The [System Requirements Document](https://github.com/artur-rios/fortuna-a
 describes the intended surface and differs from the real one in places (it lists
 `PUT /api/me`, which does not exist), so when the two disagree this page follows
 the OpenAPI document and the code. The counts below were taken from the document on
-fortuna-api's `main` branch on 2026-10-13, the release v2.1.0 of the API.
+fortuna-api's `main` branch on 2026-12-30, the release v4.7.0 of the API.
 
 ## Authentication
 
@@ -62,13 +62,14 @@ and [what local mode does not offer]({{< relref "/docs/architecture#what-local-m
 ### Anonymous routes
 
 The API denies by default: an authenticated caller is required unless a route is
-explicitly marked anonymous in the code. Thirteen routes are. **The OpenAPI
+explicitly marked anonymous in the code. Eighteen routes are. **The OpenAPI
 document does not mark them**, so this table, checked against the controllers,
 is the place to find them.
 
 | Route | Purpose | Rate limited |
 | --- | --- | :---: |
 | `GET /healthcheck` | Liveness: the service name and the contract version, no dependency checks. | No |
+| `GET /api/server` | Whether the instance takes payments and, if so, the plans and their prices. | No |
 | `POST /api/auth/login` | Exchange an email and password for a token or a two-factor challenge. | Yes |
 | `POST /api/auth/google` | Exchange a Google ID token for a token. | Yes |
 | `POST /api/auth/2fa/verify` | Complete a two-factor challenge. | Yes |
@@ -76,7 +77,11 @@ is the place to find them.
 | `POST /api/auth/password-recovery` | Ask for password-recovery instructions. | Yes |
 | `POST /api/auth/password-reset` | Set a new password with a reset token. | Yes |
 | `POST /api/auth/register` | Register a connected identity. | Yes |
+| `GET /api/auth/registration-mode` | The registration mode of Fortuna's Heimdall scope, so a sign-up page knows whether to ask for an invitation code. | Yes |
+| `POST /api/auth/invitations/check` | Check whether an invitation code would be accepted now. | Yes |
 | `POST /api/auth/verify-email` | Verify an address, or confirm a sign-up. | Yes |
+| `POST /api/billing/{provider}/webhook` | Receive a signed event from the payment provider (`moneta`). | Yes, at its own limit |
+| `GET /api/local-accounts/status` | Whether this installation has a local account, so a client offers sign-in or creation. | Yes |
 | `POST /api/local-accounts` | Create the local account. | No |
 | `POST /api/local-accounts/authenticate` | Sign in to the local account. | Yes |
 | `POST /api/local-accounts/recover` | Spend a recovery code to regain access. | Yes |
@@ -96,15 +101,15 @@ account exists.
 
 Authentication says who the caller is; the role says what they may do. The
 routes fall into five groups. The count of each, taken from the code, adds up to
-the 145 operations in the document.
+the 162 operations in the document.
 
 | Who may call | Operations | Routes |
 | --- | ---: | --- |
-| Anyone | 13 | The [anonymous routes](#anonymous-routes). |
+| Anyone | 18 | The [anonymous routes](#anonymous-routes). |
 | Any signed-in caller | 10 | `GET /api/currencies`, `GET /api/currencies/{code}`, the `/api/auth` routes that act on the caller's own session (Google sign-out, resend verification, the two-factor status, enable, confirm and disable, and two-factor recovery-code regeneration), and `POST /api/local-accounts/recovery-codes/regenerate`. |
-| The user role | 118 | Everything that touches financial data: accounts, cards, investments, transactions, transfers, categories, reports, imports, exports, attachments, the audit trail and the caller's own profile and consents. Two of these, `POST /api/me/data-export` and `GET /api/me/data-export/{jobId}`, also accept a system administrator. |
+| The user role | 127 | Everything that touches financial data: accounts, cards, investments, transactions, transfers, categories, reports, imports, exports, attachments, the audit trail and the caller's own profile and consents, and with them the subscription routes and the two `/api/sync` routes a local copy reads. Four of these, `POST /api/me/data-export`, `GET /api/me/data-export/{jobId}`, `POST /api/me/data-import` and `GET /api/me/data-import/{jobId}`, also accept a system administrator. |
 | Installation administrator | 2 | `POST /api/exchange-rates` (record a manual rate) and `POST /api/exchange-rates/sync`. A Heimdall system administrator, or the owner of a local-mode installation signed in with its local account. |
-| System administrator | 2 | `GET /healthcheck/detailed` and `DELETE /api/users/{id}` (erase a user). |
+| System administrator | 5 | `GET /healthcheck/detailed`, `DELETE /api/users/{id}` (erase a user), `GET /api/users` (the users with their plan, nothing financial), and `PUT` and `DELETE /api/users/{id}/grant` (grant a plan to a user, or take the grant back). |
 
 A caller with the wrong role gets `403 Forbidden`. Three rules sit on top of
 the roles, from the authorization matrix in the System Requirements Document:
@@ -114,8 +119,10 @@ the roles, from the authorization matrix in the System Requirements Document:
   no access to what is in it. A user who names a record that belongs to someone
   else gets `404`, the same answer as for a record that does not exist, so that
   no response reveals what another user holds.
-- **Managing who may sign in is Heimdall's job**, not Fortuna's. The only
-  administrator route for users in Fortuna is erasure, `DELETE /api/users/{id}`.
+- **Managing who may sign in is Heimdall's job**, not Fortuna's. The
+  administrator routes for users in Fortuna are erasure, `DELETE /api/users/{id}`,
+  and, on an instance that takes payments, the list of users and the grant of a
+  plan.
 - **A local account can do everything an account owner can**, except use a
   network source (it has no network offline), so its imports are files only.
 
@@ -162,6 +169,7 @@ over a shared one. The result is a small, consistent set of statuses.
 | --- | --- |
 | `400 Bad Request` | A value is invalid. The message names the failing field. |
 | `401 Unauthorized` | The token is missing, invalid or expired, or credentials were rejected. |
+| `402 Payment Required` | On an instance that takes payments: the caller has no subscription that admits the server (`subscription-required`), the plan does not include Open Finance (`open-finance-required`), or a payment is overdue (`payment-overdue`). The code is in `data.code`. The local account and administrators are never refused, and an instance without payments never answers it. |
 | `403 Forbidden` | The role is not allowed, a financial record was targeted by an administrator, or consent for external data processing is required. |
 | `404 Not Found` | The record does not exist, **or belongs to someone else**; also a local-account route when local authentication is off. |
 | `409 Conflict` | A conflict with existing data, such as hard-deleting a record that has not been soft-deleted first, or an exchange rate that is not available for a conversion. |
@@ -170,10 +178,11 @@ over a shared one. The result is a small, consistent set of statuses.
 | `503 Service Unavailable` | A dependency is down: file storage, or Heimdall. The message gives no upstream detail. |
 
 A request that is accepted for later work, such as a registration, a data export
-or an export job, is answered with `202 Accepted`. The OpenAPI document lists
-only some of these statuses (most operations document only `200`), so
-read the statuses above as the rules the code follows, not as a per-route
-contract. The calendar dates the API accepts are `yyyy-MM-dd`, and amounts are
+or an export job, is answered with `202 Accepted`. The OpenAPI document now
+lists, on each operation, every response a client can receive, from every layer
+down to the proxy in front of the API, so the explorer has the per-route list
+and the table above is the summary. The calendar dates the API accepts are
+`yyyy-MM-dd`, and amounts are
 sent and returned as decimal strings, never as floating-point numbers.
 
 ## Pagination, filtering and sorting
@@ -221,11 +230,12 @@ outputs are not paged. Only the drill-down pages its `transactions`
 
 ## Rate limiting
 
-Ten anonymous routes are rate limited: the eight anonymous `/api/auth` routes
-and the local-account `authenticate` and `recover` routes. The limit is
-**10 requests per minute per client address**, counted in a fixed one-minute
-window, with no queue. The eleventh request in a window is answered with
-`429 Too Many Requests`.
+Thirteen anonymous routes share one rate limit: the ten anonymous `/api/auth`
+routes and the local-account `authenticate`, `recover` and `status` routes. The
+limit is **10 requests per minute per client address**, counted in a fixed
+one-minute window, with no queue. The eleventh request in a window is answered
+with `429 Too Many Requests`. The billing webhook has a limit of its own, 300
+requests per minute per client address.
 
 - **The client address is the key.** IPv6 addresses are grouped by their /64
   prefix, so rotating addresses within one prefix does not escape the limit, and
@@ -246,7 +256,7 @@ on the [Operations]({{< relref "/docs/operations" >}}) page.
 
 ## Endpoint groups
 
-The document groups its 145 operations over 109 paths into 31 tags. Where a
+The document groups its 162 operations over 125 paths into 35 tags. Where a
 group has both `DELETE {id}` and `DELETE {id}/hard`, the first is a soft delete
 and the second removes a record that is already soft-deleted.
 
@@ -255,7 +265,8 @@ and the second removes a record that is already soft-deleted.
 | Accounts | 8 | Financial accounts: list, create, read, update, soft and hard delete, restore, and the computed balance. |
 | Attachments | 3 | Read (download), delete and hard delete one attachment. |
 | AuditEntries | 1 | The caller's own audit trail, filterable by entity, operation, outcome and date. |
-| Auth | 15 | Connected sign-in through Heimdall: login, Google, registration, email verification, password recovery and reset, and two-factor setup and verification. |
+| Auth | 17 | Connected sign-in through Heimdall: login, Google, registration, the registration mode and invitation check, email verification, password recovery and reset, and two-factor setup and verification. |
+| BillingWebhook | 1 | Receive the payment provider's signed events. |
 | Budgets | 6 | Budgets: list, create, read, update, delete, and consumption against the budget. |
 | Categories | 8 | Categories: the usual lifecycle plus reassigning the records of one category to another. |
 | Connections | 5 | Open-banking connections: list, create, read, reauthenticate, revoke. |
@@ -273,16 +284,19 @@ and the second removes a record that is already soft-deleted.
 | Imports | 2 | Import an Excel workbook or a PDF statement (multipart upload). |
 | InstallmentPlans | 4 | Create, read, delete and restore an installment plan. |
 | Investments | 10 | Investments: the usual lifecycle, movements, and valuations (list and record). |
-| LocalAccounts | 5 | The local account: create, authenticate, recover, regenerate recovery codes, and a password reset that always refuses. |
-| Me | 7 | The caller's profile, processing consents, personal-data export, and self-erasure. |
+| LocalAccounts | 6 | The local account: whether one exists, create, authenticate, recover, regenerate recovery codes, and a password reset that always refuses. |
+| Me | 9 | The caller's profile, processing consents, personal-data export, restoring a personal-data archive, and self-erasure. |
 | Projections | 2 | Cash-flow and committed-obligation projections. |
 | RecurringTransactions | 6 | Recurring transactions: the usual lifecycle plus materializing due occurrences. |
 | Reports | 4 | Aggregate, drill-down, net position, and a generic table query. |
+| Server | 1 | Whether the instance takes payments, and the plans with their prices. |
 | Statements | 3 | Read, close and settle a credit-card statement. |
+| Subscription | 5 | The caller's subscription: read it, start a checkout, change plan or period, cancel, and open the provider's customer area. |
+| Sync | 2 | What a local copy reads from the server: the account's change feed and the current state of chosen records. |
 | Tags | 4 | Tags: list, create, update, delete. |
 | Transactions | 12 | Transactions: search and the usual lifecycle, attachments, tags, reconciliation, and restore. |
 | Transfers | 4 | Create, read, delete and restore a transfer between accounts. |
-| Users | 1 | Administrator erasure of a user. |
+| Users | 4 | Administrator routes: list the users with their plan, grant a plan or take the grant back, and erase a user. |
 
 A few things to know when reading the explorer:
 
