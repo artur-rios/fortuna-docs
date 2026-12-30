@@ -3,7 +3,7 @@ title: Installation
 linkTitle: Installation
 weight: 40
 description: >
-  What exists to download today (nothing yet), and how to run the Fortuna API, build the native core, run the UI on each target, local mode included on the web, and connect Fortuna to Heimdall.
+  What a release gives you to download, and how to run the Fortuna API, build the native core, run the UI on each target, local mode included on the web, and connect Fortuna to Heimdall.
 ---
 
 Fortuna has three runnable parts: the **API** (ASP.NET Core on .NET 10), the
@@ -15,9 +15,10 @@ getting them running.
 The commands are copied from the repositories' own documentation
 ([fortuna-api](https://github.com/artur-rios/fortuna-api) and
 [fortuna-ui](https://github.com/artur-rios/fortuna-ui)) and were checked on
-2026-10-13 against their `develop` branches. Where a list changes often, such as
-every API setting, this page names the settings and links to the source for the
-values.
+2026-10-13 against their `develop` branches;
+[Getting a release](#getting-a-release) was checked again on 2026-12-30, against
+their `main` branches. Where a list changes often, such as every API setting,
+this page names the settings and links to the source for the values.
 
 {{% alert title="What runs end to end today" color="info" %}}
 On Windows, Linux and Android, a new installation starts in local mode, which
@@ -30,71 +31,72 @@ to a Heimdall reachable over HTTPS ([Connecting to Heimdall](#connecting-to-heim
 
 ## Getting a release
 
-Read this section before looking for a download, because **there is nothing to
-download yet**.
+The latest releases are API
+[v4.7.0](https://github.com/artur-rios/fortuna-api/releases/tag/v4.7.0), of
+2026-12-23, and UI
+[v2.2.0](https://github.com/artur-rios/fortuna-ui/releases/tag/v2.2.0), of
+2026-12-22. **Only a UI release has files to download.** An API release has
+none: the API is run from a clone. No installer, no package and no container
+image on a registry exists for any part of Fortuna.
 
-At the time of writing the latest GitHub releases are API
-[v2.1.0](https://github.com/artur-rios/fortuna-api/releases/tag/v2.1.0)
-(then [v2.0.0](https://github.com/artur-rios/fortuna-api/releases/tag/v2.0.0);
-v1.0.0 has a tag but no GitHub release) and UI
-[v1.0.0](https://github.com/artur-rios/fortuna-ui/releases/tag/v1.0.0). Each
-release is a tag with generated notes and **no attached files**. No installer,
-no portable archive, no package and no container image on a registry exists for
-any part of Fortuna.
+Jenkins builds the files of a UI release from the release's tag and publishes
+them with the release:
 
-The UI's Operations & Infrastructure Document describes a Windows installer and
-portable archive, and a Linux installer, that would carry the core library and
-the SQLite file. Those installers are not built. What the UI's release build
-produces instead, in the unreleased local-mode work, is a Linux archive and an
-Android APK that ship the Fortuna core (`libfortuna_core.so`, in the APK under
-`lib/<abi>/`), and a Windows zip built by the `Release Windows` workflow with
-`fortuna_core.dll` beside the executable. The release build fails if the APK or
-the Linux archive comes out without the core. The APK is a direct download, not a
-Google Play listing.
+| File | What it is |
+| --- | --- |
+| `fortuna-ui-web-<version>.zip` | The web build, with the core for the web under `core/` (`worker.js`, `fortuna_core.js` and `fortuna_core_bg.wasm`). |
+| `fortuna-ui-android-<version>.apk` | The Android app for arm64-v8a and x86_64 devices, with `libfortuna_core.so` under `lib/<abi>/`, signed with Fortuna's release key. |
+| `fortuna-ui-linux-x64-<version>.tar.gz` | The Linux build folder, with `libfortuna_core.so` beside the `fortuna_ui` executable. |
+| `fortuna-ui-windows-x64-<version>.zip` | The Windows build folder, with `fortuna_core.dll` beside the executable. The `Release Windows` workflow builds it on the GitHub copy of the repository, and Jenkins adds it to the release. |
 
-What you can get today:
+The core in each file is built from the fortuna-api version that the UI's
+`native/CORE_VERSION` names. The release build fails if the web zip, the APK or
+the Linux archive comes out without it, and refuses to publish an APK that is
+not signed with the release key.
+
+Things to know before you use one:
+
+- **There is no installer.** The UI's Operations & Infrastructure Document
+  describes a Windows installer and portable archive, and a Linux installer,
+  that would carry the core library and the SQLite file. Those installers are
+  not built yet. The Windows and Linux files are archives to extract, and
+  [Updating a desktop installation](#updating-a-desktop-installation) says where
+  the data then lives.
+- **They name no API.** The release build passes no `--dart-define`, so a new
+  installation starts in [local mode](#local-mode-windows-linux-and-android),
+  and the web zip starts in [local mode on the web](#local-mode-on-the-web). To
+  use an instance, type its address at the setup screen. A browser build can
+  only call an API on its own origin, as explained under [Web](#web).
+- **The Android APK is a direct download**, not a Google Play listing. Android
+  installs an update only when it is signed with the same key, so a copy
+  installed from an earlier, debug-signed APK must be uninstalled once before a
+  signed one is installed.
+
+Everything else is built from source:
 
 | What | Where it comes from |
 | --- | --- |
 | API | Clone [fortuna-api](https://github.com/artur-rios/fortuna-api) and follow [Running the API](#running-the-api). |
-| API container image | Built from the repository's `Dockerfile`, which `docker compose` does for you. The `docker` job of the `tests.yml` workflow builds it with `push: false`, only to check that it builds. On the project's own servers, Jenkins builds it per environment. It is not pushed to any public registry. |
-| Native core library | Built with Cargo ([Building the native core](#building-the-native-core)), or taken from a CI run of the `Native Core` workflow, below. |
+| API container image | Built from the repository's `Dockerfile`, which `docker compose` does for you. Jenkins' `docker` check builds it only to check that it builds, and on the project's own servers Jenkins builds it per environment. It is not pushed to any public registry. |
+| Native core library | Built with Cargo ([Building the native core](#building-the-native-core)). The Windows library is also kept by the `Native Core` workflow, below. |
 | UI | Clone [fortuna-ui](https://github.com/artur-rios/fortuna-ui) and follow [Running the UI](#running-the-ui). |
 | UI web container image | Built from the repository's `Dockerfile` ([Web container image](#web-container-image)). Not pushed to a registry either. |
-| UI builds for the web, Windows, Linux and Android | Raw build outputs from a CI run of the `Build` workflow, below. Not confirmed to be usable as they are, see the notes below the table. |
 
 ### What CI keeps
 
-CI keeps its build outputs as **workflow artifacts** of a run, not as release
-files.
+Besides the release files, CI keeps a few build outputs with the run that made
+them. They are not release files, and they are not permanent downloads.
 
-| Workflow (file) | Runs on | Artifact name | Contents |
-| --- | --- | --- | --- |
-| [Native Core](https://github.com/artur-rios/fortuna-api/actions/workflows/native-core.yml) (`native-core.yml`, fortuna-api) | A push or pull request to `main` or `develop` that changes `native/**`, `docs/openapi/fortuna.json` or the workflow file | `fortuna-native-linux-x64` | `libfortuna_core.so` and the C header `fortuna_core.h` |
-| [Native Core](https://github.com/artur-rios/fortuna-api/actions/workflows/native-core.yml) (`native-core.yml`, fortuna-api) | Same as above | `fortuna-native-windows-x64` | `fortuna_core.dll` and the C header `fortuna_core.h` |
-| [Build](https://github.com/artur-rios/fortuna-ui/actions/workflows/build.yml) (`build.yml`, fortuna-ui) | A `v*` tag, or started by hand | `fortuna-ui-web` | `build/web` |
-| [Build](https://github.com/artur-rios/fortuna-ui/actions/workflows/build.yml) (`build.yml`, fortuna-ui) | Same as above | `fortuna-ui-android` | `app-release.apk` |
-| [Build](https://github.com/artur-rios/fortuna-ui/actions/workflows/build.yml) (`build.yml`, fortuna-ui) | Same as above | `fortuna-ui-windows` | `build/windows/x64/runner/Release` |
-| [Build](https://github.com/artur-rios/fortuna-ui/actions/workflows/build.yml) (`build.yml`, fortuna-ui) | Same as above | `fortuna-ui-linux` | `build/linux/x64/release/bundle` |
+| Check or workflow | Runs on | What it keeps |
+| --- | --- | --- |
+| [Native Core](https://github.com/artur-rios/fortuna-api/actions/workflows/native-core.yml) (`native-core.yml`, on the GitHub copy of fortuna-api) | A pull request, or a push to `develop`, `main` or a `release/*` branch, that changes `native/**`, `docs/openapi/fortuna.json` or the workflow file | The workflow artifact `fortuna-native-windows-x64`: `fortuna_core.dll` and the C header `fortuna_core.h` |
+| `native-android` (Jenkins, fortuna-api) | A change to what the native core is built from | The Android libraries, `libfortuna_core.so` for arm64-v8a and x86_64, in a `jniLibs` layout |
+| `test` (Jenkins, fortuna-api) | Every pull request | The coverage report and the test results |
+| `analyze-and-test` (Jenkins, fortuna-ui) | A change to the code, the tests or what they read | `coverage/lcov.info` |
 
-Things to know before you use one:
-
-- **They are not permanent downloads.** GitHub keeps workflow artifacts only for
-  its own retention period, and downloading one needs a GitHub sign-in. Open the
-  workflow's run list to see which runs still have them.
-- **They are raw folders.** The Windows and Linux outputs are the build folders,
-  with no installer, and they do not contain the core library. The workflow says
-  so: it builds the client only. To run local mode from these, build from source as
-  described in [Local mode](#local-mode-windows-linux-and-android).
-- **They name no API.** The `Build` workflow passes no `--dart-define`, so the
-  UI starts at its setup screen, where you type the address of an API. A browser
-  build can only call an API on its own origin, as explained under
-  [Web](#web).
-- **The Android APK is signed with the debug key**, which the project's Gradle
-  file says it does "for now", so that `flutter run --release` works. It has not
-  been confirmed that this CI release APK connects to an API. The UI README
-  documents running on Android with `flutter run -d <device>`, as under
-  [Android](#android).
+GitHub keeps a workflow artifact only for its own retention period, and
+downloading one needs a GitHub sign-in. The Linux library that the
+`native-build` check builds is not kept: build it with Cargo.
 
 ## Running the API
 
@@ -385,8 +387,8 @@ not when it starts.
 | --- | --- |
 | Flutter SDK, stable channel, latest release | Everything. The repository pins no number. `pubspec.yaml` needs Dart `^3.13.2`, which first ships in Flutter 3.47.2, and the web `Dockerfile` pins Flutter 3.50.1. |
 | The desktop toolchain of the platform you build for | Windows or Linux desktop builds. |
-| On Linux: `clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libstdc++-12-dev libsecret-1-dev` | What the CI Linux job installs before `flutter build linux`. |
-| For Android: a Java 17 JDK | What the CI Android job uses (Temurin 17). |
+| On Linux: `clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libstdc++-12-dev libsecret-1-dev` | What the release build (`ci/release-build.sh`) needs installed before `flutter build linux`. |
+| For Android: a Java 17 JDK | The Android project compiles for Java 17 (`android/app/build.gradle.kts`). |
 | Docker | The web container image only. |
 
 ```bash
@@ -395,8 +397,8 @@ cd fortuna-ui
 flutter pub get
 ```
 
-A clone is on `develop`, which is ahead of the v1.0.0 release (it already has
-sign-up, UI UC-47). Check out the `v1.0.0` tag if you want the released UI.
+A clone is on `develop`, which can be ahead of the latest release. Check out the
+`v2.2.0` tag if you want the released UI.
 
 ### Build-time settings
 

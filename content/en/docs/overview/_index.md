@@ -134,41 +134,44 @@ instance with several registered users, each strictly isolated from the others.
 
 ## Status
 
-This page was checked on 2026-10-13. The released versions below come from
-GitHub; the READMEs' own status lines and backlog counts are not repeated here
-because they go stale.
+This page was checked on 2026-10-13, and this section again on 2026-12-30. The
+released versions below come from each repository's tags and `CHANGELOG.md`; the
+READMEs' own status lines and backlog counts are not repeated here because they
+go stale.
 
-| Part | Latest GitHub release | Earlier |
+| Part | Latest release | Earlier |
 | --- | --- | --- |
-| Fortuna API | [v2.1.0](https://github.com/artur-rios/fortuna-api/releases/tag/v2.1.0), 2026-10-13 | [v2.0.0](https://github.com/artur-rios/fortuna-api/releases/tag/v2.0.0), 2026-10-12 |
-| Fortuna UI | [v1.0.0](https://github.com/artur-rios/fortuna-ui/releases/tag/v1.0.0), 2026-10-12 | none |
+| Fortuna API | [v4.7.0](https://github.com/artur-rios/fortuna-api/releases/tag/v4.7.0), 2026-12-23 | [v4.6.1](https://github.com/artur-rios/fortuna-api/releases/tag/v4.6.1), 2026-12-22 |
+| Fortuna UI | [v2.2.0](https://github.com/artur-rios/fortuna-ui/releases/tag/v2.2.0), 2026-12-22 | [v2.1.0](https://github.com/artur-rios/fortuna-ui/releases/tag/v2.1.0), 2026-12-19 |
 
-None of these releases has downloadable files attached, so there is nothing to
-download from a release page yet. The project boards are the live view of the
-work: [Fortuna API](https://github.com/users/artur-rios/projects/12) and
+A UI release carries its builds as files: the web build, the Android APK, a
+Linux archive and a Windows zip, each with the Fortuna core. An API release is a
+tag with no files. See
+[Getting a release]({{< relref "/docs/installation#getting-a-release" >}}). The
+project boards are the live view of the work:
+[Fortuna API](https://github.com/users/artur-rios/projects/12) and
 [Fortuna UI](https://github.com/users/artur-rios/projects/14).
 
-The API README still names version 1.0.0 as the released version, which GitHub
-no longer matches. This site follows GitHub.
+The API README still names version 1.0.0 as the released version, which the tags
+no longer match. This site follows the tags and the changelog.
 
 ### What the interface does not cover yet
 
-The UI README describes its own state as specification complete with
-implementation under way, and named UC-04, UC-23 and UC-35 as the use cases
-that remain. All three are now built: UC-04 (completing a two-factor challenge
-at sign-in) and UC-23 (the Recurring screen) on the `develop` branch, UC-35
-(attachments) in the unreleased local-mode work. Every signed-in screen is
+The UI README describes its own state as specification complete, with all 47
+backlog issues closed. The use cases it once named as remaining are released:
+UC-04 (completing a two-factor challenge at sign-in), UC-23 (the Recurring
+screen) and UC-35 (attachments) in v2.1.0. Every signed-in screen is
 reachable from the navigation, a drawer in a wide window and a bottom bar with
 **More** on a phone; see
 [Finding your way around]({{< relref "/docs/user-guide#finding-your-way-around" >}})
-in the [User guide]({{< relref "/docs/user-guide" >}}). What remains:
+in the [User guide]({{< relref "/docs/user-guide" >}}). The two gaps this page
+used to list are closed too:
 
-- **The file-import screen sends only the file.** The API also requires a target
-  and, for a workbook, a column mapping. See
+- **The file-import screen asks for what the API requires** since v2.1.0: the
+  account or card and, for a workbook, the columns. See
   [Imports and connections]({{< relref "/docs/user-guide/imports#uc-32-import-a-file" >}})
   (UC-32) in the [User guide]({{< relref "/docs/user-guide" >}}).
-- **Sign-up (UC-47) is on the `develop` branch but not in a release.** The UI
-  changelog lists it under Unreleased.
+- **Sign-up (UC-47) is released**, since v1.1.0 of the UI.
 
 ### What local mode leaves out
 

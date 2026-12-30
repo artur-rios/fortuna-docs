@@ -23,6 +23,16 @@ Every bullet ends with its source.
   (the first `git branch --show-current` returned `develop`). Docs read from the tree match develop.
 - fortuna-ui: `develop`, head `3d8e31c` "Merge pull request #109 from artur-rios/feature/self-service-sign-up".
 - Both repos have default branch **`develop`** (`gh repo view … --json defaultBranchRef`).
+- **Re-checked 2026-12-30** against `origin/main` of both clones (`git show origin/main:<path>`):
+  fortuna-api at `v4.7.0` (commit `4f962be`), fortuna-ui at `v2.2.0` (commit `fad4f80`). Only these
+  were re-read: the release artifacts (§4), the state of UC-04, UC-23, UC-32, UC-35 and UC-47 (§5), the
+  OpenAPI counts, endpoint groups, anonymous routes, roles and rate limiting (§6), the CI checks (§7),
+  and the released versions and README status lines (§8, §10). Every other fact is still the one
+  compiled on 2026-10-13. GitHub was not consulted for the re-check: what the lines below say about
+  GitHub releases, their "Latest" mark and their assets is as it was read on 2026-10-13.
+- Home of both repositories: the git server, `https://git.techcraftsmen.net/artur-rios/<repo>`; the
+  GitHub repository is a read-only mirror, and pull requests are opened on the git server
+  (A/U:CONTRIBUTING intro; A/U:README "Contributing").
 
 ---
 
@@ -396,7 +406,7 @@ InMemory/OperatingSystem · `AuditOutcome` Succeeded/Refused · `TableColumnType
   `lib/core/bindings/fortuna_bindings.dart` + generated route table `lib/core/bindings/fortuna_routes.dart`.
   Transport chosen at build time by `FORTUNA_TRANSPORT_FFI` (U:`lib/core/config/app_config.dart`).
 - FFI calls run on a worker isolate (`IsolateCoreDispatcher`, U:`lib/core/bindings/core_dispatcher_native.dart`);
-  `dart:ffi` confined to bindings layer, enforced by `tool/check_boundaries.dart` (U:OPS IR-13; U:ci.yml).
+  `dart:ffi` confined to bindings layer, enforced by `tool/check_boundaries.dart` (U:OPS IR-13; U:ci/analyze-and-test.sh).
 - Library lookup: beside the executable first, then `native/windows|linux/` in the repo; on Android the
   bare `libfortuna_core.so` from the APK's native library directory (`lib/<abi>/`); loading (not
   file existence) proves availability; failure → offline not offered (U:`lib/core/bindings/core_library_native.dart`).
@@ -449,7 +459,7 @@ InMemory/OperatingSystem · `AuditOutcome` Succeeded/Refused · `TableColumnType
   `pubspec.lock` sdks `dart: ">=3.13.2 <4.0.0"`, `flutter: ">=3.47.0"`; Docker image pins Flutter
   **3.50.1** ("the first 3.47 release is 3.47.2, the earliest Flutter whose Dart satisfies `sdk: ^3.13.2`")
   (U:README "Container image (web)"; U:Dockerfile). Linux desktop toolchain: `clang cmake ninja-build
-  pkg-config libgtk-3-dev liblzma-dev libstdc++-12-dev libsecret-1-dev`; Android build uses Temurin Java 17 (U:.github/workflows/build.yml).
+  pkg-config libgtk-3-dev liblzma-dev libstdc++-12-dev libsecret-1-dev` (U:ci/release-build.sh); the Android project compiles for Java 17 (U:android/app/build.gradle.kts).
 
 ### API configuration (names only) — all `FORTUNA_` env vars (A:docker-compose.yml; A:OPS §3; A:docker/*.env.example)
 - Runtime: `ASPNETCORE_ENVIRONMENT`, `ASPNETCORE_HTTP_PORTS` (entrypoint-derived).
@@ -549,17 +559,24 @@ flutter run -d chrome --dart-define-from-file=config/local.json --web-browser-fl
 ### Release artifacts — what is actually produced
 | Artifact | Produced by | Where it goes |
 |---|---|---|
-| API Docker image | `tests.yml` job `docker` builds with `push: false` (CI only); deploy image built by yggdrasil Jenkins, tagged `x.y.z-<short sha>` | Not pushed to any public registry from these workflows (A:tests.yml; A:CONTRIBUTING "Versioning") |
-| Native libraries | `native-core.yml` matrix → workflow artifacts `fortuna-native-linux-x64` (`libfortuna_core.so` + header) and `fortuna-native-windows-x64` (`fortuna_core.dll` + header); runs only when `native/**` or the OpenAPI doc change | GitHub Actions artifacts, not releases (A:.github/workflows/native-core.yml) |
-| Coverage/test results | `tests.yml` → `coverage-report`, `test-results` | Actions artifacts |
-| UI web | `build.yml` (on `v*` tags + manual) → `fortuna-ui-web` (`build/web`) | Actions artifact; deployed image built by yggdrasil per environment (U:build.yml; U:Jenkinsfile) |
-| UI Android | `build.yml` → `fortuna-ui-android` (`app-release.apk`) | Actions artifact |
-| UI Windows | `build.yml` → `fortuna-ui-windows` (`build/windows/x64/runner/Release`) | Actions artifact — raw folder, no installer |
-| UI Linux | `build.yml` → `fortuna-ui-linux` (`build/linux/x64/release/bundle`) | Actions artifact — raw bundle, no installer |
-| GitHub releases | Jenkins creates tag + GitHub release on release merge | `fortuna-api` v2.0.0 and `fortuna-ui` v1.0.0 releases have **no assets** (`gh release view --json assets` → `[]`) |
-- build.yml header: "The desktop jobs build the client only. The packaging of IR-21 — the installer and
-  the portable archive, which also carry the Fortuna core library and the SQLite database file — waits
-  on that library existing (artur-rios/fortuna-api#156)." (U:.github/workflows/build.yml). #156 is closed.
+| API Docker image | Jenkins check `docker` (`ci/docker.sh`) builds it and removes it, nothing is pushed; deploy image built by yggdrasil Jenkins, tagged `x.y.z-<short sha>` | Not pushed to any public registry (A:yggdrasil.yml; A:ci/docker.sh; A:CONTRIBUTING "Versioning") |
+| Native library, Windows | `native-core.yml` (GitHub Actions, on the mirror; push to `develop`, `main`, `release/*` or a pull request, path-filtered to `native/**`, `docs/openapi/fortuna.json` and the workflow file) → workflow artifact `fortuna-native-windows-x64` (`fortuna_core.dll` + header) | GitHub Actions artifact, not a release; never a required check (A:.github/workflows/native-core.yml) |
+| Native library, Linux | Jenkins check `native-build` (`ci/native-build.sh`) builds `libfortuna_core.so` | Not archived: left in `native/fortuna-core/target/release` (A:ci/native-build.sh header; A:yggdrasil.yml) |
+| Native libraries, Android | Jenkins check `native-android` (`ci/native-android.sh`), arm64-v8a and x86_64 | Archived with the build: `native/fortuna-core/target/android/jniLibs/**` (A:yggdrasil.yml) |
+| Coverage/test results | Jenkins check `test` → `docs/coverage-report/**`, `**/TestResults/*.trx` | Archived with the build (A:yggdrasil.yml) |
+| UI web | `ci/release-build.sh` on the release agent, from the release's tag → `dist/fortuna-ui-web-<version>.zip`, with `core/worker.js`, `core/fortuna_core.js`, `core/fortuna_core_bg.wasm` | Published with the release; the deployed image is built by yggdrasil per environment (U:ci/release-build.sh; U:yggdrasil.yml `release.build`; U:OPS §6.4) |
+| UI Android | `ci/release-build.sh` → `dist/fortuna-ui-android-<version>.apk`, arm64-v8a and x86_64, core under `lib/<abi>/`, signed with the release key (a release without the keystore fails; a debug-signed APK is refused) | Published with the release (U:ci/release-build.sh; U:CONTRIBUTING "Releasing") |
+| UI Linux | `ci/release-build.sh` → `dist/fortuna-ui-linux-x64-<version>.tar.gz`, the bundle with `fortuna_ui` and `libfortuna_core.so` | Published with the release — an archive, no installer (U:ci/release-build.sh) |
+| UI Windows | `release-windows.yml` (GitHub Actions on the mirror, `workflow_dispatch` with the tag, started by Jenkins) → `fortuna-ui-windows-x64-<version>.zip`, the Release folder with `fortuna_core.dll` | Added to the release by Jenkins — a zip, no installer (U:.github/workflows/release-windows.yml; U:yggdrasil.yml `release.windows`) |
+| Releases | Jenkins creates the tag and the release on a release merge; the UI's release carries the four files above, the API's has none (its `yggdrasil.yml` has no `release` section) | A/U:CONTRIBUTING "Releasing"; A/U:yggdrasil.yml. On 2026-10-13 `fortuna-api` v2.0.0 and `fortuna-ui` v1.0.0 had **no assets** (`gh release view --json assets` → `[]`); the assets of later releases were not checked on the server |
+- The core in the UI's release files is built from the fortuna-api version `native/CORE_VERSION` names
+  (`ba9ef14c8758e380a8e6f3d5b0d2fe8aabf9997d` at v2.2.0) by `ci/fetch-core.sh` and the `Release Windows`
+  workflow; the release build fails if the web zip, the APK or the Linux archive lacks it
+  (U:native/CORE_VERSION; U:ci/release-build.sh; U:CHANGELOG [2.1.0] Added).
+- No `--dart-define` is passed by the release build or the Windows workflow, so the files name no API
+  (U:ci/release-build.sh; U:.github/workflows/release-windows.yml).
+- "The installer of IR-21 is still to come." (U:ci/release-build.sh header; U:.github/workflows/release-windows.yml header).
+  `build.yml` no longer exists: "there is no longer a build on every `v*` tag push" (U:CONTRIBUTING "Releasing").
 
 ---
 
@@ -570,9 +587,10 @@ flutter run -d chrome --dart-define-from-file=config/local.json --web-browser-fl
 contract-version check); UC-02 Reach the Fortuna Core Over the Configured Transport (mechanism); UC-46
 Guard a Route by Session and Role (mechanism).
 **Session and identity** — UC-03 Sign In with Credentials; UC-04 Complete a Two-Factor Challenge
-(**open, #5**; `/sign-in/two-factor` is a `PlaceholderScreen` in `lib/app/router.dart`); UC-05 Sign In with
+(released in UI 2.1.0, U:CHANGELOG [2.1.0] Added); UC-05 Sign In with
 Google (first sign-in creates the account); UC-47 Sign Up (Google or name/email/password; account exists
-only after emailed link + re-entered password); UC-06 Create a Desktop Local Account (codes shown once);
+only after emailed link + re-entered password; released in UI 1.1.0, invitation code field since 2.0.0,
+U:CHANGELOG [1.1.0], [2.0.0]); UC-06 Create a Desktop Local Account (codes shown once);
 UC-07 Sign In to a Desktop Local Account; UC-08 Recover a Desktop Local Account (code spent, new
 secret, offer regeneration); UC-09 Recover a Password and Verify an Address; UC-10 Manage Two-Factor
 Authentication (app, email or both; QR + text secret); UC-11 Restore a Session at Start; UC-12 End a
@@ -582,13 +600,15 @@ Credit Card Statement (close is irreversible; settlement shown as transfer; late
 UC-17 Manage Investments; UC-18 Record an Investment Movement or Valuation.
 **Money movement** — UC-19 Record a Transaction; UC-20 Update or Delete a Transaction (shows source and
 imported record); UC-21 Record a Transfer; UC-22 Record an Installment Purchase; UC-23 Manage Recurring
-Commitments (**open, #24**; no route exists in `lib/app/routes.dart`); UC-24 Reconcile a Transaction;
+Commitments (released in UI 2.1.0, U:CHANGELOG [2.1.0] Added); UC-24 Reconcile a Transaction;
 UC-25 Explore Records as a Spreadsheet.
 **Organization and planning** — UC-26 Manage the Category Tree; UC-27 Manage Tags and Counterparties;
 UC-28 Manage Budgets; UC-29 Manage Goals.
 **Ingestion** — UC-30 Connect an Institution (consent first); UC-31 Synchronize, Reauthenticate or
-Revoke a Connection; UC-32 Import a File (type/size checked before upload, uploaded whole); UC-33
-Monitor an Import Job; UC-34 Review Imported Records; UC-35 Manage a Transaction's Attachments (**open, #36**).
+Revoke a Connection; UC-32 Import a File (type/size checked before upload, uploaded whole; since UI 2.1.0 the screen asks
+for the account or card and, for a workbook, the date, amount and direction columns, U:CHANGELOG [2.1.0]
+Fixed; U:`lib/features/ingestion/ui/import_file_screen.dart`); UC-33
+Monitor an Import Job; UC-34 Review Imported Records; UC-35 Manage a Transaction's Attachments (released in UI 2.1.0, U:CHANGELOG [2.1.0] Added).
 **Insight and output** — UC-36 Read an Aggregation as a Chart (by period, category, account or
 counterparty; remainder group drillable); UC-37 Drill Into a Chart Aggregation; UC-38 View the Net
 Position, Projections and Obligations; UC-39 Export a Data Set.
@@ -668,15 +688,15 @@ Erase the Account; UC-45 View Instance Health (admin only).
 ## 6. API reference summary
 
 ### OpenAPI document (A:OAS)
-- `openapi: 3.0.4`; `info.title: "Fortuna API"`; `info.version: "v1"` (the "contract version", independent
-  of release numbers — A:CONTRIBUTING "Versioning"). No `servers`. 109 paths, **145 operations**, 356
-  component schemas, 31 tags.
+- `openapi: 3.1.2`; `info.title: "Fortuna API"`; `info.version: "v1"` (the "contract version", independent
+  of release numbers — A:CONTRIBUTING "Versioning"). No `servers`. 125 paths, **162 operations**, 413
+  component schemas, 35 tags (v4.7.0; at v2.1.0 it was 3.0.4, 109 paths, 145 operations, 356 schemas, 31 tags).
 - Security scheme `Bearer`: `type: http`, `scheme: Bearer`, `bearerFormat: JWT`, description "Enter the
   Heimdall JWT bearer token." Top-level `security: [{}]` and **no per-operation `security`** — the
   document does not mark which operations are anonymous (see §10).
-- Generated from code with Swashbuckle (`python3 scripts/openapi.py`), CI-checked by `check-openapi.yml` (A:CONTRIBUTING).
-- Copy in UI: `U:api/fortuna.json` is identical in paths/ops but lags: lacks the `429` responses on
-  `register` and `verify-email` added on develop (diff of the two files).
+- Generated from code with Swashbuckle (`python3 scripts/openapi.py`), CI-checked by `python3 scripts/openapi.py --check` in the `test` check (A:CONTRIBUTING "Checks CI runs"; A:ci/test.sh).
+- Copy in UI: `U:api/fortuna.json` on `main` (v2.2.0) is byte-identical to `A:docs/openapi/fortuna.json` on
+  `main` (v4.7.0) (`cmp` of the two files).
 
 ### Endpoint groups (tag → op count) (A:OAS)
 | Tag | Ops | Operations |
@@ -684,7 +704,8 @@ Erase the Account; UC-45 View Instance Health (admin only).
 | Accounts | 8 | `GET/POST /api/accounts`, `GET/PUT/DELETE /api/accounts/{id}`, `GET …/balance`, `DELETE …/hard`, `POST …/restore` |
 | Attachments | 3 | `GET/DELETE /api/attachments/{id}`, `DELETE …/hard` |
 | AuditEntries | 1 | `GET /api/audit-entries` |
-| Auth | 15 | `GET /api/auth/2fa`; `POST /api/auth/` `2fa/challenge/resend`, `2fa/confirm`, `2fa/disable`, `2fa/enable`, `2fa/recovery-codes/regenerate`, `2fa/verify`, `google`, `google/sign-out`, `login`, `password-recovery`, `password-reset`, `register`, `resend-verification`, `verify-email` |
+| Auth | 17 | `GET /api/auth/2fa`, `GET /api/auth/registration-mode`; `POST /api/auth/` `2fa/challenge/resend`, `2fa/confirm`, `2fa/disable`, `2fa/enable`, `2fa/recovery-codes/regenerate`, `2fa/verify`, `google`, `google/sign-out`, `invitations/check`, `login`, `password-recovery`, `password-reset`, `register`, `resend-verification`, `verify-email` |
+| BillingWebhook | 1 | `POST /api/billing/{provider}/webhook` |
 | Budgets | 6 | CRUD + `GET /api/budgets/{id}/consumption` |
 | Categories | 8 | CRUD + `DELETE …/hard`, `POST …/reassign`, `POST …/restore` |
 | Connections | 5 | `GET/POST /api/connections`, `GET …/{id}`, `POST …/reauthenticate`, `POST …/revoke` |
@@ -702,35 +723,50 @@ Erase the Account; UC-45 View Instance Health (admin only).
 | Imports | 2 | `POST /api/imports/excel`, `POST /api/imports/pdf` (multipart) |
 | InstallmentPlans | 4 | `POST`, `GET/DELETE {id}`, `POST …/restore` |
 | Investments | 10 | CRUD + `DELETE …/hard`, `POST …/restore`, `POST …/movements`, `GET/POST …/valuations` |
-| LocalAccounts | 5 | `POST /api/local-accounts`, `…/authenticate`, `…/password-reset`, `…/recover`, `…/recovery-codes/regenerate` |
-| Me | 7 | `GET /api/me`, `GET/POST /api/me/consents`, `DELETE …/consents/{purpose}`, `POST /api/me/data-export`, `GET …/data-export/{jobId}`, `POST /api/me/erasure` |
+| LocalAccounts | 6 | `POST /api/local-accounts`, `…/authenticate`, `…/password-reset`, `…/recover`, `…/recovery-codes/regenerate`, `GET …/status` |
+| Me | 9 | `GET /api/me`, `GET/POST /api/me/consents`, `DELETE …/consents/{purpose}`, `POST /api/me/data-export`, `GET …/data-export/{jobId}`, `POST /api/me/data-import`, `GET …/data-import/{jobId}`, `POST /api/me/erasure` |
 | Projections | 2 | `GET /api/projections/cash-flow`, `GET /api/projections/commitments` |
 | RecurringTransactions | 6 | CRUD + `POST /api/recurring-transactions/materialize` |
 | Reports | 4 | `GET …/aggregate`, `GET …/drill-down`, `GET …/net-position`, `POST /api/reports/table` |
+| Server | 1 | `GET /api/server` |
 | Statements | 3 | `GET /api/statements/{id}`, `POST …/close`, `POST …/settle` |
+| Subscription | 5 | `GET /api/subscription`, `POST …/cancellation`, `POST …/change`, `POST …/checkout`, `POST …/portal` |
+| Sync | 2 | `GET /api/sync/changes`, `GET /api/sync/records` |
 | Tags | 4 | `GET/POST`, `PUT/DELETE {id}` |
 | Transactions | 12 | CRUD + `GET/POST …/attachments`, `DELETE …/hard`, `POST …/reconcile`, `POST …/restore`, `POST/DELETE …/tags/{tagId}` |
 | Transfers | 4 | `POST`, `GET/DELETE {id}`, `POST …/restore` |
-| Users | 1 | `DELETE /api/users/{id}` (admin erasure) |
+| Users | 4 | `GET /api/users`, `DELETE /api/users/{id}` (admin erasure), `PUT/DELETE /api/users/{id}/grant` |
 - SRD endpoint surface by area: A:SRD §5.1 Identity, §5.2 Currency, §5.3 Accounts, §5.4 Cards and
   Statements, §5.5 Investments, §5.6 Transactions (incl. transfers, installments, recurring), §5.7
   Classification and Planning, §5.8 Ingestion, §5.9 Attachments/Reporting/Projection/Export/Audit, §5.10
   Health — each row traced to `FR-*`.
-- Documented non-200 responses: `register` 202/400/403/429/503; `verify-email` 400/401/422/429/503;
-  `exports` 202; `me/data-export` 202; `healthcheck/detailed` 503 (A:OAS). Other statuses come from the
-  message-to-status maps and UC alternative flows (A:UCS).
+- Documented responses (v4.7.0): every operation lists every response a client can receive, "from every
+  layer: the handler, the filters, model binding, the authentication and rate-limiting middleware, the
+  exception handler, Kestrel and, where the API is deployed behind it, Traefik" (A:OAS `info.description`);
+  no operation documents only `200` (script over the file). `402` with `data.code` `subscription-required`
+  where the instance takes payments and a Heimdall user has no subscription that admits the server
+  (A:OAS `info.description`); `open-finance-required` and `payment-overdue` are the other `402` codes
+  (A:`src/Presentation/ArturRios.Fortuna.WebApi/Filters/BillingGateAttribute.cs`).
 
 ### Authentication and authorization
 - Global fallback policy `RequireAuthenticatedUser()`; anonymous endpoints marked `[AllowAnonymous]`
   (A:`src/Presentation/.../Extensions/FortunaWebApiServiceCollectionExtensions.cs`; A:SRD NFR-10).
-- Anonymous: `/healthcheck`, local-account create/authenticate/recover (desktop mode only — `404` when
-  local auth disabled) and `POST /api/local-accounts/password-reset` (always `404`), and the anonymous `api/auth` exchanges (login, google, 2fa/verify,
-  2fa/challenge/resend, password-recovery, password-reset, register, verify-email) (A:SRD §5.1, FR-ID-15; A:UCS §1.1).
+- Anonymous (18 at v4.7.0, by `[AllowAnonymous]` in `src/Presentation/ArturRios.Fortuna.WebApi/Controllers/`):
+  `/healthcheck`, `GET /api/server`, `POST /api/billing/{provider}/webhook`, local-account
+  create/authenticate/recover/status (desktop mode only — `404` when
+  local auth disabled) and `POST /api/local-accounts/password-reset` (always `404`), and the ten anonymous `api/auth` exchanges (login, google, 2fa/verify,
+  2fa/challenge/resend, password-recovery, password-reset, register, registration-mode, invitations/check, verify-email) (A:SRD §5.1, FR-ID-15; A:UCS §1.1; A:Controllers).
+- Operations by who may call (v4.7.0, counted from the controllers' attributes, sum 162): anonymous 18;
+  any signed-in caller 10 (no role attribute); user role 127 (`RoleRequirement(User)`, four of them also
+  `SystemAdmin`: `POST /api/me/data-export`, `GET /api/me/data-export/{jobId}`, `POST /api/me/data-import`,
+  `GET /api/me/data-import/{jobId}`); `InstallationAdministratorRequirement` 2; `RoleRequirement(SystemAdmin)` 5
+  (`GET /healthcheck/detailed`, `GET /api/users`, `DELETE /api/users/{id}`, `PUT/DELETE /api/users/{id}/grant`)
+  (A:`src/Presentation/ArturRios.Fortuna.WebApi/Controllers/*.cs`).
 - Authorization matrix (A:SRD §7): Account Owner and Local Account: full CRUD on own records, reports,
   exports, attachments, audit; Local Account: imports only from files — no network source offline;
   Instance Administrator: own profile, instance health and job counts, configuration; user access via
   Heimdall; nobody reads another user's records. Admin targeting a financial record → `403` (A:UCS UC-01 AF-05).
-- Admin-only: `GET /healthcheck/detailed` (403 otherwise), `DELETE /api/users/{id}`; manual rates and rate
+- Admin-only: `GET /healthcheck/detailed` (403 otherwise), `DELETE /api/users/{id}`, and since 4.6.0 `GET /api/users` and `PUT/DELETE /api/users/{id}/grant`; manual rates and rate
   sync need admin or local owner (A:OPS §5.1; A:SRD §5.1; code messages above).
 - UI matrix: A:SRD-equivalent at U:SRD §7.
 
@@ -762,10 +798,16 @@ Erase the Account; UC-45 View Instance Health (admin only).
   tag (A:SRD FR-RP-02…04; A:UCS UC-68). `IncludeDeleted` on card and investment lists added by #178 (A:README).
 
 ### Rate limiting
-- Policy on anonymous auth routes (8 in `AuthController`, 2 in `LocalAccountsController`): fixed window,
+- Policy on anonymous auth routes (10 in `AuthController`, 3 in `LocalAccountsController`: authenticate,
+  recover, status): fixed window,
   `PermitLimit = 10`, `Window = 1 minute`, `QueueLimit = 0`, partitioned by client IP (IPv6 by /64),
   rejection `429` (A:`Extensions/FortunaWebApiServiceCollectionExtensions.cs`; grep count of
-  `EnableRateLimiting`; A:OPS §4.1; A:CHANGELOG [2.1.0]).
+  `EnableRateLimiting`; A:OPS §4.1; A:CHANGELOG [2.1.0]). The billing webhook has its own policy, 300
+  requests a minute per client address (A:`Controllers/BillingWebhookController.cs` `RateLimitPermits`).
+- Behind Cloudflare, `FORTUNA_CLOUDFLARE_PROXIED=true` makes the caller the visitor Cloudflare reports (the
+  `X-Forwarded-For` entry before Cloudflare's own address) for the rate limits, the request log and the
+  address named to Heimdall; without it every visitor counts as the Cloudflare address that served them
+  (A:CHANGELOG [4.7.0] Added; A:OPS §4.1).
 - Heimdall's own anonymous budget is shared per Fortuna instance unless `FORTUNA_HEIMDALL_CALLER_KEY` is set (A:OPS §4.1).
 - Outbound: external calls respect rate limits and back off (A:SRD NFR-23; UC-08 AF-05; UC-56 AF-06).
 
@@ -789,9 +831,10 @@ UI: 60 fps, no frame > 16 ms; paint < 100 ms after response; cold start < 3 s de
   `172.16.0.0/12` are the trusted proxies on the VPS. Env files at `/etc/yggdrasil/<environment>/fortuna-api.env`
   and `…/fortuna-ui.env`. Start/stop on demand: `scripts/ygg.sh env start|stop homologation` (A:OPS §6; A:CONTRIBUTING "Releasing").
 - Heimdall per env: `https://heimdall-api-dev.example.com/`, `-hml`, `https://heimdall-api.example.com/` (A:CHANGELOG [2.0.0] Changed).
-- Deployment platform: yggdrasil (`catalog.yaml` entries `fortuna-api`, `fortuna-ui`), Jenkinsfile
-  `yggdrasilPipeline(stack: 'fortuna-api')` / `'fortuna-ui'`; console at `https://yggdrasil.<domain>`
-  (A:Jenkinsfile; U:Jenkinsfile; A/U:CONTRIBUTING "Where this is deployed from").
+- Deployment platform: yggdrasil (`catalog.yaml` entries `fortuna-api`, `fortuna-ui`); each repository's
+  `yggdrasil.yml` names its checks (and, for the UI, its release files) for yggdrasil's Jenkins pipeline,
+  and neither repository has a `Jenkinsfile` on `main` any more; console at `https://yggdrasil.<domain>`
+  (A:yggdrasil.yml; U:yggdrasil.yml; A/U:CONTRIBUTING "Where this is deployed from").
 - Desktop offline is "another shape rather than another environment" (A:OPS §6).
 
 ### Health
@@ -832,9 +875,9 @@ UI: 60 fps, no frame > 16 ms; paint < 100 ms after response; cold start < 3 s de
   OpenAPI served and CI-verified; IR-15 migration script never prints password; IR-16 tests mirror src,
   functional harness on real PostgreSQL; IR-17 CI stages; IR-18 single compose for every env; IR-19
   container healthcheck; IR-20 no Heimdall on request path, desktop with no network; IR-21 publish
-  `fortuna_core.dll`/`libfortuna_core.so` + header; IR-22 native init with explicit DB path, shutdown
+  `fortuna_core.dll`/`libfortuna_core.so` (Linux, Android arm64-v8a and x86_64) + header + the WebAssembly build; IR-22 native init with explicit DB path, shutdown
   invalidates sessions; IR-23 pre-init call → 503; IR-24 `fortuna_string_free` ownership; IR-25 native CI
-  on Windows/Linux, header drift; IR-26 native namespaced SQLite schema, TEXT money; IR-27 metrics on
+  on Windows/Linux, Android and web (`native-web`) builds, header drift; IR-26 native namespaced SQLite schema, TEXT money; IR-27 metrics on
   private listener only.
 - **UI IR-01…IR-22** (U:OPS §2.5): layout; feature organization; one central guard; sealed result type;
   money type with no float conversion; locale formatting (4 locales); secure storage/prefs wrappers;
@@ -844,15 +887,37 @@ UI: 60 fps, no frame > 16 ms; paint < 100 ms after response; cold start < 3 s de
   analytics (IR-18); CI analyze+test (IR-19); CI builds all targets (IR-20); desktop packages with core
   + SQLite (IR-21); web image static, no secret (IR-22).
 
-### CI workflows
-- API (`.github/workflows/`): `tests.yml` (helpers → blank-line check → restore → vulnerability scan →
-  Release build → category check → Unit → Functional on Testcontainers PostgreSQL → coverage ≥ 90% →
-  upload; separate `docker` build job), `check-openapi.yml`, `native-core.yml` (MSRV job + Linux/Windows
-  build matrix, fmt, clippy `-D warnings`, tests, release build, header drift, C/C++ header smoke test,
-  upload), `audit.yml` (RustSec `rustsec/audit-check` on every PR), `branch-policy.yml` (A:.github/workflows; A:OPS §7).
-- UI: `ci.yml` (format, analyze, boundaries, `flutter test --coverage`), `check-generated.yml`
-  (api-client-drift, header-drift against `artur-rios/fortuna-api` checkout, bindings-drift),
-  `branch-policy.yml`, `build.yml` (tags `v*` + manual) (U:.github/workflows).
+### CI checks
+- Jenkins (yggdrasil's pipeline) runs the checks of each repository's `yggdrasil.yml` "on every pull request
+  into `develop` and `main` and on every commit to either branch; each check is a script under `ci/` that
+  also runs on a developer machine"; a path-filtered check that is skipped is reported as passed (A:OPS §6
+  "Continuous integration"; U:OPS §6.1). The GitHub workflows `tests.yml`, `check-openapi.yml`, `audit.yml`,
+  `branch-policy.yml` (API) and `ci.yml`, `check-generated.yml`, `build.yml`, `branch-policy.yml` (UI) were
+  deleted (A:yggdrasil.yml header; `git ls-tree origin/main .github/workflows`).
+- API checks (A:yggdrasil.yml; A:ci/*.sh): `test` (`ci/test.sh`: helpers → blank-line check → restore →
+  vulnerability scan → `dotnet format --verify-no-changes` → Release build → `openapi.py --check` →
+  category check → every unit and functional test once, each test project in its own process, the WebApi
+  tests in three, on Testcontainers PostgreSQL → coverage ≥ 90%, report archived); `docker`
+  (`ci/docker.sh`: the Dockerfile builds, nothing pushed; path-filtered); `audit` (`ci/audit.sh`:
+  `cargo audit` against RustSec on every PR, no path filter); `native-msrv` (`ci/native-msrv.sh`: tests on
+  Cargo.toml's `rust-version`); `native-build` (`ci/native-build.sh`: fmt, clippy `-D warnings`, tests,
+  tests again with `single-connection`, release build, header drift, C/C++ header smoke test);
+  `native-android` (`ci/native-android.sh`: arm64-v8a and x86_64 with the pinned NDK r27c, `jniLibs`
+  archived); `native-web` (`ci/native-web.sh check`: worker tests, smoke test in Chromium, Firefox and
+  WebKit, size budget). The four native checks share one path filter (`native/**`,
+  `docs/openapi/fortuna.json`, `iso_4217.json`, `native-core.yml`, `ci/native-*.sh`, `ci/lib/rust.sh`).
+  `branch-policy` is Jenkins' own check (A:CONTRIBUTING "Branching model").
+- API workflow left: `.github/workflows/native-core.yml`, the Windows build only (fmt, clippy, tests,
+  release build, upload `fortuna-native-windows-x64`), path-filtered, "waited for when it runs and never
+  required" (A:.github/workflows/native-core.yml).
+- UI checks (U:yggdrasil.yml; U:ci/*.sh): `analyze-and-test` (`ci/analyze-and-test.sh`: format, analyze,
+  boundaries, `flutter test --coverage` as four bundles, then `flutter build web --release
+  --no-web-resources-cdn`; `coverage/lcov.info` archived, no threshold; path-filtered); `api-client-drift`
+  (path-filtered); `header-drift` (no paths: compares the vendored header with fortuna-api's `develop`);
+  `bindings-drift` (path-filtered); `branch-policy` (U:OPS §6.1; U:CONTRIBUTING).
+- UI workflow left: `.github/workflows/release-windows.yml` ("Release Windows", `workflow_dispatch` with
+  `tag`; not a pull request check). Release files: `release.build` runs `ci/release-build.sh`,
+  `release.windows` names the workflow (U:yggdrasil.yml; U:CONTRIBUTING "Releasing").
 - Branch model (both): `feature/<name>`/`fix/<name>` → `develop` → `release/x.y.z` → `main` (tag
   `vx.y.z`); release branches carry no commits; Branch Policy rejects reused versions; use-case branches
   `feature/uc-##-use-case-name`; issue Status Todo → In Progress → Testing → Done (A/U:CONTRIBUTING; A:DWD §3, Step 1).
@@ -864,20 +929,25 @@ UI: 60 fps, no frame > 16 ms; paint < 100 ms after response; cold start < 3 s de
 ### Released versions
 | Repo | Tags (`git tag`) | GitHub releases (`gh release list`) | Changelog |
 |---|---|---|---|
-| fortuna-api | `v1.0.0`, `v2.0.0`, `v2.1.0` | `v2.1.0` Latest, 2026-10-13T17:21:03Z (no assets); `v2.0.0`, 2026-10-12T23:08:39Z (no assets); **no GitHub release for v1.0.0** ("release not found") | [1.0.0] 2026-09-19; [2.0.0] 2026-10-12; [2.1.0] 2026-10-13 (A:CHANGELOG) |
-| fortuna-ui | `v1.0.0` | `v1.0.0` Latest, 2026-10-12T22:25:36Z (no assets) | [1.0.0] 2026-10-12; [Unreleased] adds UC-47 sign-up (U:CHANGELOG) |
-- fortuna-api **v2.1.0 released 2026-10-13** (Latest), from PR #212 "release: v2.1.0" (`release/2.1.0` → `main`). 2.1.0 = UC-81 register, verify-email password, caller key,
+| fortuna-api | `v1.0.0` … `v4.7.0` (18 tags; latest `v4.7.0`, then `v4.6.1`, `v4.6.0`) | Not re-read on 2026-12-30. On 2026-10-13: `v2.1.0` Latest, 2026-10-13T17:21:03Z (no assets); `v2.0.0`, 2026-10-12T23:08:39Z (no assets); **no GitHub release for v1.0.0** ("release not found") | [4.7.0] 2026-12-23; [4.6.1] 2026-12-22; [4.6.0] 2026-12-22; … [2.1.0] 2026-10-13; [2.0.0] 2026-10-12; [1.0.0] 2026-09-19 (A:CHANGELOG) |
+| fortuna-ui | `v1.0.0` … `v2.2.0` (latest `v2.2.0`, then `v2.1.0`, `v2.0.2`) | Not re-read on 2026-12-30. On 2026-10-13: `v1.0.0` Latest, 2026-10-12T22:25:36Z (no assets) | [2.2.0] 2026-12-22; [2.1.0] 2026-12-19; [2.0.2] 2026-12-18; [2.0.1] 2026-12-17; [2.0.0] 2026-12-02; [1.1.1] 2026-10-30; [1.1.0] 2026-10-20 (UC-47 sign-up); [1.0.0] 2026-10-12 (U:CHANGELOG) |
+- Latest releases: fortuna-api **v4.7.0, 2026-12-23** (`origin/main` is the tag: "release: v4.7.0 (#361)");
+  4.7.0 = `FORTUNA_CLOUDFLARE_PROXIED` (A:CHANGELOG [4.7.0]). fortuna-ui **v2.2.0, 2026-12-22**; 2.2.0 =
+  billing through Moneta, moving data between device and server, the administrator's Users screen, a
+  local copy on the device (U:CHANGELOG [2.2.0]).
+- fortuna-api v2.1.0 was released 2026-10-13, from PR #212 "release: v2.1.0" (`release/2.1.0` → `main`). 2.1.0 = UC-81 register, verify-email password, caller key,
   429 mapping, IPv6 /64 limiter (A:CHANGELOG [2.1.0]).
 - 2.0.0 was **major** because of the breaking native C ABI change (`501` + `notImplemented`) (A:CHANGELOG [2.0.0]; A:CONTRIBUTING "Versioning").
 - Independent version numbers: API contract `v1` (OpenAPI `info.version`), native crate `0.1.0`, UI
-  `pubspec.yaml` `version: 1.0.0+1` (A:CONTRIBUTING "Versioning"; A:Cargo.toml; U:pubspec.yaml).
+  `pubspec.yaml` `version: 2.2.0+6` (A:CONTRIBUTING "Versioning"; A:Cargo.toml; U:pubspec.yaml).
 
 ### Backlog status
 - API README: "> **Status:** version 1.0.0 is released, and every issue in the backlog below is
-  closed." — still says 1.0.0 on main, develop and release/2.1.0 (A:README line 9; `git show`).
+  closed." — still says 1.0.0 on `main` at v4.7.0 (A:README line 9; `git show origin/main:README.md`).
   GitHub: 92 closed, 2 open (#200, #201 — not on a milestone); milestones M-01…M-07 all 0 open (closed
   counts 6/17/20/12/11/11/15).
-- UI README: "> **Status:** specification complete; implementation under way — 44 of the 47 issues are
+- UI README on `main` at v2.2.0: "> **Status:** specification complete; all 47 backlog issues are closed."
+  (U:README line 15). On 2026-10-13 it read: "> **Status:** specification complete; implementation under way — 44 of the 47 issues are
   closed, and UC-04, UC-23 and UC-35 remain." GitHub: 45 closed, 3 open (#5 UC-04, #24 UC-23, #36
   UC-35); milestone M-02 has 18 closed + 1 open (incl. #108 UC-47) (U:README line ~22; `gh issue list`; milestones API).
 - Project boards: API "Fortuna API" https://github.com/users/artur-rios/projects/12; UI "Fortuna UI"
@@ -956,7 +1026,8 @@ and `%26` for `&` (the READMEs use `%26`; the API returned a raw `&`).
   M-05 Organization and planning; M-06 Ingestion; M-07 Insight and output. UI names: M-01 Foundation;
   M-02 Access, shell and privacy; M-03 Holdings; M-04 Money movement and lifecycle; M-05 Organization and
   planning; M-06 Ingestion and attachments; M-07 Insight and output (`gh api …/milestones`).
-- Releases: https://github.com/artur-rios/fortuna-api/releases/tag/v2.0.0 ; https://github.com/artur-rios/fortuna-ui/releases/tag/v1.0.0
+- Releases (the pages link the latest tags by this pattern; the tags are in the clones, the GitHub pages were not re-opened on 2026-12-30): https://github.com/artur-rios/fortuna-api/releases/tag/v4.7.0 ; https://github.com/artur-rios/fortuna-ui/releases/tag/v2.2.0
+- Git server (home of the repositories): https://git.techcraftsmen.net/artur-rios/fortuna-api ; https://git.techcraftsmen.net/artur-rios/fortuna-ui (A/U:README "Contributing")
 - Related repos: https://github.com/artur-rios/heimdall-api , https://github.com/artur-rios/yggdrasil ,
   pattern source for FFI https://github.com/artur-rios/alexandria-ui (U:TSD §5.1).
 - Pluggy docs link from brainstorm: https://docs.pluggy.ai/docs/quick-pluggy-introduction (A:initial/Brainstorm.md).
@@ -967,18 +1038,18 @@ and `%26` for `&` (the READMEs use `%26`; the API returned a raw `&`).
 ## 10. Open uncertainties and contradictions (flagged)
 
 **Versions and status**
-1. **API README status is stale.** It says "version 1.0.0 is released" on main, develop and
-   release/2.1.0, while tags `v1.0.0`, `v2.0.0` and `v2.1.0` exist and GitHub release `v2.1.0` is Latest
-   (A:README line 9; `git tag`; `gh release list`). The README
+1. **API README status is stale.** It says "version 1.0.0 is released" on `main` at v4.7.0, while
+   the tags run to `v4.7.0` (A:README line 9; `git tag`). The README
    roadmap also says closed counts are "as of the 1.0.0 release".
 2. **API v1.0.0 has a tag but no GitHub release** (`gh release view v1.0.0` → "release not found"), while
    CHANGELOG links `[1.0.0]` to `/releases/tag/v1.0.0`.
 3. **"2.1.0" question resolved:** branch `release/2.1.0` and `feature/changelog-2.1.0` exist; develop's
-   CHANGELOG has `## [2.1.0] - 2026-10-13`; v2.1.0 has since been tagged and released (Latest, 2026-10-13). Treat 2.1.0 as the latest released API version.
+   CHANGELOG has `## [2.1.0] - 2026-10-13`; v2.1.0 was tagged and released 2026-10-13. **Superseded:** the latest released API version is 4.7.0 (2026-12-23) and the latest UI version is 2.2.0 (2026-12-22) (§8).
 4. **API README roadmap M-02 says 16 issues / "16 / 16 closed"**, but its own backlog table lists 17 rows
    and GitHub shows 17 closed (UC-81 #208 added) (A:README Roadmap vs Backlog; milestones API).
 5. **UI README status says "44 of the 47 issues are closed"**; GitHub has 45 closed + 3 open = 48 (UC-47
    #108 added and closed). The Backlog intro also says "47 issues" and the M-02 roadmap row says 18 (U:README; `gh issue list`).
+   **Resolved by 2026-12-30:** the README on `main` says "all 47 backlog issues are closed" (U:README line 15).
 6. **API open issues #200/#201 are outside the backlog/milestones**, so "every issue in the backlog below
    is closed" is true only for the listed backlog.
 
@@ -1012,6 +1083,8 @@ and `%26` for `&` (the READMEs use `%26`; the API returned a raw `&`).
 16. **Ops repository layout drift (API).** A:OPS §2.3 lists workflows `tests.yml, check-openapi.yml,
     native-core.yml` and scripts `coverage.py, migrations.py, vulnerabilities.py, openapi.py`; repo also
     has `audit.yml`, `branch-policy.yml`, `check_blank_lines.py`, `Jenkinsfile`, `Data.Sqlite.Migrations` project.
+    **Resolved by 2026-12-30:** A:OPS §2.3 on `main` lists `.github/workflows/` with `native-core.yml`
+    alone, `ci/` and `yggdrasil.yml`; there is no `Jenkinsfile` (`git ls-tree origin/main`).
 17. **UI layout drift.** U:OPS §2.3 shows `lib/l10n/`, `integration_test/`, `packaging/windows|linux`,
     `features/<f>/validation/`; none exist in the checkout (`ls`). CONTRIBUTING's `flutter test
     integration_test -d windows` therefore has nothing to run today.
@@ -1021,6 +1094,9 @@ and `%26` for `&` (the READMEs use `%26`; the API returned a raw `&`).
     closed. GitHub releases carry no assets. U:OPS §6.4 says desktop artifacts "are published alongside
     the web image" — not what the workflows do. A:native/README says "CI … publishes a native library
     plus the header" — only as Actions artifacts.
+    **Partly resolved by 2026-12-30:** a UI release now carries a Windows zip and a Linux archive with the
+    core beside the executable, an APK and a web zip (§4 "Release artifacts"); the installers are still
+    not built ("The installer of IR-21 is still to come.", U:ci/release-build.sh).
 19. **UI route spec vs code.** U:SRD §5 uses `/cards…`, `/recurring`, `/tags`, `/counterparties`,
     `/settings/security`, `/settings/privacy`, `/sign-in/local`, `/sign-in/local/create`,
     `/sign-in/local/recover`, `/imports/:jobId`; code uses `/credit-cards…`, `/labels`, `/privacy`,
@@ -1029,11 +1105,16 @@ and `%26` for `&` (the READMEs use `%26`; the API returned a raw `&`).
 20. **Home/overview is a placeholder** (`PlaceholderScreen`, "implementedBy: UC-38") even though UC-38 is
     closed; and no global navigation widget exists in `lib/` (grep for NavigationRail/Drawer/NavigationBar).
     Verify the intended navigation before writing the user guide's "screens" page.
+    **Resolved in UI 2.0.1:** every signed-in screen has the navigation of the signed-in role, and the
+    home screen, `/`, is the net position, projections and obligations (U:CHANGELOG [2.0.1] Fixed).
 21. **UC-04 status.** Issue #5 open and README ⬜, yet `two_factor_screen.dart`, `two_factor_controller.dart`
     and `two_factor_repository.dart` exist; the route still renders a placeholder. Partial work, not shipped.
+    **Resolved in UI 2.1.0:** the two-factor challenge screen completes the sign-in "where the route
+    placeholder stood" (U:CHANGELOG [2.1.0] Added).
 22. **UI contract copy lags.** `U:api/fortuna.json` differs from `A:docs/openapi/fortuna.json` (missing the
     `429` responses on `register` and `verify-email` added for 2.1.0). Same paths and `info.version` `v1`.
     The vendored header `U:native/include/fortuna_core.h` is byte-identical to the API's.
+    **Resolved by 2026-12-30:** on `main` the two files are byte-identical (`cmp`), and so are the headers.
 23. **Offline account storage.** A:BR/A:PO describe a local account "held in memory or in the operating
     system's credential store"; A:OPS §3 says the portable host supports `InMemory` and an OS adapter must
     be supplied by a host; the Rust core stores credential hashes in SQLite (A:native/README). Which

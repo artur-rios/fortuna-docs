@@ -154,9 +154,10 @@ fix/<name> ─────┴─▶ develop ──▶ release/x.y.z ──▶ ma
 Branch names are lowercase: letters, digits, `.`, `_` and `-`. A `release/`
 branch is a snapshot of `develop` and carries no commits of its own: a fix for a
 release lands on `develop` through a `fix/` branch, and a new release branch is
-cut. The **Branch Policy** workflow checks all of this on every pull request and
-is a required check on `develop` and `main`; it also rejects a release branch
-whose version already has a tag. The repository owner can bypass these rules,
+cut. The `branch-policy` check, which Jenkins runs on every pull request, checks
+all of this and is a required check on `develop` and `main`; it also rejects a
+release branch whose version already has a tag. The repository owner can bypass
+these rules,
 which is for emergencies, not for routine work.
 
 - **Commits** follow [Conventional Commits](https://www.conventionalcommits.org/)
@@ -185,9 +186,12 @@ which is for emergencies, not for routine work.
   `release/x.y.z` from `develop` and push it, which deploys to homologation, and
   open a pull request `release/x.y.z` to `main`. When every check passes, Jenkins
   deploys to production, merges the pull request with a merge commit, creates the
-  tag and the GitHub release `vx.y.z`, and deletes the release branch. If the
-  production deploy fails, it rolls back to the previous image and the pull
-  request stays open. The environments are on the
+  tag and the release `vx.y.z`, and deletes the release branch. For the UI it
+  also builds the release files from the tag (the web, Android and Linux ones
+  itself, the Windows one through the `Release Windows` workflow on the GitHub
+  copy) and publishes them with the release. If the production deploy fails,
+  it rolls back to the previous image and the pull request stays open. The
+  environments are on the
   [Operations]({{< relref "/docs/operations#environments" >}}) page.
 
 ## Testing
@@ -302,6 +306,7 @@ besides the tests, which can also be run locally:
 python3 -m unittest discover -s scripts -p "test_*.py"   # the helper scripts' own tests
 python3 scripts/check_blank_lines.py                     # a blank line above every return, break and yield
 python3 scripts/vulnerabilities.py                       # fail on any vulnerable NuGet package, transitive included
+dotnet format src/ArturRios.Fortuna.sln --verify-no-changes  # the code matches .editorconfig; drop the flag to fix it
 python3 scripts/openapi.py --check                       # docs/openapi/fortuna.json matches the code
 ```
 
@@ -354,16 +359,21 @@ saying why, when that header is absent:
 dart run tool/generate_bindings.dart
 ```
 
-**Never hand-edit generated code.** The *Check generated* workflow regenerates
-both and fails on any difference from what is committed, and fails when the
-vendored header differs from the one `fortuna-api` publishes. A wrong client
+**Never hand-edit generated code.** The `api-client-drift` and `bindings-drift`
+checks, run by Jenkins, regenerate both and fail on any difference from what is
+committed, and the `header-drift` check fails when the vendored header differs
+from the one `fortuna-api` publishes. A wrong client
 means a wrong OpenAPI document, and a wrong binding means a wrong C header; both
 are fixed at the source and regenerated.
 
 ## Contributing
 
 Start from the repository you want to change, and read its `CONTRIBUTING.md`
-first.
+first. Each repository lives on the project's git server
+([fortuna-api](https://git.techcraftsmen.net/artur-rios/fortuna-api),
+[fortuna-ui](https://git.techcraftsmen.net/artur-rios/fortuna-ui)), and its
+GitHub repository is a read-only mirror: open pull requests on the git server,
+not on GitHub.
 
 | Repository | Contributing guide | Development Workflow | Testing Specification |
 | --- | --- | --- | --- |

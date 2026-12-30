@@ -144,15 +144,15 @@ The 47 use cases are all placed: 46 on the pages above and UC-46 on this page.
 
 ## What is not built or not released
 
-The UI README named UC-04, UC-23 and UC-35 as the use cases that remain. All
-three are now built: UC-04 and UC-23 on the `develop` branch, UC-35
-(attachments) in the unreleased local-mode work. Reading the code turned up more.
-This table is the whole list, and each item is explained on the page named.
+The UI README once named UC-04, UC-23 and UC-35 as the use cases that remain.
+All three are released, in v2.1.0 of the UI. Reading the code had turned up two
+more items, and both are released too. This table is the whole list, and each
+item is explained on the page named.
 
 | Item | State | Page |
 | --- | --- | --- |
-| UC-47, signing up | On the `develop` branch, not in the v1.0.0 release. | [Signing in]({{< relref "/docs/user-guide/signing-in#uc-47-sign-up" >}}) |
-| UC-32, importing a file | The screen asks for the file only. The API also requires a target and, for a workbook, a column mapping. | [Imports and connections]({{< relref "/docs/user-guide/imports#uc-32-import-a-file" >}}) |
+| UC-47, signing up | Released in v1.1.0. | [Signing in]({{< relref "/docs/user-guide/signing-in#uc-47-sign-up" >}}) |
+| UC-32, importing a file | Released in v2.1.0: the screen asks for the account or card and, for a workbook, the columns, which the API requires. | [Imports and connections]({{< relref "/docs/user-guide/imports#uc-32-import-a-file" >}}) |
 
 ## Sources
 
