@@ -71,14 +71,16 @@ reviewer who asks for changes sends it back to testing.
    returning to the testing step whenever code changes. The feature branch is
    deleted after the merge.
 9. **Move the issue to Done and close it.** A merge with a `Closes` reference
-   closes it automatically; the board should still show it in Done.
+   closes it automatically.
 
 ### Issue status
 
-Each use case is an issue on the repository's GitHub project board
-([API](https://github.com/users/artur-rios/projects/12),
-[UI](https://github.com/users/artur-rios/projects/14)). Its `Status` field moves
-forward only, in order:
+Each use case is an issue in its repository on the git server
+([API](https://git.techcraftsmen.net/artur-rios/fortuna-api/issues),
+[UI](https://git.techcraftsmen.net/artur-rios/fortuna-ui/issues)). The
+Development Workflow Documents give it a `Status` on a project board; the
+boards they link are GitHub's, from before the repositories moved, and are no
+longer where the work is tracked. The status moves forward only, in order:
 
 | Order | Status | Set when |
 | --- | --- | --- |

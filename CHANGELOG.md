@@ -56,6 +56,29 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The user guide no longer gives sign-up, the two-factor challenge, the Recurring screen and attachments as
   unreleased. *Import a file* lists what the screen asks for, where it said the screen sent the file alone, and
   *Signing in* mentions the invitation code.
+- The Overview no longer says that the interface has no client-side database: the application keeps no store of its
+  own, and the Fortuna core holds the data on the device in local mode and, since UI 2.2.0, in a local copy of a
+  server account, which works offline. Concepts and the fact sheet say the same.
+- Architecture follows API v4.7.0 and UI v2.2.0: 35 controllers, the layers' contents, Moneta and Hermes where
+  payments are on, the core for Android and the browser, 118 generated route functions and the seventeen for local
+  copies, repositories written once over one client whose adapter is swapped, the mode chosen at start-up and not at
+  build time, Heimdall's tokens checked against its published keys, and a Heimdall address that may be plain HTTP on
+  a private network. It gains *A local copy of a server account*, and *What local mode does not offer* lists the 44
+  operations the core leaves out.
+- Concepts no longer gives recurring commitments, budgets, goals, reconciliation and file imports as unavailable in
+  local mode, states the interface's rules as the released Business Rules do (UI-BR-17, UI-BR-18, UI-BR-26,
+  UI-BR-32), and gains *Local copies*.
+- The API reference says which answers carry the envelope and which do not, adds `410`, `412`, `413`, `415` and
+  `500` to the error table with what each means in v4.7.0, corrects `409`, `422` and `503`, and describes paging as
+  the released API does it: the lists that take `IncludeDeleted` and `DeletedOnly`, the twelve paginated lists,
+  `nextPageToken` and `hasNextPage`, and the cursor of `GET /api/sync/changes`.
+- The Overview, Repositories and Development pages point to the issues and milestones on the project's git server,
+  with their state on 2026-12-30, where they linked GitHub project boards as the live view.
+- The `FORTUNA_TRANSPORT_FFI` row of *Installation* says that only developer builds set it, to force local mode;
+  the row said it chose the transport of every build. *Connecting to Heimdall* says the address may be plain HTTP
+  on a private network, as the local example is.
+- The fact sheet's architecture, error model, paging, releases and backlog sections are re-read against the
+  releases and the git server, and every section that was not re-read says so under its heading.
 
 ## 2026-12-21
 

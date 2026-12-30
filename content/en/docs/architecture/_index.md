@@ -14,8 +14,8 @@ of what local mode does not offer closes the page.
 The terms used here (holdings, statements, projections, source contract,
 PTAX) are explained on the [Concepts]({{< relref "/docs/concepts" >}}) page, and
 what Fortuna is and who it is for is on the [Overview]({{< relref "/docs/overview" >}}).
-The counts and names below were checked on 2026-10-13 against the `develop`
-branches of the two repositories.
+The counts and names below were checked on 2026-12-30 against the released
+code: API v4.7.0 and UI v2.2.0.
 
 ## Components
 
@@ -28,16 +28,18 @@ Fortuna has three runnable parts.
   same operations through a C interface, so that a desktop app can call it in
   process with no server. It is described under [The native core](#the-native-core).
 - **The UI** is one Flutter application for the web, Windows, Linux and Android.
-  It computes no money and keeps no financial data: it asks the API (or the
-  native core) for everything it shows.
+  It computes no money and has no store of its own for financial data: it asks
+  the API (or the native core) for everything it shows. Where data is kept on a
+  device, in local mode or in a [local copy](#a-local-copy-of-a-server-account),
+  the core holds it.
 
 ```mermaid
 flowchart TB
     subgraph uiside["Fortuna UI (Flutter)"]
         features["App shell and features"]
-        repos["Repositories"]
-        http["HTTP transport"]
-        ffi["FFI transport"]
+        repos["Repositories<br/>(one shared dio client)"]
+        http["Network adapter<br/>(HTTP)"]
+        ffi["Core adapter<br/>(FFI, or a Web Worker)"]
         features --> repos
         repos --> http
         repos --> ffi
@@ -63,29 +65,39 @@ flowchart TB
     heimdall["Heimdall API"]
     pluggy["Pluggy"]
     ptax["BCB PTAX"]
+    billing["Moneta and Hermes<br/>(only where payments are on)"]
     google["Google Sign-In"]
 
     http -->|"HTTPS, routes under /api/"| webapi
     ffi -->|"C ABI, no socket"| core
     features -->|"obtains an ID token"| google
     webapi -.->|"sign-in exchanges"| heimdall
+    webapi -.-> billing
     jobs --> pluggy
     jobs --> ptax
 ```
 
 Read the diagram from the top.
 
-- A feature never knows how its data arrives. It talks to a repository, and each
-  repository has one implementation per transport: HTTP, or FFI into the native
-  core. The transport is chosen once, at build time.
+- A feature never knows how its data arrives. It talks to a repository, and
+  every repository sends its requests through one shared `dio` client. What that
+  client sends them through is what changes: the network, or an adapter that
+  hands each request to the native core in process. The choice follows the mode
+  the installation runs in, which the app resolves when it starts
+  ([How the UI reaches the core](#how-the-ui-reaches-the-core)); it is not fixed
+  at build time.
 - The API reaches Heimdall (the identity provider), Pluggy (open banking) and the
   Banco Central do Brasil's PTAX rates. Heimdall takes part in sign-in only; see
   [Signing in through Heimdall](#signing-in-through-heimdall). Pluggy and PTAX
-  are called by background jobs.
+  are called by background jobs. On an instance that takes payments
+  (`FORTUNA_PAYMENTS_ENABLED`), the API also calls Moneta, the payment service,
+  and sends its billing emails through Hermes; with payments off it reads none
+  of their settings.
 - The UI talks to Google only to obtain a sign-in token, which it hands to the
   API ([UI-BR-20]({{< relref "/docs/concepts#identity-connected-and-local-accounts" >}})).
 - The native core has no network connection to anything. It does not call
-  Heimdall, Pluggy or PTAX.
+  Heimdall, Pluggy or PTAX. A local copy is synced by the app, which talks to
+  the server and hands the core what it received.
 
 ### Inside the API
 
@@ -100,11 +112,11 @@ and return a `DataOutput` envelope that the controllers map to an HTTP status.
 | Domain | `ArturRios.Fortuna.Domain` | Entities, money, billing cycles, invariants. |
 | Application | `ArturRios.Fortuna.Command` | Write handlers and validators. |
 | Application | `ArturRios.Fortuna.Query` | Read handlers and read models. |
-| Application | `ArturRios.Fortuna.Shared` | The interfaces the handlers use to reach persistence (the stores, such as `IFinancialAccountStore`), the job queue, the messages, currency conversion and ownership checks. |
+| Application | `ArturRios.Fortuna.Shared` | The interfaces the handlers use to reach persistence (the stores, such as `IFinancialAccountStore`), the job queue, the messages, currency conversion and ownership checks, and the billing and sync contracts. |
 | Infrastructure | `ArturRios.Fortuna.Data` | The EF Core `AppDbContext`, entity maps, PostgreSQL migrations and seeding. It implements the store interfaces. |
 | Infrastructure | `ArturRios.Fortuna.Data.Sqlite.Migrations` | The EF Core migration set for SQLite. |
-| Infrastructure | `ArturRios.Fortuna.Integration` | Excel and Nubank PDF parsers, Pluggy gateways, the source registry, the PTAX rate client, the export renderer, attachment storage and the Heimdall gateway. |
-| Presentation | `ArturRios.Fortuna.WebApi` | The ASP.NET Core host: controllers, security, OpenAPI, observability and the background job runner. |
+| Infrastructure | `ArturRios.Fortuna.Integration` | Excel and Nubank PDF parsers, Pluggy gateways, the source registry, the PTAX rate client, the export renderer, attachment storage, the Heimdall gateways, the Hermes client for billing emails and the cache of plan prices. |
+| Presentation | `ArturRios.Fortuna.WebApi` | The ASP.NET Core host: the 35 controllers (one per OpenAPI tag), security, the billing gate, the local copy protocol's filters and middleware, OpenAPI, observability and the background job runner. |
 
 ```mermaid
 flowchart TD
@@ -129,6 +141,7 @@ flowchart TD
 
     webapi --> command
     webapi --> query
+    webapi --> shared
     webapi --> data
     webapi --> sqlite
     webapi --> integration
@@ -170,8 +183,9 @@ start-up. Imports, synchronizations and exports all use it.
 
 The native core is a Rust crate, `fortuna-native-core` 0.1.0 (edition 2024, Rust
 1.89 or later), built as a dynamic library. It produces `fortuna_core.dll` on
-Windows and `libfortuna_core.so` on Linux, together with a C header
-generated by `cbindgen`.
+Windows and `libfortuna_core.so` on Linux and on Android (arm64-v8a and
+x86_64), together with a C header generated by `cbindgen`. For the browser the
+same crate is built to WebAssembly and runs in a Web Worker.
 
 It exists because compiling the .NET code ahead of time with NativeAOT was tried
 first, and the feasibility probe showed that EF Core 10 could not produce the
@@ -185,13 +199,16 @@ migrations: it is a second implementation of the same contract.
 - **The OpenAPI document is a build input.** The build generates the table of
   operations and the C header from the API's `docs/openapi/fortuna.json`, so the
   C interface follows the HTTP contract.
-- **The C interface has 115 generated route functions.** Each is named after its
+- **The C interface has 118 generated route functions.** Each is named after its
   HTTP route. For example, `fortuna_api_transactions_by_id_put` mirrors
   `PUT /api/transactions/{id}`. Six more functions cover the library's lifecycle and its memory:
   `fortuna_initialize`, `fortuna_shutdown`, `fortuna_version`, `fortuna_health`,
   `fortuna_capabilities` and `fortuna_string_free`. The header also holds two
   route-style functions that the native README lists separately,
-  `fortuna_api_local_accounts_authenticate` and `fortuna_api_accounts_get_by_id`.
+  `fortuna_api_local_accounts_authenticate` and `fortuna_api_accounts_get_by_id`,
+  and seventeen `fortuna_replica_*` functions that keep a
+  [local copy](#a-local-copy-of-a-server-account). Those seventeen are written by
+  hand, mirror no HTTP route and are not listed by `fortuna_capabilities`.
 - **Calls use the HTTP envelope.** Every function except `fortuna_string_free`
   returns an HTTP-compatible status code and writes JSON to an output pointer, in
   the same `data`, `messages`, `errors`, `timestamp`, `success` envelope the API
@@ -206,21 +223,39 @@ migrations: it is a second implementation of the same contract.
 
 ### How the UI reaches the core
 
-The UI's features depend on repository interfaces. Under them sit two
-implementations of each repository.
+The UI's features depend on repositories, and each repository is written once.
+All of them use one shared `dio` client with the client generated from the
+API's OpenAPI document, and the transport is swapped under that client.
 
-- **HTTP** uses `dio` and a client generated from the API's OpenAPI document.
-- **FFI** uses `dart:ffi` bindings generated by `ffigen` from the C header, which
-  the UI vendors verbatim from the API repository. CI compares the two copies,
-  so a difference fails the build instead of surfacing when the app runs.
+- **Over HTTP**, `dio` sends each request to the instance's address.
+- **In local mode**, `dio` carries an adapter that turns each request into a call
+  to the core's function for that route. On Windows, Linux and Android the call
+  goes through `dart:ffi` bindings generated by `ffigen` from the C header, which
+  the UI vendors verbatim from the API repository. The `header-drift` check
+  compares the two copies, so a difference fails the check instead of surfacing
+  when the app runs. On the web the same request goes to the core's Web Worker.
+- **In a local copy**, an adapter decides request by request: the core answers
+  what it can, and the routes it lacks or keeps for the server go to the server
+  ([A local copy of a server account](#a-local-copy-of-a-server-account)).
 
-Both carry the same JSON bodies and envelope, so the same generated models serve
-both. FFI calls run on a worker isolate, so a slow database call never blocks the
-interface. The library is looked up beside the executable first and then under
-`native/windows` or `native/linux`; whether the library loads, not whether the
-file exists, decides if local mode is offered at all. The UI also checks the
-API's contract version, the `v1` in `info.version` of the OpenAPI document, and
-treats a mismatch as an incompatible server.
+Both transports carry the same JSON bodies and envelope, so the same generated
+models serve both. FFI calls run on a worker isolate, so a slow database call
+never blocks the interface. The library is looked up beside the executable first
+and then under `native/windows` or `native/linux`; on Android it is loaded by
+its bare name from the app's native libraries. Whether the library loads, not
+whether the file exists, decides if local mode is offered at all. The UI also
+checks the API's contract version, the `v1` in `info.version` of the OpenAPI
+document, which `GET /healthcheck` reports, and treats a mismatch or a missing
+version as an incompatible server.
+
+The mode is resolved when the app starts, in this order: local mode chosen
+earlier on this installation, when the core still loads (when it no longer
+does, the setup screen, which says so); an address stored from the setup
+screen; local mode, when the core loads and the build names no instance;
+otherwise the instance the build names, or the setup screen when it names
+none. The build-time define
+`FORTUNA_TRANSPORT_FFI=true` is for developer builds: it forces local mode on
+every start where the core loads. Release builds do not set it.
 
 ## Deployment modes
 
@@ -231,7 +266,7 @@ Fortuna runs in two shapes, and what differs is where the work happens.
 A shared instance is the API, the web UI and a PostgreSQL database, behind a
 reverse proxy. It serves several users, each isolated from the others
 ([API-BR-01]({{< relref "/docs/concepts#ownership-and-isolation" >}})). The
-shape below is the one the project's own VPS uses for its development,
+shape below is the one the project's own server uses for its development,
 homologation and production environments, deployed with
 [yggdrasil](https://github.com/artur-rios/yggdrasil). Running it yourself, on a
 machine you control, is the "self-hosted" mode.
@@ -252,7 +287,7 @@ flowchart TB
     end
 
     subgraph ext["Outside services"]
-        heim["Heimdall API, over HTTPS"]
+        heim["Heimdall API"]
         plg["Pluggy"]
         ptx["BCB PTAX"]
     end
@@ -275,8 +310,11 @@ flowchart TB
   instance, shared by services, and each service owns its own database in it.
 - The API's metrics are served on a separate private port (9464 by default), which
   the compose file never publishes.
-- The API reaches Heimdall over HTTPS, because the configured Heimdall address
-  must be HTTPS. Each environment therefore uses its own Heimdall's public host.
+- The API reaches Heimdall at `FORTUNA_HEIMDALL_BASE_URL`: an HTTPS address, or,
+  since API 3.1.0, plain HTTP to a host on a private network, which is how a
+  Heimdall on the same internal network is reached. Over plain HTTP each
+  connection is opened only to a private address, so a name that resolves to a
+  public one is refused before any credential is sent.
 
 On a developer's machine the same compose file runs the API alone, without
 Traefik, on `http://localhost:8083`. The [Installation]({{< relref "/docs/installation" >}}) and
@@ -287,8 +325,9 @@ settings.
 
 Local mode puts everything on one device. The Flutter app loads the
 native core as a library and calls it directly, and the core keeps its data in a
-SQLite file. There is no server, no network, no Heimdall, no Pluggy and no
-rate source.
+SQLite file. The data needs no server, no network, no Heimdall, no Pluggy and no
+rate source. (On an instance that takes payments, the Plans screen of a
+local-mode app still reads the plans from the app's own instance.)
 
 ```mermaid
 flowchart LR
@@ -331,6 +370,63 @@ flowchart LR
 The API can also run on SQLite on its own, as an alternative local deployment,
 by setting `FORTUNA_DATA_DATABASETYPE` to `SQLite`. That is still the .NET API
 behind HTTP, not the native core.
+
+### A local copy of a server account
+
+Since UI 2.2.0 a device signed in to a server can keep a copy of the account's
+data and work in it offline. It is not a third deployment: the server is a
+shared instance as above, with `FORTUNA_SYNC_ENABLED` on, and the copy lives in
+the same core that local mode uses, in the same database file. The user's side
+is in [Keep a copy on this device]({{< relref "/docs/user-guide/local-copy" >}}).
+
+```mermaid
+flowchart LR
+    subgraph device["One device"]
+        app["Fortuna UI"]
+        core["Fortuna core<br/>the copy, its outbox and its conflicts"]
+        key["Device key<br/>in secure storage"]
+        app -->|"most requests"| core
+        key -.->|"opens the copy"| core
+    end
+
+    server["Fortuna API<br/>local copies on"]
+
+    app -->|"server-only routes"| server
+    app -->|"sends the outbox, write by write"| server
+    server -->|"GET /api/sync/changes,<br/>GET /api/sync/records"| app
+```
+
+- **The copy starts from an archive.** The app asks the server for the account's
+  personal-data archive and gives it to the core (`fortuna_replica_start`), then
+  takes in the changes made since. The core keeps a marker of the copy: the
+  server's address, the account, a cursor in the server's change feed and the
+  hash of the device key.
+- **A device key opens it.** The app makes 32 random bytes and keeps them only in
+  the platform's secure storage. The core stores the key's SHA-256 hash and gives
+  a session for the right key (`fortuna_replica_open`); the session is held in
+  memory only.
+- **Requests are routed one by one.** While a copy is held, the core answers
+  every request it can. The routes it does not export, and the ones it keeps for
+  the server in a copy (file imports and import jobs, reconciliation, manual
+  exchange rates, restoring an archive, erasure and the local-account routes,
+  which the core refuses with `409 replica-server-only`), go to the server.
+- **Writes wait in an outbox.** Every write the core executes in a copy is also
+  recorded, in the same transaction, as an outbox entry. The app replays the
+  entries to the server in order, each with `Fortuna-Replay-Id`, the ids the
+  device assigned (`Fortuna-Assigned-Ids`) and, on a record's own route, the
+  version it was based on (`If-Match`). The server answers with the versions it
+  gave (`Fortuna-Versions`), and the core settles the entry.
+- **The server's copy is the real one.** A write the server refuses, for example
+  `412` because the record changed since, moves to the core's conflict list with
+  every later entry that depends on it, and the device reads the server's state
+  of those records again. The user redoes or discards each conflict
+  ([Changes the server refused]({{< relref "/docs/user-guide/local-copy-conflicts" >}})).
+- **Catching up is a feed.** The app pages `GET /api/sync/changes` from the
+  stored cursor and hands each page to the core. A cursor older than the changes
+  the server still keeps is answered `410`, and the copy is then taken fresh
+  from the server's archive, once no change is left waiting to be sent.
+- **On the web, one tab keeps the copy**, as with local mode: another tab of the
+  same origin works on the server only.
 
 ## The import pipeline
 
@@ -403,14 +499,16 @@ What the diagram shows:
    and imports nothing. A failed Excel or Pluggy import commits none of its rows.
 6. **The UI only watches.** It uploads the file whole, then reads the job and
    its per-row records from the API and shows each outcome as reported
-   ([UI-BR-28 and UI-BR-31]({{< relref "/docs/concepts#imports" >}})). As built,
-   its file-import screen sends only the file, while the API also requires a
-   target and, for a workbook, a column mapping; see
+   ([UI-BR-28 and UI-BR-31]({{< relref "/docs/concepts#imports" >}})). Since UI
+   2.1.0 its file-import screen sends what the API requires with the file: the
+   account or card and, for a workbook, the columns; see
    [Imports and connections]({{< relref "/docs/user-guide/imports#uc-32-import-a-file" >}}).
 
 A job that failed can be retried. The retry treats whatever the earlier attempt
-already imported as a duplicate, so nothing is imported twice. In local mode
-mode, file imports and retries are not available.
+already imported as a duplicate, so nothing is imported twice. File imports and
+retries work in local mode too, where the native core reads the workbook or the
+PDF itself; a local copy leaves them to the server. Pluggy connections need a
+server.
 
 ## Signing in through Heimdall
 
@@ -422,8 +520,9 @@ Heimdall with its configured scope identifier attached. The caller cannot choose
 a different scope.
 
 What Fortuna keeps for itself is the token check. After sign-in, every request
-carries the token Heimdall issued, and Fortuna validates it locally against the
-shared signing configuration, without calling Heimdall.
+carries the token Heimdall issued, and Fortuna validates it locally, against the
+public keys Heimdall publishes (`FORTUNA_HEIMDALL_JWKS_URL`), without calling
+Heimdall on the request path.
 
 ```mermaid
 sequenceDiagram
@@ -447,7 +546,7 @@ sequenceDiagram
     end
     Note over UI: keeps the token in the platform's secure storage
     UI->>F: any later request, Authorization Bearer token
-    Note over F: checks signature, issuer, audience and expiry locally.<br/>It does not call Heimdall.
+    Note over F: checks signature, issuer, audience, expiry and scope locally.<br/>It does not call Heimdall.
     F-->>UI: the response, after creating a profile on first access
 ```
 
@@ -458,11 +557,9 @@ sequenceDiagram
 - **A profile is created on first access.** The first authenticated request from
   a new subject makes Fortuna create the local profile that the user's records
   hang from, with no administrator involved.
-- **Two-factor works through the API, but the UI screen is unfinished.** Fortuna
-  forwards the challenge and its verification, as drawn. The UI's two-factor
-  screen (UC-04) is still a placeholder, so a user with two-factor active cannot
-  complete sign-in in the interface yet. See
-  [Overview]({{< relref "/docs/overview#what-the-interface-does-not-cover-yet" >}}).
+- **Two-factor sign-in is complete.** Fortuna forwards the challenge and its
+  verification, as drawn, and since UI 2.1.0 the two-factor challenge screen
+  (UC-04) completes the sign-in in the interface.
 - **Rate limits and failures.** The anonymous sign-in routes allow ten attempts
   per minute per source address. If Heimdall is down, Fortuna answers a sanitized
   `503` and gives no upstream detail. A credential failure is one `401` with one
@@ -573,8 +670,9 @@ sequenceDiagram
 - **If records change in between**, the drill-down reflects the current data and
   the response says that its totals may differ from the chart's.
 - **A remainder group is drillable too.** When a chart has too many elements to
-  read, the UI groups the smallest into a remainder, and selecting it expands it
-  like any other element.
+  read, the smallest are rolled into a remainder. The API does that, at the UI's
+  request (`RollupCategories`), and gives the remainder a drill-down key of its
+  own, so selecting it expands it like any other element.
 
 Charts work in local mode, where the native core computes the reports.
 
@@ -595,10 +693,15 @@ on a host, so it is not exported at all, and the UI cannot call it.
 | Connected identity and credential management | They require Heimdall. |
 | Password recovery | A local account is recovered with its one-time recovery codes. |
 | Administrator erasure of a user | A single-user installation has no instance administrator; its owner erases the account through `POST /api/me/erasure`. |
+| The sync routes, `/api/sync` | Local copies sync with the server; a copy never serves the sync feed itself. |
 | HTTP health routes | The core's own `fortuna_health` stands in. |
+| Plans, subscriptions and the billing webhook (`/api/server`, `/api/subscription`, `/api/billing`), the list of users and plan grants | The header exports no function for them. They belong to an instance that takes payments; the core's list gives no reason of its own for these. |
 
-The reasons are the core's own, from the
+The reasons in every row but the last are the core's own, from its
+`fortuna_capabilities` list and the
 [native core README](https://github.com/artur-rios/fortuna-api/blob/develop/native/README.md).
+Of the 162 operations in the OpenAPI document of v4.7.0, the header exports 118
+and leaves out 44.
 
 If a core ever exports a route it does not implement, it answers `501` with a reason,
 the UI shows that entry point as **Not available offline** with the reason, and offers

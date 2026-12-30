@@ -175,9 +175,11 @@ duplicate for you to resolve.
   materialized occurrences are real transactions.
 - [API-BR-22](https://github.com/artur-rios/fortuna-api/blob/develop/docs/initial/Business%20Rules.md): editing a rule affects future occurrences only.
 
-The interface does not yet cover this. Managing recurring commitments (UC-23)
-has no screen and is an open issue; see the [Overview]({{< relref "/docs/overview" >}}).
-The API supports them, and recurring commitments are not materialized in local mode.
+The interface covers this since UI 2.1.0: the Recurring screen (UC-23) lists the
+rules, apart from the transactions they produced, and defines and edits them;
+see [Installments and recurring commitments]({{< relref "/docs/user-guide/installments-and-recurring" >}}).
+Recurring commitments work in local mode too, where the native core materializes
+the occurrences.
 
 ## Projections and committed obligations
 
@@ -234,8 +236,8 @@ The Business Rules documents number no rule for budgets or goals. Their
 constraints are in the validation tables of the
 [API](https://github.com/artur-rios/fortuna-api/blob/develop/docs/initial/Business%20Rules.md)
 and [UI](https://github.com/artur-rios/fortuna-ui/blob/develop/docs/initial/Business%20Rules.md)
-Business Rules documents. Budget consumption and goal progress are not available
-in local mode.
+Business Rules documents. Budget consumption and goal progress work in local
+mode.
 
 ## Reconciliation
 
@@ -252,8 +254,9 @@ record that matched it.
   defaults are 0.01 for the amount and 1 day for the date.
 
 The raw imported record is never edited. Corrections are made on the transaction
-derived from it ([API-BR-24](https://github.com/artur-rios/fortuna-api/blob/develop/docs/initial/Business%20Rules.md)). Reconciliation is not available in desktop
-local mode.
+derived from it ([API-BR-24](https://github.com/artur-rios/fortuna-api/blob/develop/docs/initial/Business%20Rules.md)). Reconciliation works in local mode. A
+[local copy]({{< relref "/docs/user-guide/local-copy" >}}) leaves it to the
+server, so there it needs a connection.
 
 ## Currencies and PTAX
 
@@ -351,6 +354,7 @@ A few details are worth knowing.
   the request is refused with `403`. A connection is Active, may need
   reauthentication, and can be revoked, which is permanent for synchronization.
 - File imports and import retry work in local mode. Connections do not: they need the remote provider.
+  In a local copy, file imports and import jobs are left to the server.
 
 ## Exports and attachments
 
@@ -375,8 +379,10 @@ Data-set export works in local mode.
 An attachment is a receipt or document filed against a transaction. The
 instance's operator sets limits on size and content type. The stored file is
 kept when the transaction is soft-deleted and removed when it is hard-deleted.
-Only PDF, JPEG and PNG files are accepted, at most 10 MB, with content that
-matches the type and a file name of at most 300 characters. The transaction
+By default only PDF, JPEG and PNG files are accepted, at most 10 MB, with
+content that matches the type; a file name has at most 300 characters. On an
+instance that takes payments, the plan also limits the attachment storage, and
+an upload that would pass it is refused with `413`. The transaction
 screen has an Attachments card to add, download and remove them, in local mode as
 well as against an instance (UC-35).
 
@@ -405,16 +411,20 @@ again, so losing every code means losing the account.
   installation there, and the app starts in the mode chosen for the
   installation. On the web it is offered where the browser can run the core,
   and is the default only in a build without an address.
-- [UI-BR-26](https://github.com/artur-rios/fortuna-ui/blob/develop/docs/initial/Business%20Rules.md): outside local mode, a lost connection is reported as a
-  lost connection and never disguised by a cache.
+- [UI-BR-26](https://github.com/artur-rios/fortuna-ui/blob/develop/docs/initial/Business%20Rules.md): outside local mode, the application does not pretend to
+  work without the API: a lost connection is reported as a lost connection and
+  never disguised by a cache. A local copy works offline, and says that it is
+  offline.
 
 How the interface treats the session:
 
 - [UI-BR-16](https://github.com/artur-rios/fortuna-ui/blob/develop/docs/initial/Business%20Rules.md): the session token is kept only in the platform's secure storage.
 - [UI-BR-17](https://github.com/artur-rios/fortuna-ui/blob/develop/docs/initial/Business%20Rules.md): when the token expires or is rejected, the session ends and you are
   asked to sign in again. There is no silent refresh and no automatic replay of
-  the interrupted action.
+  the interrupted action. The one exception is a local copy's unsent changes,
+  which are sent again once the same person signs in (UI-BR-49).
 - [UI-BR-18](https://github.com/artur-rios/fortuna-ui/blob/develop/docs/initial/Business%20Rules.md): signing out clears the token and all cached state.
+  It also erases a local copy and its device key (UI-BR-50).
 - [UI-BR-19](https://github.com/artur-rios/fortuna-ui/blob/develop/docs/initial/Business%20Rules.md): a two-factor challenge grants nothing until it is completed.
 
 ## How the interface treats figures
@@ -435,6 +445,41 @@ about money.
   never subdivides an aggregate it already holds.
 - [API-BR-34](https://github.com/artur-rios/fortuna-api/blob/develop/docs/initial/Business%20Rules.md): any aggregate a client can drill into resolves, at its finest
   level, to the individual transactions that produced it.
+- [UI-BR-32](https://github.com/artur-rios/fortuna-ui/blob/develop/docs/initial/Business%20Rules.md): the application holds no persistent copy of financial data of
+  its own. The device's core, in local mode or in a local copy, is a Fortuna
+  core, not the application's cache. In memory the application caches reference
+  data only, for one session.
+
+## Local copies
+
+Since UI 2.2.0 and API 4.6.0, a device signed in to a server can keep a copy of
+the account's data and work in it offline; see
+[Keep a copy on this device]({{< relref "/docs/user-guide/local-copy" >}}) and
+[A local copy of a server account]({{< relref "/docs/architecture#a-local-copy-of-a-server-account" >}}).
+It is not local mode: the data belongs to an account on a server, and the device
+holds a copy of it.
+
+- [API-BR-58](https://github.com/artur-rios/fortuna-api/blob/develop/docs/initial/Business%20Rules.md): the server's copy is the real one, and the server wins. A
+  change made on a device that the server refuses, or that meets a record
+  changed since the device last saw it, is not applied, and the device takes the
+  server's state of what it touched.
+- [API-BR-59](https://github.com/artur-rios/fortuna-api/blob/develop/docs/initial/Business%20Rules.md): nothing applied on a device is dropped unsent or refused
+  unseen. A change is kept for sending in the same step that applies it, and one
+  the server refuses stays in the device's conflict list, with the server's
+  reason, until you redo or discard it.
+- [API-BR-60](https://github.com/artur-rios/fortuna-api/blob/develop/docs/initial/Business%20Rules.md): a device sends its changes only under the session of the
+  identity that made the copy.
+- [API-BR-61](https://github.com/artur-rios/fortuna-api/blob/develop/docs/initial/Business%20Rules.md): a change from the server never overwrites a change made on
+  the device that has not been sent. The device sends first, then takes in the
+  server's changes.
+- [API-BR-62](https://github.com/artur-rios/fortuna-api/blob/develop/docs/initial/Business%20Rules.md): local copies are offered only by instances that sign users
+  in through Heimdall, with local accounts disabled, and run on PostgreSQL, once
+  their owner turns them on. A self-hosted instance stays server only.
+- [UI-BR-47](https://github.com/artur-rios/fortuna-ui/blob/develop/docs/initial/Business%20Rules.md): the status line always says whether the copy is synced,
+  waiting, offline, paused or in conflict.
+- [UI-BR-50](https://github.com/artur-rios/fortuna-ui/blob/develop/docs/initial/Business%20Rules.md): signing out erases the copy and its device key. A device keeps
+  a copy until its owner signs out, or as their own local data once their
+  subscription has ended.
 
 ## Deleting, restoring and the audit trail
 

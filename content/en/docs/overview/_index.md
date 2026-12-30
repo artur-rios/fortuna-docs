@@ -56,7 +56,9 @@ cover a feature yet, the [Status](#status) section says so.
 - **Honors data rights.** Consent before any third-party processing, a complete
   export of your personal data, and erasure of your account.
 - **Runs in more than one shape.** Multi-user on a shared instance, or local
-  mode on Windows, Linux and Android through the native core.
+  mode on Windows, Linux, Android and the web through the native core. On an
+  instance that offers it, a device can also keep a local copy of the account's
+  server data, which works offline and syncs when it can.
 
 ## What it does not do
 
@@ -82,16 +84,26 @@ The UI adds exclusions of its own.
 - **It does not compute money.** Every balance, total, aggregation and
   projection is asked of the API. The client formats figures; it never derives
   them.
-- **It does not own data.** There is no client-side database, and nothing is
-  authoritative until the API has accepted it.
+- **It does not own data.** The application keeps no store of its own for
+  financial data; in memory it caches reference data only, for one session
+  ([UI-BR-32](https://github.com/artur-rios/fortuna-ui/blob/develop/docs/initial/Business%20Rules.md)).
+  Data is kept on a device in two cases, and in both the Fortuna core holds it
+  in its SQLite database, not the application: local mode, where the core is the
+  data's only home, and, since UI 2.2.0, a
+  [local copy]({{< relref "/docs/user-guide/local-copy" >}}) of an account on a
+  server. In a local copy the server's copy stays the real one: a change made on
+  the device is sent to the server, and one the server refuses goes to a
+  conflict list to be redone or discarded.
 - **It does not parse or render files.** An import is uploaded whole, and an
   export is produced by the API and only saved by the client.
 - **It does not talk to external services.** Everything is reached through the
   API. The one exception is Google, which issues a sign-in token that the API
   exchanges.
 - **It does not run on iOS or macOS.**
-- **It does not work offline outside local mode.** A lost connection
-  is reported, never disguised by a cache.
+- **It does not work offline outside local mode and a local copy.** Without
+  either, a lost connection is reported, never disguised by a cache. A local
+  copy works offline, says that it is offline, and sends its changes when the
+  server is reached again.
 
 ## Who it is for
 
@@ -129,6 +141,12 @@ three.
   the data in that browser
   ([Local mode on the web]({{< relref "/docs/user-guide/local-mode#local-mode-on-the-web" >}})).
 
+A connected device can add a fourth arrangement since UI 2.2.0: on an instance
+that offers local copies, **Keep a copy on this device** keeps the account's
+data in the device's core, opened with a key held in the platform's secure
+storage, and syncs it with the server while the app is open
+([Keep a copy on this device]({{< relref "/docs/user-guide/local-copy" >}})).
+
 The API supports two deployment shapes: a single self-hosted owner, or a shared
 instance with several registered users, each strictly isolated from the others.
 
@@ -148,12 +166,15 @@ A UI release carries its builds as files: the web build, the Android APK, a
 Linux archive and a Windows zip, each with the Fortuna core. An API release is a
 tag with no files. See
 [Getting a release]({{< relref "/docs/installation#getting-a-release" >}}). The
-project boards are the live view of the work:
-[Fortuna API](https://github.com/users/artur-rios/projects/12) and
-[Fortuna UI](https://github.com/users/artur-rios/projects/14).
+work is tracked in the issues and milestones of each repository on the project's
+git server ([fortuna-api](https://git.techcraftsmen.net/artur-rios/fortuna-api/issues),
+[fortuna-ui](https://git.techcraftsmen.net/artur-rios/fortuna-ui/issues)). On
+2026-12-30 the seven milestones of each repository had no open issue, and the
+one open issue in each was the dependency dashboard; see
+[Issues and milestones]({{< relref "/docs/repositories#issues-and-milestones" >}}).
 
-The API README still names version 1.0.0 as the released version, which the tags
-no longer match. This site follows the tags and the changelog.
+This site follows the tags and the changelogs, not the status lines of the
+READMEs.
 
 ### What the interface does not cover yet
 
@@ -190,4 +211,5 @@ Vision Documents of
 [fortuna-api](https://github.com/artur-rios/fortuna-api/blob/develop/docs/initial/Project%20Overview.md)
 and
 [fortuna-ui](https://github.com/artur-rios/fortuna-ui/blob/develop/docs/initial/Project%20Overview.md),
-checked against the code and the GitHub releases and issues where they differ.
+checked against the code and against the releases and issues on the project's
+git server where they differ.

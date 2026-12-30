@@ -30,6 +30,23 @@ Every bullet ends with its source.
   and the released versions and README status lines (§8, §10). Every other fact is still the one
   compiled on 2026-10-13. GitHub was not consulted for the re-check: what the lines below say about
   GitHub releases, their "Latest" mark and their assets is as it was read on 2026-10-13.
+- **Second re-check, 2026-12-30**, against the same two commits and the git server's API
+  (`tea api repos/artur-rios/<repo>/…`, GET only). Re-read and corrected in place: §3, except "Data
+  stores" (its last bullet was re-read), the list of Heimdall paths and the caller-key header names
+  under "Integrations" (marked there), and the items of "Diagram material" other than 2 and 4;
+  "Error model" and "Pagination, filtering, sorting" in §6; the `FORTUNA_TRANSPORT_FFI` bullets of §4
+  (read, found right); the releases column, "Backlog status" and the boards in §8; the first three
+  bullets of "Boards, milestones, other" in §9; the UI bullet of "What it doesn't do" in §1; and the
+  notes added to items 1, 2, 6, 10 and 25 of §10. GitHub itself was still not consulted.
+- **Not re-checked on 2026-12-30** by either re-check (each carries a line saying so under its
+  heading; these were compiled on 2026-10-13 and edited in places on 2026-12-19 and 2026-12-30, as
+  this file's history shows): §1 but the UI bullet of "What it doesn't do"; all of §2; in §3, "Data
+  stores" but its last bullet; in §4, "Prerequisites", "API configuration", "API: clone, build, run",
+  "Native core build" and "UI: run per target" apart from the `FORTUNA_TRANSPORT_FFI` bullets; in §5,
+  "Screens / routes as implemented" and "Local mode user experience"; in §6, "Performance targets";
+  in §7, "Environments", "Health", "Metrics", "Logging" and "Platform requirements"; in §8, "Tech
+  stack versions"; in §9, everything but the first three bullets of "Boards, milestones, other"; in
+  §10, every item without a dated note.
 - Home of both repositories: the git server, `https://git.techcraftsmen.net/artur-rios/<repo>`; the
   GitHub repository is a read-only mirror, and pull requests are opened on the git server
   (A/U:CONTRIBUTING intro; A/U:README "Contributing").
@@ -37,6 +54,8 @@ Every bullet ends with its source.
 ---
 
 ## 1. Pitch, what it does, what it doesn't
+
+> Not re-checked on 2026-12-30: the facts below were compiled on 2026-10-13 and edited in places since (this file's history); they were not read again against API v4.7.0 and UI v2.2.0, except the UI bullet of "What it doesn't do".
 
 ### Pitch (shared wording in both READMEs)
 - "Fortuna is a personal finance system that tracks a person's whole financial life — bank accounts,
@@ -82,10 +101,18 @@ Every bullet ends with its source.
   database); does not parse/render files; does not talk to external services except Google ID token;
   no iOS/macOS; no offline outside local mode (Windows, Linux, Android, and the web where the browser can run the
   core). Inherits API exclusions.
+  **Re-read 2026-12-30:** the README on `main` at v2.2.0 still says "There is no client-side database"
+  and "does not work offline outside local mode", but the application keeps data on the device
+  through the Fortuna core: in local mode, and since 2.2.0 in a local copy of a server account, which
+  works offline (U:CHANGELOG [2.2.0] "A copy of the data on this device"; U:BR BR-26, BR-32, BR-47).
+  The application itself still has no store of financial data (BR-32). The README is corrected on the
+  branch `fix/open-findings` of fortuna-ui, not merged when this was written.
 
 ---
 
 ## 2. Domain concepts and the business rules users must understand
+
+> Not re-checked on 2026-12-30: the facts below were compiled on 2026-10-13 and edited in places since (this file's history); they were not read again against API v4.7.0 and UI v2.2.0.
 
 > BR numbering collides between repos: fortuna-api has `BR-01…BR-46` (domain), fortuna-ui has
 > `BR-01…BR-42` (client). Prefix them (e.g. `API-BR-05`, `UI-BR-06`) on the docs site.
@@ -302,11 +329,11 @@ InMemory/OperatingSystem · `AuditOutcome` Succeeded/Refused · `TableColumnType
 | Layer | Project | Holds |
 |---|---|---|
 | Domain | `ArturRios.Fortuna.Domain` | entities, money, billing cycles, invariants |
-| Application | `ArturRios.Fortuna.Command` / `ArturRios.Fortuna.Query` / `ArturRios.Fortuna.Shared` | write handlers+validators / read handlers+read models / conversion, ownership checks |
+| Application | `ArturRios.Fortuna.Command` / `ArturRios.Fortuna.Query` / `ArturRios.Fortuna.Shared` | write handlers+validators / read handlers+read models / store interfaces, job queue, messages, conversion, ownership checks, billing and sync contracts |
 | Infrastructure | `ArturRios.Fortuna.Data` | EF Core `AppDbContext`, entity maps, PostgreSQL migrations, seeding |
 | Infrastructure | `ArturRios.Fortuna.Data.Sqlite.Migrations` | EF SQLite migration set |
-| Infrastructure | `ArturRios.Fortuna.Integration` | `Ingestion/` (Excel parser, Nubank PDF parser, Pluggy gateways, source registry), `Rates/PtaxRateClient`, `Exports/DataExportRenderer`, `Storage/` (Filesystem, S3), `Security/HeimdallAuthGateway` |
-| Presentation | `ArturRios.Fortuna.WebApi` | ASP.NET Core host, 31 controllers (one per OpenAPI tag) plus base `FortunaController` and `FortunaStatusMap`, security, OpenAPI, observability |
+| Infrastructure | `ArturRios.Fortuna.Integration` | `Ingestion/` (Excel parser, Nubank PDF parser, Pluggy gateways, source registry), `Rates/PtaxRateClient`, `Exports/DataExportRenderer`, `Storage/` (Filesystem, S3), `Security/` (`HeimdallAuthGateway`, `HeimdallPersonGateway`, `PrivateNetworkConnector`), `Email/` (`HermesClient`, `HermesBillingEmailSender`), `Billing/CachedPlanPrices` |
+| Presentation | `ArturRios.Fortuna.WebApi` | ASP.NET Core host, 35 controllers (one per OpenAPI tag) plus base `FortunaController` and `FortunaStatusMap`, security, `Filters/` (billing gate, sync), `Sync/` middleware, OpenAPI, observability (`git ls-tree origin/main src/Presentation/ArturRios.Fortuna.WebApi/Controllers/`) |
 - Solution `src/ArturRios.Fortuna.sln`. `Integration` deliberately does not reference `Data` (A:OPS §2.2, IR-01).
 - Handlers dispatched by `ArturRios.Mediator`, return `DataOutput<T>`; `ToActionResult` maps message→status
   (A:TSD §3.1, §6). Shared message-to-status map `FortunaStatusMap.cs` (A:`src/Presentation/.../Controllers/FortunaStatusMap.cs`).
@@ -323,7 +350,8 @@ InMemory/OperatingSystem · `AuditOutcome` Succeeded/Refused · `TableColumnType
   prefixed `native_`, idempotent migrations at init). Chosen "after the .NET NativeAOT feasibility probe
   showed that EF Core 10 could not produce this library reliably"; it does not link the .NET assemblies
   (A:native/README.md intro, "Persistence boundary"; A:native/fortuna-core/Cargo.toml; A:TSD §4.1).
-- Outputs `fortuna_core.dll` (Windows x64) / `libfortuna_core.so` (Linux x64) + committed header
+- Outputs `fortuna_core.dll` (Windows x64) / `libfortuna_core.so` (Linux x64; at v4.7.0 also Android
+  arm64-v8a and x86_64, and a WebAssembly build for browsers: A:ci/native-android.sh, A:ci/native-web.sh) + committed header
   `native/fortuna-core/include/fortuna_core.h` generated by `cbindgen` 0.29.4 (A:native/README; A:OPS IR-21).
 - `build.rs` generates the operation table and C header **from `docs/openapi/fortuna.json`** — the
   contract is a build input (A:.github/workflows/native-core.yml header comment; A:CONTRIBUTING "OpenAPI document").
@@ -335,42 +363,62 @@ InMemory/OperatingSystem · `AuditOutcome` Succeeded/Refused · `TableColumnType
     `fortuna_shutdown`, `fortuna_version`, `fortuna_health`, `fortuna_capabilities`, `fortuna_string_free`.
   - Route request shape `{"token":…,"route":{…},"query":{…},"body":{…}}`; names `fortuna_<path segments>_<method>`,
     route params `by_<name>`, e.g. `fortuna_api_transactions_by_id_put` (A:native/README; A:SRD §5).
-  - **115 generated route exports** (A:README; A:SRD §5). The header has 117 `fortuna_api_*` symbols:
-    the 115 plus `fortuna_api_local_accounts_authenticate` and `fortuna_api_accounts_get_by_id`, listed
-    separately in the README table (counted from `fortuna_core.h`).
-  - Status macros: `FORTUNA_STATUS_OK 200`, `CREATED 201`, `ACCEPTED 202`, `BAD_REQUEST 400`,
-    `UNAUTHORIZED 401`, `NOT_FOUND 404`, `CONFLICT 409`, `INTERNAL_ERROR 500`, `NOT_IMPLEMENTED 501`,
+  - **118 generated route exports** at v4.7.0 (A:native/README "ABI contract"). The header has 120
+    `fortuna_api_*` symbols: the 118 plus `fortuna_api_local_accounts_authenticate` and
+    `fortuna_api_accounts_get_by_id`, listed separately in the README table; 17 hand-written
+    `fortuna_replica_*` symbols for local copies, not in `fortuna_capabilities`; and the 6 lifecycle
+    exports: 143 functions in all (counted from `fortuna_core.h` on `origin/main`).
+  - Status macros: `FORTUNA_STATUS_OK 200`, `CREATED 201`, `ACCEPTED 202`, `NO_CONTENT 204`, `BAD_REQUEST 400`,
+    `UNAUTHORIZED 401`, `NOT_FOUND 404`, `CONFLICT 409`, `PAYLOAD_TOO_LARGE 413`, `INTERNAL_ERROR 500`, `NOT_IMPLEMENTED 501`,
     `NOT_INITIALIZED 503` (A:native/fortuna-core/include/fortuna_core.h). Call before init → `503` (A:OPS IR-23).
   - `fortuna_capabilities` → `operations` (implemented), `notImplemented` (exported, answers `501`, with
-    `reason`; 26 routes), `unavailable` (not exported) (A:native/README; A:CHANGELOG [2.0.0] Changed "Breaking (native C ABI)").
+    `reason`; **empty at v4.7.0**: "Every export is implemented offline", header comment; A#200 closed
+    2026-12-18), `unavailable` (not exported) (A:native/README "Routes not implemented offline"; A:CHANGELOG [2.0.0] Changed "Breaking (native C ABI)").
   - Local tokens opaque, stored as SHA-256 hashes, invalidated at shutdown; Argon2id secrets; zeroize (A:native/README; A:TSD §6).
-- OpenAPI operations **not exported natively (30)**: all 15 `/api/auth/*`, 6 connections incl. sync,
-  `GET /api/data-sources`, `POST /api/exchange-rates/sync`, `POST /api/local-accounts/password-reset`,
-  3 `/api/me/consents*`, `DELETE /api/users/{id}`, `GET /healthcheck`, `GET /healthcheck/detailed`
-  (computed: OAS 145 ops − header symbols; matches A:SRD §5 intro list).
+- OpenAPI operations **not exported natively (44 of 162 at v4.7.0)**: all 17 `/api/auth/*`, 6 connections
+  incl. sync, `GET /api/data-sources`, `POST /api/exchange-rates/sync`,
+  `POST /api/local-accounts/password-reset`, 3 `/api/me/consents*`, the 4 `/api/users` operations
+  (erase, list, grant, take back), the 2 `/api/sync` routes, `GET /api/server`, the 5
+  `/api/subscription` operations, `POST /api/billing/{provider}/webhook`, `GET /healthcheck`,
+  `GET /healthcheck/detailed` (computed: OAS 162 ops − the header's `/* METHOD path */` comments).
+  The header's own "Deliberately unavailable" comment and `UNAVAILABLE` in
+  `native/fortuna-core/src/operation.rs` give reasons for all of these but the billing ones
+  (`/api/server`, `/api/subscription`, `/api/billing`, the users list and grants).
+- **Local copies** (A:native/README "Local copies"): a core can hold a copy of one server account, the
+  app's offline mode against a server with `FORTUNA_SYNC_ENABLED`; marker row `native_replica`; device
+  key = base64 of 32 bytes, only its SHA-256 stored; outbox entry per write in the write's
+  transaction; `fortuna_replica_changes` applies pages of `GET /api/sync/changes`; refused entries go
+  to the conflicts; in a copy 15 routes answer `409 replica-server-only` (`/api/imports/*`,
+  `/api/import-jobs/*`, reconcile, `POST /api/exchange-rates`, `POST /api/me/data-import`,
+  `POST /api/me/erasure`, `/api/local-accounts/*`). Core schema version 11.
 
-### What is unavailable offline and why (A:native/README "Exported but not implemented offline"; A:UCS §1.4)
-| Routes (answer `501`) | Reason (core's) |
+### What is unavailable offline and why (A:native/README "Routes not implemented offline"; A:`native/fortuna-core/src/operation.rs` `UNAVAILABLE`)
+- **No route answers `501` at v4.7.0.** The table this section held on 2026-10-13 (26 routes: file
+  imports and retry, data-set exports, reports and projections, transfers, installment plans,
+  statements, recurring materialization, budget consumption, goal progress, reconciliation) is gone:
+  each was ported, and the native README has a "… ported from the HTTP API" section for each.
+- Not exported, with the core's reason (`UNAVAILABLE`):
+
+| Not exported | Reason (core's) |
 |---|---|
-| `POST /api/imports/excel`, `POST /api/imports/pdf`, `POST /api/import-jobs/{id}/retry` | No native workbook/PDF parser |
-| `POST /api/exports` | No native data-set export renderer (personal archive is available) |
-| `/api/reports/*` (4), `/api/projections/*` (2) | Reports and projections not computed natively |
-| `/api/transfers…` (4) | Paired legs, conversion and cascade not implemented |
-| `/api/installment-plans…` (4) | Splitting into billing cycles not implemented |
-| `GET /api/statements/{id}`, `POST …/close`, `POST …/settle`, `GET /api/credit-cards/{id}/statements` | Charges not assigned to billing cycles natively |
-| `POST /api/recurring-transactions/materialize` | Occurrences not materialized natively |
-| `GET /api/budgets/{id}/consumption`, `GET /api/goals/{id}/progress` | Not computed natively |
-| `POST /api/transactions/{id}/reconcile` | Needs imported records |
-- Deliberately absent (network/host): connected identity, admin user erasure, Pluggy, remote rate sync,
-  HTTP health routes, hosted consent (A:native/README; A:SRD §5).
+| `POST /api/exchange-rates/sync` | External exchange-rate synchronization requires a network source. |
+| Pluggy: data sources, connections, synchronization, reauthentication, revocation | They require the remote provider. |
+| `/api/me/consents…` | External-processing consent applies to hosted integrations; local entry and file imports remain offline and ungated. |
+| `/api/auth/…` | Connected identity and credential management require Heimdall. |
+| `POST /api/local-accounts/password-reset` | An offline local account is recovered with its one-time recovery codes. |
+| `DELETE /api/users/{id}` | A single-user offline installation has no instance administrator; its owner uses `POST /api/me/erasure`. |
+| `/api/sync/…` | Local copies sync with the server; a copy never serves the sync feed itself. |
+| HTTP health routes | HTTP-host health is represented in-process by `fortuna_health`. |
 - UI wording: shown as **"Not available offline"** with the core's reason; capabilities read **once** when
   offline mode starts; a `501` that still arrives is `FailureKind.unavailableOffline`, no retry
-  (U:README "What it does"; U:native/README; U:CHANGELOG [1.0.0] Changed; U:`lib/core/network/offline_capabilities.dart`).
-- Tracking: open issue A#200 "Native core: implement the operations that now return 501 offline"; A#201
-  "Native core: generic records are stored without validation" (e.g. accepts `{"amount":"abc"}`,
-  search ignores filters) (gh issue view).
+  (U:`lib/core/network/offline_capabilities.dart`).
+- Tracking: A#200 "Native core: implement the operations that now return 501 offline" and A#201
+  "Native core: generic records are stored without validation" are both **closed, 2026-12-18**
+  (`tea api repos/artur-rios/fortuna-api/issues/200`, `…/201`).
 
 ### Data stores
+
+> Not re-checked on 2026-12-30: the facts below were compiled on 2026-10-13 and edited in places since (this file's history); they were not read again against API v4.7.0 and UI v2.2.0.
 - Shared: PostgreSQL, schema `fortuna`, `Search Path` pinned, snake_case singular naming; not a compose
   service — each machine's own PostgreSQL via `host.docker.internal` (A:OPS IR-04/05, §6; A:docker-compose.yml).
 - Local mode: native core's own SQLite file (path from `fortuna_initialize`; UI `FORTUNA_DB_PATH`,
@@ -379,15 +427,24 @@ InMemory/OperatingSystem · `AuditOutcome` Succeeded/Refused · `TableColumnType
 - Alternative local HTTP: EF SQLite (A:README "Running").
 - Binary: Filesystem (`FORTUNA_STORAGE_PATH`, compose `/app/attachments` volume) or S3 (MEGA S4) (A:TSD §4.3; A:docker-compose.yml).
 - UI stores only the token (flutter_secure_storage: Keystore/DPAPI/libsecret/WebCrypto) and preferences
-  (shared_preferences); no financial data (U:TSD §4).
+  (shared_preferences); no financial data (U:TSD §4). **Re-read 2026-12-30, this bullet only:** at
+  v2.2.0 secure storage also holds a local copy's device key (U:`lib/core/storage/device_key_store.dart`)
+  and preferences hold the copy's marker, address and subject (`PreferenceKey.localCopy`,
+  U:`lib/core/config/instance_config.dart`); the copy's data is in the core's database, not the
+  application's (U:BR BR-32).
 
 ### Integrations (A:TSD §6.1; A:VIS §5)
 - **Heimdall API**: Fortuna is a Heimdall **scope**; typed `HttpClient` proxies `api/auth/*` exchanges
-  attaching `FORTUNA_HEIMDALL_SCOPE_ID`; tokens (HS256 JWT) validated **locally** with
-  `FORTUNA_AUTH_TOKEN_SECRET` (= Heimdall signing secret, ≥ 32 chars), issuer, audience; previous secret
-  for rotation. Optional `FORTUNA_HEIMDALL_CALLER_KEY` sends `X-Heimdall-Caller-Key` and
-  `X-Heimdall-Client-Address` (A:OPS §3, §4.1; A:`docker/local.env.example`).
-  Heimdall paths called: `api/auth/login`, `google`, `google/sign-out`, `2fa`, `2fa/verify`,
+  attaching `FORTUNA_HEIMDALL_SCOPE_ID`; tokens are **ES256** JWTs validated **locally** against the keys
+  Heimdall publishes at `FORTUNA_HEIMDALL_JWKS_URL`, with issuer, audience and no clock skew;
+  `FORTUNA_AUTH_TOKEN_SECRET` and `_PREVIOUS` are retired and HS256 tokens refused
+  (A:`Configuration/FortunaOptions.cs` `RetiredVariables`; A:`Security/HeimdallJwks.cs`).
+  `FORTUNA_HEIMDALL_BASE_URL` is HTTPS, or since 3.1.0 plain HTTP to a private network (10/8,
+  172.16/12, 192.168/16, loopback, `fc00::/7`), each connection checked when it is made
+  (A:CHANGELOG [3.1.0]; A:`Integration/Security/PrivateNetworkConnector.cs`). Optional
+  `FORTUNA_HEIMDALL_CALLER_KEY` sends `X-Heimdall-Caller-Key` and
+  `X-Heimdall-Client-Address` (A:OPS §3, §4.1; A:`docker/local.env.example`; header names not re-read).
+  Heimdall paths called (list as of 2026-10-13, not re-read): `api/auth/login`, `google`, `google/sign-out`, `2fa`, `2fa/verify`,
   `2fa/challenge/resend`, `2fa/enable`, `2fa/confirm`, `2fa/disable`, `2fa/recovery-codes/regenerate`,
   `password-recovery`, `password-reset`, `register`, `resend-verification`, `verify-email`
   (A:`src/Infrastructure/ArturRios.Fortuna.Integration/Security/HeimdallAuthGateway.cs`).
@@ -396,15 +453,31 @@ InMemory/OperatingSystem · `AuditOutcome` Succeeded/Refused · `TableColumnType
 - **BCB PTAX**: `PtaxRateClient`, `HttpRetryPolicy`; env `FORTUNA_RATES_SOURCE_BASE_URL`, `_SYNC_CRON`, `_CURRENCIES`.
 - **MEGA S4**: S3-compatible via `AWSSDK.S3`.
 - **Google**: UI obtains a Google ID token (`google_sign_in`), API exchanges it via Heimdall (U:BR BR-20; A:SRD FR-ID-18).
-- **Email**: no email integration in Fortuna; verification/recovery emails are Heimdall's (Fortuna only
+- **Email**: verification/recovery emails are Heimdall's (Fortuna only
   forwards `password-recovery`, `resend-verification`, `verify-email`) (A:SRD FR-ID-25…27; HeimdallAuthGateway).
+  At v4.7.0 Fortuna sends its own billing emails through **Hermes** (`Integration/Email/HermesBillingEmailSender.cs`,
+  `FORTUNA_HERMES_BASE_URL`, `FORTUNA_HERMES_API_KEY`), read only with `FORTUNA_PAYMENTS_ENABLED`
+  (A:`Configuration/FortunaOptions.cs`).
+- **Moneta** (payments, only with `FORTUNA_PAYMENTS_ENABLED`): packages `ArturRios.Billing` 0.3.0 and
+  `ArturRios.Billing.Moneta` 0.1.0; settings `FORTUNA_MONETA_BASE_URL`, `_API_KEY`, `_WEBHOOK_SECRET`,
+  `_PRICE_IDS`, `_COUPON_IDS`, `_SUCCESS_URL`, `_CANCEL_URL`, `_RETURN_URL`; webhook
+  `POST /api/billing/{provider}/webhook` (A:Directory.Packages.props; A:docker-compose.yml; A:OAS).
 
 ### How the UI talks to the API vs the native core (U:SRD §2; U:OPS §2.2; U:TSD §5)
-- Features → repository interfaces → one implementation per transport; **HTTP**: `dio` + generated
-  retrofit client (`packages/fortuna_api_client`, from `api/fortuna.json` via `swagger_parser`);
-  **FFI**: `dart:ffi` bindings generated by `ffigen` from vendored `native/include/fortuna_core.h` into
-  `lib/core/bindings/fortuna_bindings.dart` + generated route table `lib/core/bindings/fortuna_routes.dart`.
-  Transport chosen at build time by `FORTUNA_TRANSPORT_FFI` (U:`lib/core/config/app_config.dart`).
+- Features → repositories, each written once over the shared `dio` (`dioProvider`) and the generated
+  retrofit client (`packages/fortuna_api_client`, from `api/fortuna.json` via `swagger_parser`). The
+  transport is swapped under `dio`: over **HTTP** it sends to the instance's address; in **local
+  mode** it carries `FfiHttpClientAdapter`, which resolves each request to a core route
+  (`lib/core/bindings/fortuna_routes.dart`) and calls it through `dart:ffi` bindings generated by
+  `ffigen` from vendored `native/include/fortuna_core.h` (`lib/core/bindings/fortuna_bindings.dart`),
+  or through the Web Worker on the web; with a **local copy** it carries `RoutingHttpClientAdapter`,
+  which sends each request to the core or to the server (U:`lib/core/network/ffi_transport.dart`,
+  `api_client.dart`, `copy_transport.dart`).
+- The mode is resolved at start-up, not at build time (U:`lib/core/config/instance_config.dart`
+  `restore`): stored local mode (core loads) → stored address → local mode where the core loads and
+  the build names no instance → the build's instance. `FORTUNA_TRANSPORT_FFI=true` forces local mode
+  on every start where the core loads; only developer builds set it, and the web image pins `false`
+  (U:`lib/core/config/app_config.dart`; U:OPS §3 "Forced local mode"; U:Dockerfile).
 - FFI calls run on a worker isolate (`IsolateCoreDispatcher`, U:`lib/core/bindings/core_dispatcher_native.dart`);
   `dart:ffi` confined to bindings layer, enforced by `tool/check_boundaries.dart` (U:OPS IR-13; U:ci/analyze-and-test.sh).
 - Library lookup: beside the executable first, then `native/windows|linux/` in the repo; on Android the
@@ -421,7 +494,7 @@ InMemory/OperatingSystem · `AuditOutcome` Succeeded/Refused · `TableColumnType
    Filesystem/S3, Heimdall, Pluggy, BCB PTAX). A:OPS §2.2 mermaid (projects + Native fortuna_core + SQLite `native_` tables).
 2. **Deployment modes**: Shared = browser/desktop/Android → Traefik (`<ui host>/api/` and API host) →
    fortuna-api container (8080; metrics 9464 private) → host PostgreSQL, attachments volume/S3, Heimdall
-   (HTTPS), Pluggy, PTAX; web UI = nginx-unprivileged container on 8080 (A:OPS §6; U:OPS §6.3; U:Dockerfile).
+   (HTTPS, or plain HTTP on a private network since 3.1.0), Pluggy, PTAX, and Moneta and Hermes where payments are on; web UI = nginx-unprivileged container on 8080 (A:OPS §6; U:OPS §6.3; U:Dockerfile).
    Desktop offline = Flutter app + `fortuna_core.dll`/`.so` + SQLite file in-process, no socket, no
    Heimdall/Pluggy/PTAX (A:OPS §6 "A desktop installation…"; A:VIS §5 "A desktop installation can be an island").
 3. **Import pipeline**: upload (multipart) → validate → job persisted, `202`/job id → queue → Job Runner →
@@ -431,7 +504,7 @@ InMemory/OperatingSystem · `AuditOutcome` Succeeded/Refused · `TableColumnType
 4. **Sign-in via Heimdall**: UI `POST /api/auth/login` {email,password} → Fortuna adds `scopeId` →
    Heimdall `api/auth/login` → token or 2FA challenge → (challenge) UI `POST /api/auth/2fa/verify` →
    token → UI stores in secure storage → later requests `Authorization: Bearer` → Fortuna validates
-   signature/issuer/audience/expiry locally, resolves subject, provisions profile on first access (UC-02)
+   signature (ES256, Heimdall's JWKS)/issuer/audience/expiry and the scope locally, resolves subject, provisions profile on first access (UC-02)
    (A:UCS UC-01, UC-02, UC-76; U:BR BR-16, BR-20). Google: UI gets ID token → `POST /api/auth/google`.
    Anonymous auth limited to 10/min per source address (IPv6 /64) (A:UCS UC-76; A:OPS §4.1).
 5. **Chart drill-down**: UI `GET /api/reports/aggregate` (Dimension, Granularity, From, To,
@@ -450,6 +523,8 @@ InMemory/OperatingSystem · `AuditOutcome` Succeeded/Refused · `TableColumnType
 ## 4. Install and run
 
 ### Prerequisites (exact where pinned)
+
+> Not re-checked on 2026-12-30: the facts below were compiled on 2026-10-13 and edited in places since (this file's history); they were not read again against API v4.7.0 and UI v2.2.0.
 - API: **.NET 10 SDK** (`net10.0`, C# 14); PostgreSQL (shared) or SQLite (offline); **Rust stable**
   (MSRV `1.89`, edition 2024) for the native core; Docker for container workflow and functional tests
   (Testcontainers); Python 3 for `scripts/` (A:README "Installation"; A:CONTRIBUTING "Prerequisites"; A:TSD §2).
@@ -462,6 +537,8 @@ InMemory/OperatingSystem · `AuditOutcome` Succeeded/Refused · `TableColumnType
   pkg-config libgtk-3-dev liblzma-dev libstdc++-12-dev libsecret-1-dev` (U:ci/release-build.sh); the Android project compiles for Java 17 (U:android/app/build.gradle.kts).
 
 ### API configuration (names only) — all `FORTUNA_` env vars (A:docker-compose.yml; A:OPS §3; A:docker/*.env.example)
+
+> Not re-checked on 2026-12-30: the facts below were compiled on 2026-10-13 and edited in places since (this file's history); they were not read again against API v4.7.0 and UI v2.2.0.
 - Runtime: `ASPNETCORE_ENVIRONMENT`, `ASPNETCORE_HTTP_PORTS` (entrypoint-derived).
 - Database: `FORTUNA_DATA_CONNECTIONSTRING`, `FORTUNA_DATA_DATABASETYPE` (`PostgreSql`|`SQLite`),
   `FORTUNA_RUN_MIGRATIONS`; compose fallbacks `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`,
@@ -488,6 +565,8 @@ InMemory/OperatingSystem · `AuditOutcome` Succeeded/Refused · `TableColumnType
 - Listed in A:OPS §3 but **not** forwarded by compose and not found in WebApi code: `FORTUNA_CORS_ALLOWED_ORIGINS`, `FORTUNA_LOG_LEVEL` (see §10).
 
 ### API: clone, build, run (A:README; A:CONTRIBUTING)
+
+> Not re-checked on 2026-12-30: the facts below were compiled on 2026-10-13 and edited in places since (this file's history); they were not read again against API v4.7.0 and UI v2.2.0.
 ```bash
 git clone https://github.com/artur-rios/fortuna-api.git
 dotnet tool restore
@@ -518,6 +597,8 @@ docker compose --env-file docker/local.env up -d --build      # API on http://lo
   `python3 scripts/vulnerabilities.py`, `python3 scripts/openapi.py --check`; regenerate OpenAPI `python3 scripts/openapi.py` (A:CONTRIBUTING).
 
 ### Native core build (A:native/README "Build and test")
+
+> Not re-checked on 2026-12-30: the facts below were compiled on 2026-10-13 and edited in places since (this file's history); they were not read again against API v4.7.0 and UI v2.2.0.
 ```bash
 cargo test  --manifest-path native/fortuna-core/Cargo.toml
 cargo build --manifest-path native/fortuna-core/Cargo.toml --release
@@ -528,6 +609,8 @@ git diff --exit-code -- native/fortuna-core/include/fortuna_core.h   # header dr
   zip 9.0.5; build: cbindgen 0.29.4 (A:native/fortuna-core/Cargo.toml). (A:TSD §3.3 says serde `1.0.229` — see §10.)
 
 ### UI: run per target (U:README "Installation", "Running"; U:CONTRIBUTING)
+
+> Not re-checked on 2026-12-30: the facts below were compiled on 2026-10-13 and edited in places since (this file's history); they were not read again against API v4.7.0 and UI v2.2.0, except the two bullets that name `FORTUNA_TRANSPORT_FFI`, re-read on 2026-12-30.
 ```bash
 git clone https://github.com/artur-rios/fortuna-ui.git
 cd fortuna-ui
@@ -617,6 +700,8 @@ Read the Audit Trail; UC-42 Review, Give and Withdraw Consents; UC-43 Export All
 Erase the Account; UC-45 View Instance Health (admin only).
 
 ### Screens / routes as implemented (U:`lib/app/routes.dart`, `lib/app/router.dart`)
+
+> Not re-checked on 2026-12-30: the facts below were compiled on 2026-10-13 and edited in places since (this file's history); they were not read again against API v4.7.0 and UI v2.2.0.
 - Anonymous: `/setup` (SetupScreen), `/sign-in` (SignInScreen), `/sign-up` (SignUpScreen),
   `/sign-in/two-factor` (placeholder, UC-04), `/password-recovery`, `/password-reset?token=`,
   `/verify-email?token=`. Destination kept in query param `from` (UC-46 AF-02).
@@ -639,6 +724,8 @@ Erase the Account; UC-45 View Instance Health (admin only).
   home route is a placeholder (see §10).
 
 ### Local mode user experience
+
+> Not re-checked on 2026-12-30: the facts below were compiled on 2026-10-13 and edited in places since (this file's history); they were not read again against API v4.7.0 and UI v2.2.0.
 - Offered on Windows, Linux and Android when the core library loads, and the default for a new installation in builds
   that carry the core; the app remembers the mode chosen for the installation. Android: arm64-v8a and x86_64 only;
   the APK is a direct download.
@@ -771,8 +858,33 @@ Erase the Account; UC-45 View Instance Health (admin only).
 - UI matrix: A:SRD-equivalent at U:SRD §7.
 
 ### Error model
-- Every response is the `DataOutput` envelope: `data`, `errors` (string[]), `messages` (string[]),
-  `success` (read-only bool), `timestamp` (date-time) (A:OAS schema `ObjectDataOutput`; A:native/README "ABI contract").
+- The envelope is `DataOutput`: `data`, `errors` (string[]), `messages` (string[]),
+  `success` (read-only bool, true when `errors` is empty), `timestamp` (date-time) (A:OAS schema
+  `ObjectDataOutput`; A:native/README "ABI contract"; `ProcessOutput.Success` in dotnet-output).
+  Not every response has it (A:`OpenApi/ErrorResponseOperationFilter.cs` `ErrorSource`): the bearer
+  challenge's `401` and the rate limiter's `429` have no body; a role refusal's `403` is
+  `ProcessOutput` (no `data`); the installation-administrator `403` and a `[FromBody]` `415` are
+  problem details; Kestrel's own `400`/`408`/`414`/`431`/`505` have no body; Traefik's `502`/`504`
+  are `text/plain`.
+- A billing or sync refusal carries its code in `data.code` (`BillingRefusal`: `code`, `storedBytes`,
+  `allowedBytes`; `SyncRefusal`: `code`) (A:`Controllers/FortunaController.cs` `WithRefusal`; A:OAS).
+- Statuses in A:OAS at v4.7.0 (operations listing each, of 162): `400` 162, `401` 162, `402` 123,
+  `403` 136, `404` 142, `408` 162, `409` 86, `410` 1, `412` 45, `413` 63, `414` 162, `415` 64,
+  `416` 3, `422` 1, `429` 21, `431` 162, `500` 162, `502` 162, `503` 89, `504` 162, `505` 162
+  (computed over `origin/main:docs/openapi/fortuna.json`).
+  - `410`: only `GET /api/sync/changes`, `cursor-expired` (A:`Controllers/SyncController.cs`).
+  - `412`: `changed-since`, a write with `If-Match` whose record's version is greater than the base;
+    only with sync on, else the header is ignored (A:`Filters/SyncPreconditionFilter.cs`).
+  - `413`: Kestrel's body limit (30,000,000 bytes by default; 65,536 on the billing webhook), answered
+    with "The request body is larger than the server accepts."; `POST /api/me/data-import` for an
+    archive over its limit or whose attachments pass the plan's storage; `attachment-quota` from the
+    billing gate on `POST /api/transactions/{id}/attachments`. The other uploads over their limit
+    answer `400` (A:`Requests/UploadLimits.cs` `TooLargeStatus`; A:`Filters/BillingGateAttribute.cs`;
+    A:`Controllers/MeController.cs`).
+  - `409` also: `connection-limit` (billing gate), `id-taken` and `copy-account-erased` (sync).
+  - `422`: only `POST /api/auth/verify-email`, `ConfirmationPasswordRequired` (A:`Controllers/AuthController.cs`).
+  - `503`: storage, Heimdall, Pluggy, rate source not configured, `BillingUnavailable`, and
+    `ReplayInProgress` with `Retry-After` (A:controllers' status maps; A:OAS).
 - Handlers return errors rather than throw; message→status map per controller merged over shared map
   (e.g. storage unavailable → `503`; exchange rate unavailable → `409`; consent required → `403`)
   (A:TSD §6; A:`Controllers/FortunaStatusMap.cs`).
@@ -784,14 +896,22 @@ Erase the Account; UC-45 View Instance Health (admin only).
 - Calendar dates are sent as `yyyy-MM-dd` — "the only form it accepts" (U:CHANGELOG [1.0.0] Fixed); OAS `format: date`.
 
 ### Pagination, filtering, sorting
-- Query params `PageNumber`, `PageSize`, `SortBy`, `Descending`, `IncludeDeleted`; transaction search
+- Query params `PageNumber`, `PageSize`, `SortBy`, `Descending`, `IncludeDeleted`, `DeletedOnly`
+  (accounts list and transaction search only); transaction search
   filters `From`, `To`, `FinancialAccountId`, `CreditCardId`, `CategoryId`, `TagId`, `CounterpartyId`,
   `Direction`, `MinimumAmount`, `MaximumAmount` (decimal strings), `Text`, `DisplayCurrencyCode`,
   `FigureDate` (A:OAS `GET /api/transactions`).
 - Paged output: only the transaction search returns `items` (with `pageNumber`, `pageSize`, `totalItems`,
   `totalPages` and `totals`, A:OAS `TransactionSearchOutput`); other lists return `data` as an array with the
-  page fields (`pageNumber`, `pageSize`, `totalItems`, `totalPages`) beside it in the envelope.
-- Max page size `FORTUNA_PAGE_SIZE_MAX` (example 100) (A:docker/local.env.example).
+  page fields (`pageNumber`, `pageSize`, `totalItems`, `totalPages`) beside it in the envelope. Twelve
+  operations answer a `…PaginatedOutput` at v4.7.0. The schema also has `nextPageToken` and
+  `hasNextPage` (from `PaginatedOutput` in dotnet-output); the API never sets a token (no
+  `NextPageToken` in `src/`, `git grep`), so they are `null` and `false`.
+- `PageNumber` is on 18 operations, `SortBy` on 9, `IncludeDeleted` on 18 (11 lists and 7 reads of one
+  record) (computed over A:OAS). `GET /api/sync/changes` pages by cursor: `after`, `limit` 1 to 1,000,
+  500 by default (A:`Controllers/SyncController.cs`).
+- Max page size `FORTUNA_PAGE_SIZE_MAX`, default 100; a larger `PageSize` is capped, not refused
+  (A:`Configuration/FortunaOptions.cs`; `Math.Min(query.PageSize, …MaximumPageSize)` in the list handlers).
 - Aggregate: `Dimension`, `Granularity`, `From`, `To`, `RollupCategories` + filters; drill-down: `Key`,
   `Dimension`; cash flow: `HorizonDays`, `DisplayCurrencyCode`, `IncludeEstimate`, `Periodicity` (A:OAS).
 - Granularities day/week/month/quarter/year; dimensions period, category, account, card, counterparty,
@@ -812,6 +932,8 @@ Erase the Account; UC-45 View Instance Health (admin only).
 - Outbound: external calls respect rate limits and back off (A:SRD NFR-23; UC-08 AF-05; UC-56 AF-06).
 
 ### Performance targets (A:SRD NFR-02…05; U:SRD NFR-01…03)
+
+> Not re-checked on 2026-12-30: the facts below were compiled on 2026-10-13 and edited in places since (this file's history); they were not read again against API v4.7.0 and UI v2.2.0.
 API p95: single read/page < 200 ms; write < 500 ms; aggregation/drill-down over a year < 1 s; jobs exempt.
 UI: 60 fps, no frame > 16 ms; paint < 100 ms after response; cold start < 3 s desktop, < 5 s web.
 
@@ -820,6 +942,8 @@ UI: 60 fps, no frame > 16 ms; paint < 100 ms after response; cold start < 3 s de
 ## 7. Operations
 
 ### Environments (A:README "Running"; A:OPS §6; U:README "Environments"; U:OPS §5)
+
+> Not re-checked on 2026-12-30: the facts below were compiled on 2026-10-13 and edited in places since (this file's history); they were not read again against API v4.7.0 and UI v2.2.0.
 | Env | Where | Deployed by | API address | Web UI | DB | ASP.NET env |
 |---|---|---|---|---|---|---|
 | local | developer's Windows machine, Docker Desktop | by hand or yggdrasil `scripts/deploy.sh local …` | `http://localhost:8083` | `http://127.0.0.1:8082` | `fortuna_local` | Development |
@@ -838,6 +962,8 @@ UI: 60 fps, no frame > 16 ms; paint < 100 ms after response; cold start < 3 s de
 - Desktop offline is "another shape rather than another environment" (A:OPS §6).
 
 ### Health
+
+> Not re-checked on 2026-12-30: the facts below were compiled on 2026-10-13 and edited in places since (this file's history); they were not read again against API v4.7.0 and UI v2.2.0.
 - `GET /healthcheck` public liveness: `{"contractVersion":"v1","service":"Fortuna API"}`, never touches
   dependencies (FR-HC-01, FR-HC-12; A:OPS §5.3; OAS `LivenessOutput`).
 - `GET /healthcheck/detailed` admin only: `status` + `services[]` (Database, AttachmentStorage, JobRunner
@@ -851,12 +977,16 @@ UI: 60 fps, no frame > 16 ms; paint < 100 ms after response; cold start < 3 s de
   pending job over `FORTUNA_HEALTH_JOB_MAX_PENDING_SECONDS` → JobRunner Unhealthy; AF-07/08 liveness stable.
 
 ### Metrics
+
+> Not re-checked on 2026-12-30: the facts below were compiled on 2026-10-13 and edited in places since (this file's history); they were not read again against API v4.7.0 and UI v2.2.0.
 - OpenTelemetry → Prometheus text at `GET /metrics` only on private port `FORTUNA_METRICS_PORT` (9464),
   never on 8080; service name `fortuna-api`; meters ASP.NET Core, HttpClient, `System.Runtime`,
   `Microsoft.AspNetCore.Server.Kestrel`, `Microsoft.EntityFrameworkCore`, `Npgsql`; scrape not logged;
   native core has no metrics; UI serves none (A:OPS §5.5; U:CONTRIBUTING "Where this is deployed from").
 
 ### Logging
+
+> Not re-checked on 2026-12-30: the facts below were compiled on 2026-10-13 and edited in places since (this file's history); they were not read again against API v4.7.0 and UI v2.2.0.
 - Serilog structured JSON to console + daily file `FORTUNA_LOG_DIRECTORY/<yyyy>/<MM>/fortuna-<yyyyMMdd>.json`;
   correlation = W3C trace id (`traceparent`) propagated into jobs; request start logged
   `Started request with TraceId {TraceId} from {ClientIp}`; never logged: amounts, account identifiers or
@@ -866,6 +996,8 @@ UI: 60 fps, no frame > 16 ms; paint < 100 ms after response; cold start < 3 s de
   (U:OPS §4). Server observability Prometheus + Loki is "the API's concern" (U:TSD §6; U:OPS §4).
 
 ### Platform requirements
+
+> Not re-checked on 2026-12-30: the facts below were compiled on 2026-10-13 and edited in places since (this file's history); they were not read again against API v4.7.0 and UI v2.2.0.
 - **API IR-01…IR-27** (A:OPS §2.4): IR-01 layering (Integration ↛ Data); IR-02 central package mgmt with
   transitive pinning; IR-03 EF code-first + design-time factory; IR-04 snake_case, diagnostics only
   outside Production; IR-05 schema `fortuna` + pinned Search Path; IR-06 numeric(19,4)/(19,8); IR-07
@@ -927,10 +1059,10 @@ UI: 60 fps, no frame > 16 ms; paint < 100 ms after response; cold start < 3 s de
 ## 8. Versions and status
 
 ### Released versions
-| Repo | Tags (`git tag`) | GitHub releases (`gh release list`) | Changelog |
+| Repo | Tags (`git tag`) | Releases | Changelog |
 |---|---|---|---|
-| fortuna-api | `v1.0.0` … `v4.7.0` (18 tags; latest `v4.7.0`, then `v4.6.1`, `v4.6.0`) | Not re-read on 2026-12-30. On 2026-10-13: `v2.1.0` Latest, 2026-10-13T17:21:03Z (no assets); `v2.0.0`, 2026-10-12T23:08:39Z (no assets); **no GitHub release for v1.0.0** ("release not found") | [4.7.0] 2026-12-23; [4.6.1] 2026-12-22; [4.6.0] 2026-12-22; … [2.1.0] 2026-10-13; [2.0.0] 2026-10-12; [1.0.0] 2026-09-19 (A:CHANGELOG) |
-| fortuna-ui | `v1.0.0` … `v2.2.0` (latest `v2.2.0`, then `v2.1.0`, `v2.0.2`) | Not re-read on 2026-12-30. On 2026-10-13: `v1.0.0` Latest, 2026-10-12T22:25:36Z (no assets) | [2.2.0] 2026-12-22; [2.1.0] 2026-12-19; [2.0.2] 2026-12-18; [2.0.1] 2026-12-17; [2.0.0] 2026-12-02; [1.1.1] 2026-10-30; [1.1.0] 2026-10-20 (UC-47 sign-up); [1.0.0] 2026-10-12 (U:CHANGELOG) |
+| fortuna-api | `v1.0.0` … `v4.7.0` (18 tags; latest `v4.7.0`, then `v4.6.1`, `v4.6.0`) | Git server, 2026-12-30 (`tea api repos/artur-rios/fortuna-api/releases`): 17 releases, `v2.0.0` … `v4.7.0`, none with files; **no release for v1.0.0**. GitHub not re-read; on 2026-10-13: `v2.1.0` Latest, 2026-10-13T17:21:03Z (no assets); `v2.0.0`, 2026-10-12T23:08:39Z (no assets); no GitHub release for v1.0.0 ("release not found") | [4.7.0] 2026-12-23; [4.6.1] 2026-12-22; [4.6.0] 2026-12-22; … [2.1.0] 2026-10-13; [2.0.0] 2026-10-12; [1.0.0] 2026-09-19 (A:CHANGELOG) |
+| fortuna-ui | `v1.0.0` … `v2.2.0` (latest `v2.2.0`, then `v2.1.0`, `v2.0.2`) | Git server, 2026-12-30 (`tea api repos/artur-rios/fortuna-ui/releases`): 8 releases, `v1.0.0` … `v2.2.0`; four files each from `v1.1.1` on (web zip, Android APK, Linux archive, Windows zip), none on `v1.0.0` and `v1.1.0`. GitHub not re-read; on 2026-10-13: `v1.0.0` Latest, 2026-10-12T22:25:36Z (no assets) | [2.2.0] 2026-12-22; [2.1.0] 2026-12-19; [2.0.2] 2026-12-18; [2.0.1] 2026-12-17; [2.0.0] 2026-12-02; [1.1.1] 2026-10-30; [1.1.0] 2026-10-20 (UC-47 sign-up); [1.0.0] 2026-10-12 (U:CHANGELOG) |
 - Latest releases: fortuna-api **v4.7.0, 2026-12-23** (`origin/main` is the tag: "release: v4.7.0 (#361)");
   4.7.0 = `FORTUNA_CLOUDFLARE_PROXIED` (A:CHANGELOG [4.7.0]). fortuna-ui **v2.2.0, 2026-12-22**; 2.2.0 =
   billing through Moneta, moving data between device and server, the administrator's Users screen, a
@@ -944,17 +1076,26 @@ UI: 60 fps, no frame > 16 ms; paint < 100 ms after response; cold start < 3 s de
 ### Backlog status
 - API README: "> **Status:** version 1.0.0 is released, and every issue in the backlog below is
   closed." — still says 1.0.0 on `main` at v4.7.0 (A:README line 9; `git show origin/main:README.md`).
-  GitHub: 92 closed, 2 open (#200, #201 — not on a milestone); milestones M-01…M-07 all 0 open (closed
-  counts 6/17/20/12/11/11/15).
+  Git server, 2026-12-30 (`tea api "repos/artur-rios/fortuna-api/issues?…"`, `…/milestones?state=all`):
+  100 issues closed, 1 open (#241 "Dependency Dashboard", no milestone); #200 and #201 closed
+  2026-12-18; milestones M-01…M-07 all 0 open (closed counts 6/17/20/12/11/11/15).
 - UI README on `main` at v2.2.0: "> **Status:** specification complete; all 47 backlog issues are closed."
   (U:README line 15). On 2026-10-13 it read: "> **Status:** specification complete; implementation under way — 44 of the 47 issues are
-  closed, and UC-04, UC-23 and UC-35 remain." GitHub: 45 closed, 3 open (#5 UC-04, #24 UC-23, #36
-  UC-35); milestone M-02 has 18 closed + 1 open (incl. #108 UC-47) (U:README line ~22; `gh issue list`; milestones API).
-- Project boards: API "Fortuna API" https://github.com/users/artur-rios/projects/12; UI "Fortuna UI"
+  closed, and UC-04, UC-23 and UC-35 remain." Git server, 2026-12-30: 59 issues closed, 1 open (#126
+  "Dependency Dashboard", no milestone); milestones M-01…M-07 all 0 open (closed counts
+  3/21/5/9/4/7/4, 53 in all) (`tea api "repos/artur-rios/fortuna-ui/issues?…"`, `…/milestones?state=all`).
+- Project boards, as read on GitHub on 2026-10-13 and not since: API "Fortuna API"
+  https://github.com/users/artur-rios/projects/12; UI "Fortuna UI"
   https://github.com/users/artur-rios/projects/14 (both: "One use case = one branch = one issue = one
-  pull request; Status follows Todo, In Progress, Testing, Done.") (`gh project view`).
+  pull request; Status follows Todo, In Progress, Testing, Done.") (`gh project view`). They are no
+  longer the live view: the repositories were created on the git server on 2026-10-26 from GitHub
+  (`created_at`, `original_url` of `tea api repos/artur-rios/fortuna-api`), issues are opened and closed
+  there, and GitHub receives a push mirror of the code (`…/push_mirrors`). The git server's API has no
+  route for project boards (`…/projects` answers 404), so no board there could be read.
 
 ### Tech stack versions
+
+> Not re-checked on 2026-12-30: the facts below were compiled on 2026-10-13 and edited in places since (this file's history); they were not read again against API v4.7.0 and UI v2.2.0.
 - **API pinned** (A:Directory.Packages.props): ArturRios.Data.PostgreSql 4.0.4, ArturRios.Data.Relational.Core
   5.0.4, ArturRios.Mediator 2.0.4, ArturRios.Util 2.3.2, ArturRios.Util.Test 6.1.3, ArturRios.Util.WebApi 6.0.3,
   ClosedXML 0.105.1, PdfPig 0.1.16, EFCore.NamingConventions 10.0.1, Microsoft.EntityFrameworkCore(+Abstractions,
@@ -975,6 +1116,8 @@ UI: 60 fps, no frame > 16 ms; paint < 100 ms after response; cold start < 3 s de
 ---
 
 ## 9. Link map
+
+> Not re-checked on 2026-12-30: the facts below were compiled on 2026-10-13 and edited in places since (this file's history); they were not read again against API v4.7.0 and UI v2.2.0, except the first three bullets of "Boards, milestones, other".
 
 Base: `https://github.com/artur-rios/<repo>/blob/develop/…` (default branch `develop` for both; all files
 below confirmed present on `develop` via `gh api repos/…/contents/…?ref=develop`). Use `%20` for spaces
@@ -1019,13 +1162,18 @@ and `%26` for `&` (the READMEs use `%26`; the API returned a raw `&`).
   and three plans `docs/superpowers/plans/2026-10-12-self-service-sign-up-{1-heimdall,2-fortuna-api,3-fortuna-ui}.md` (U:docs/superpowers).
 
 **Boards, milestones, other**
-- Project boards: https://github.com/users/artur-rios/projects/12 (Fortuna API), https://github.com/users/artur-rios/projects/14 (Fortuna UI).
-- Milestones: https://github.com/artur-rios/fortuna-api/milestones (M-01 Foundation … M-07 Insight and
-  output, `/milestone/1`…`/7`); https://github.com/artur-rios/fortuna-ui/milestones (`/milestone/1`…`/7`).
+- **Re-read 2026-12-30, this block's first three bullets.** Project boards (GitHub, from before the
+  move; not the live view, see §8): https://github.com/users/artur-rios/projects/12 (Fortuna API),
+  https://github.com/users/artur-rios/projects/14 (Fortuna UI).
+- Issues: https://git.techcraftsmen.net/artur-rios/fortuna-api/issues ;
+  https://git.techcraftsmen.net/artur-rios/fortuna-ui/issues
+- Milestones: https://git.techcraftsmen.net/artur-rios/fortuna-api/milestones (M-01 Foundation … M-07
+  Insight and output); https://git.techcraftsmen.net/artur-rios/fortuna-ui/milestones. The GitHub
+  milestone pages (`/milestone/1`…`/7`) were not re-opened.
   API names: M-01 Foundation; M-02 Access and cross-cutting mechanisms; M-03 Holdings; M-04 Money movement;
   M-05 Organization and planning; M-06 Ingestion; M-07 Insight and output. UI names: M-01 Foundation;
   M-02 Access, shell and privacy; M-03 Holdings; M-04 Money movement and lifecycle; M-05 Organization and
-  planning; M-06 Ingestion and attachments; M-07 Insight and output (`gh api …/milestones`).
+  planning; M-06 Ingestion and attachments; M-07 Insight and output (`tea api …/milestones?state=all`; the git server titles them "M-01 — Foundation" and so on).
 - Releases (the pages link the latest tags by this pattern; the tags are in the clones, the GitHub pages were not re-opened on 2026-12-30): https://github.com/artur-rios/fortuna-api/releases/tag/v4.7.0 ; https://github.com/artur-rios/fortuna-ui/releases/tag/v2.2.0
 - Git server (home of the repositories): https://git.techcraftsmen.net/artur-rios/fortuna-api ; https://git.techcraftsmen.net/artur-rios/fortuna-ui (A/U:README "Contributing")
 - Related repos: https://github.com/artur-rios/heimdall-api , https://github.com/artur-rios/yggdrasil ,
@@ -1041,8 +1189,11 @@ and `%26` for `&` (the READMEs use `%26`; the API returned a raw `&`).
 1. **API README status is stale.** It says "version 1.0.0 is released" on `main` at v4.7.0, while
    the tags run to `v4.7.0` (A:README line 9; `git tag`). The README
    roadmap also says closed counts are "as of the 1.0.0 release".
+   **2026-12-30:** still so on `main`; corrected on the branch `fix/open-findings` of fortuna-api (not
+   merged or released when this was written).
 2. **API v1.0.0 has a tag but no GitHub release** (`gh release view v1.0.0` → "release not found"), while
    CHANGELOG links `[1.0.0]` to `/releases/tag/v1.0.0`.
+   **2026-12-30:** the git server has no release for v1.0.0 either (17 releases, from `v2.0.0`).
 3. **"2.1.0" question resolved:** branch `release/2.1.0` and `feature/changelog-2.1.0` exist; develop's
    CHANGELOG has `## [2.1.0] - 2026-10-13`; v2.1.0 was tagged and released 2026-10-13. **Superseded:** the latest released API version is 4.7.0 (2026-12-23) and the latest UI version is 2.2.0 (2026-12-22) (§8).
 4. **API README roadmap M-02 says 16 issues / "16 / 16 closed"**, but its own backlog table lists 17 rows
@@ -1052,6 +1203,8 @@ and `%26` for `&` (the READMEs use `%26`; the API returned a raw `&`).
    **Resolved by 2026-12-30:** the README on `main` says "all 47 backlog issues are closed" (U:README line 15).
 6. **API open issues #200/#201 are outside the backlog/milestones**, so "every issue in the backlog below
    is closed" is true only for the listed backlog.
+   **Resolved by 2026-12-30:** both were closed on 2026-12-18; the one open issue is #241, the
+   dependency dashboard.
 
 **Architecture and contract**
 7. **Vision vs. auth proxy.** A:VIS §5 C4 diagram has the client "Authenticates against" Heimdall
@@ -1069,6 +1222,8 @@ and `%26` for `&` (the READMEs use `%26`; the API returned a raw `&`).
 10. **CORS.** A:OPS §3 documents `FORTUNA_CORS_ALLOWED_ORIGINS` ("Empty by default, which refuses every
     cross-origin request"), but A:README and U:README/U:OPS say "The API has no CORS support"; no CORS code
     in `src/Presentation` (grep) and compose does not forward it. Same for `FORTUNA_LOG_LEVEL` (in OPS §3, not compose).
+    **2026-12-30:** still no CORS code at v4.7.0 (`git grep -i cors origin/main -- src` finds nothing
+    outside JSON data); A:OPS §3 was not re-read.
 11. **Rate/sync authority.** A:UCS UC-08/UC-09 name the Account Owner as actor; code requires "a system
     administrator or the local installation owner" for manual rates and sync (403 otherwise).
 12. **Committed obligations definition differs.** API: remaining installments and **statements not yet
@@ -1123,6 +1278,9 @@ and `%26` for `&` (the READMEs use `%26`; the API returned a raw `&`).
     implements OS-credential sign-in.
 25. **Local env uses plain HTTP Heimdall?** compose requires `FORTUNA_HEIMDALL_BASE_URL` (HTTPS) even when
     local auth is used; local.env.example points it at dev Heimdall as a placeholder (A:docker/local.env.example comments).
+    **Resolved in API 3.1.0:** plain HTTP to a private address is accepted, and at v4.7.0
+    `docker/local.env.example` sets `FORTUNA_HEIMDALL_BASE_URL=http://host.docker.internal:8080/`, the
+    local heimdall-api (A:CHANGELOG [3.1.0]; A:docker/local.env.example).
 26. **Swagger UI exposure**: served in any non-Production ASP.NET environment (local, development) and off
     in homologation/production (A:README "Running"; A:OPS §6) — the docs site API explorer should load the
     committed JSON, not a live Swagger endpoint.

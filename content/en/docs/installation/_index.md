@@ -26,7 +26,7 @@ keeps your data on the device and needs no server: see
 [Local mode](#local-mode-windows-linux-and-android). The web offers local mode
 too, with the data kept in the browser ([Local mode on the web](#local-mode-on-the-web)).
 Connected (or self-hosted) mode signs in against a Fortuna API that is connected
-to a Heimdall reachable over HTTPS ([Connecting to Heimdall](#connecting-to-heimdall)).
+to a Heimdall ([Connecting to Heimdall](#connecting-to-heimdall)).
 {{% /alert %}}
 
 ## Getting a release
@@ -143,7 +143,7 @@ These have no default and must be set:
 | `FORTUNA_HEIMDALL_JWKS_URL` | Where Heimdall publishes the public keys the API verifies its tokens with, `<Heimdall>/.well-known/jwks.json`. HTTP or HTTPS ([Connecting to Heimdall](#connecting-to-heimdall)). |
 | `FORTUNA_LOCAL_TOKEN_SECRET` | Fortuna's own key for local-account tokens. At least 32 characters, and never Heimdall's. A secret. |
 | `FORTUNA_AUTH_TOKEN_ISSUER`, `FORTUNA_AUTH_TOKEN_AUDIENCE` | The issuer and audience Heimdall's tokens carry: Heimdall's `HEIMDALL_AUTH_TOKEN_ISSUER` and `HEIMDALL_AUTH_TOKEN_AUDIENCE`, `heimdall` and `heimdall` by default. |
-| `FORTUNA_HEIMDALL_BASE_URL` | Heimdall's address. It must be an `https` URL. |
+| `FORTUNA_HEIMDALL_BASE_URL` | Heimdall's address: an `https` URL, or, since API 3.1.0, an `http` URL whose host is on a private network ([Connecting to Heimdall](#connecting-to-heimdall)). |
 | `FORTUNA_HEIMDALL_SCOPE_ID` | The public identifier (a GUID) of Fortuna's scope in Heimdall. |
 | `FORTUNA_LOCALE` | A specific locale, for example `pt-BR`. |
 
@@ -409,12 +409,12 @@ compiled into the build, so they are **public**: never put a secret in one.
 | --- | --- |
 | `FORTUNA_API_BASE_URL` | The default API. Empty or absent, the app starts in local mode where the core loads (on the web, where the browser can run the core and the build serves it), and at its setup screen otherwise. The address a user types on the setup screen is stored on the device and overrides this one. |
 | `FORTUNA_GOOGLE_CLIENT_ID` | The Google OAuth client id. Empty, Google sign-in is hidden. |
-| `FORTUNA_TRANSPORT_FFI` | `true` builds in local mode (the core in process), the default for a new installation. Absent or `false`, the UI uses HTTP. |
+| `FORTUNA_TRANSPORT_FFI` | For developer builds. `true` forces local mode (the core in process) on every start where the core loads, whatever mode or address the installation stored; if the core does not load, the app goes to its setup screen. Absent or `false`, the mode is resolved when the app starts: local mode chosen earlier, then a stored address, then local mode where the core loads and the build names no instance, otherwise the build's instance. Release builds do not set it, and the web image sets it to `false`. |
 | `FORTUNA_DB_PATH` | Local mode only: where the SQLite database file lives. Optional: empty means `fortuna.db` beside the executable on Windows and Linux, and in the app's documents directory on Android. |
 
 A connected UI signs in through Fortuna's `/api/auth/*`, which signs in with
 Heimdall, so a connected run needs an API that
-is connected to a Heimdall over HTTPS ([Connecting to
+is connected to a Heimdall ([Connecting to
 Heimdall](#connecting-to-heimdall)). An API run with the local example's
 placeholder Heimdall settings and the local account will start and answer, but
 the UI cannot sign in to it. [Local mode](#local-mode-windows-linux-and-android)
@@ -653,11 +653,13 @@ and
 
 To connect a Fortuna API to a Heimdall, carry these through in order.
 
-1. **Run Heimdall over HTTPS.** `FORTUNA_HEIMDALL_BASE_URL` must be an `https`
-   URL, so Fortuna cannot be pointed at a Heimdall on plain `http://localhost:8080`.
-   This is why the local example uses the local account instead, and why each
-   environment of the project reaches its Heimdall through that Heimdall's public
-   host.
+1. **Give the API an address for Heimdall.** `FORTUNA_HEIMDALL_BASE_URL` is an
+   `https` URL, or, since API 3.1.0, a plain `http` URL whose host is on a
+   private network (10/8, 172.16/12, 192.168/16, loopback or `fc00::/7`), which
+   is how a Heimdall on the same internal network is reached. Over plain HTTP
+   each connection is opened only to a private address, checked when the
+   connection is made. A plain `http` URL that names a public IP address, or any
+   URL that carries a user name or password, stops the API at start-up.
 2. **Create Fortuna's scope in Heimdall** and note its public identifier. Heimdall's
    Integrating page describes scopes.
 3. **Set the API's Heimdall settings** in the env file (Compose) or the
@@ -665,7 +667,7 @@ To connect a Fortuna API to a Heimdall, carry these through in order.
 
    | Fortuna setting | Value |
    | --- | --- |
-   | `FORTUNA_HEIMDALL_BASE_URL` | Heimdall's HTTPS address. |
+   | `FORTUNA_HEIMDALL_BASE_URL` | Heimdall's address: HTTPS, or plain HTTP on a private network. |
    | `FORTUNA_HEIMDALL_SCOPE_ID` | Fortuna's scope identifier, from step 2. Not a secret. |
    | `FORTUNA_HEIMDALL_JWKS_URL` | Heimdall's published key set, `<Heimdall>/.well-known/jwks.json`. Not a secret. Heimdall rotates its key without any change here. |
    | `FORTUNA_AUTH_TOKEN_ISSUER` | Heimdall's `HEIMDALL_AUTH_TOKEN_ISSUER`. The local example uses `heimdall`. |
@@ -685,10 +687,12 @@ To connect a Fortuna API to a Heimdall, carry these through in order.
    turn Google on in Heimdall for the scope, which Heimdall's pages describe.
 6. **Restart the API.** The settings are read once, at start.
 
-A local setup that signs in through Heimdall therefore needs a Heimdall on
-HTTPS. In the local example, `FORTUNA_HEIMDALL_BASE_URL` points at the development
-environment's Heimdall as a placeholder, and `FORTUNA_HEIMDALL_JWKS_URL` must
-name the same Heimdall if you sign in through it.
+A local setup that signs in through Heimdall therefore needs a Heimdall it can
+reach over HTTPS or on a private network. In the local example,
+`FORTUNA_HEIMDALL_BASE_URL` is `http://host.docker.internal:8080/`, a
+heimdall-api running on the same machine. It is unused while the example signs
+in with the local account, and `FORTUNA_HEIMDALL_JWKS_URL` must name the same
+Heimdall if you sign in through it.
 
 ## Self-hosted instances have no plans
 

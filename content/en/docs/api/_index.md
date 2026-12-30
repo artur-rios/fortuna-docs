@@ -132,7 +132,7 @@ Responses from the API use one envelope. The native core uses the same one.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `data` | any | The result of the request. |
+| `data` | any | The result of the request. On a failure it is `null`, except for a billing or sync refusal, where it is an object whose `code` names the refusal (`subscription-required`, `attachment-quota`, `changed-since` and the like; an `attachment-quota` refusal also gives `storedBytes` and `allowedBytes`). |
 | `errors` | list of strings | Why the request failed. |
 | `messages` | list of strings | Notes about the outcome that are not errors, such as a confirmation on success. |
 | `success` | boolean | Whether the request succeeded. Read only. |
@@ -150,6 +150,9 @@ For example, a refused request:
 }
 ```
 
+`success` is not stored: it is true when `errors` is empty. A role refusal
+(`403`) uses the same envelope without the `data` field.
+
 A few responses are not wrapped in it: the two health routes return their own
 report, and the responses that are files (a data export, an attachment, a
 finished personal-data archive) return the file. A file comes back unwrapped
@@ -159,23 +162,49 @@ refused, the response is the ordinary envelope: this is true of the export
 retrieval route (`GET /api/exports/{id}`), `GET /api/me/data-export/{jobId}`
 and the attachment download alike.
 
+Some errors carry no envelope either, because they are answered before or
+outside the controllers:
+
+- a `401` for a missing or invalid token has no body, only
+  `WWW-Authenticate: Bearer`;
+- the rate limiter's `429` has no body;
+- a `415` for a JSON body sent as another media type, and the `403` of the two
+  installation-administrator routes, are problem details
+  (`application/problem+json`);
+- what the web server refuses before the API sees the request (`400`, `408`,
+  `414`, `431`, `505`) has no body, and so do the `404` for a path that matches
+  no operation and the `405` for a known path asked with another method;
+- the proxy in front of a deployed API answers `502` and `504` as plain text.
+
 ## Errors
 
 Handlers do not throw for expected failures. They return an error message, and
 the controller turns the message into a status through a map of its own, merged
-over a shared one. The result is a small, consistent set of statuses.
+over a shared one; a failure whose message no map holds is answered `400`. A few
+statuses come from the filters and middleware around the controllers instead:
+authentication, roles, the rate limiter, the billing gate and the local copy
+protocol. The table is the summary.
 
 | Status | When |
 | --- | --- |
-| `400 Bad Request` | A value is invalid. The message names the failing field. |
-| `401 Unauthorized` | The token is missing, invalid or expired, or credentials were rejected. |
+| `400 Bad Request` | A value is invalid. The message names the failing field. Also an attachment, workbook or PDF over its size limit, and, on the thirteen operations that check it, a query parameter the operation does not read. |
+| `401 Unauthorized` | The token is missing, invalid or expired, or names no Fortuna identity, or credentials were rejected. |
 | `402 Payment Required` | On an instance that takes payments: the caller has no subscription that admits the server (`subscription-required`), the plan does not include Open Finance (`open-finance-required`), or a payment is overdue (`payment-overdue`). The code is in `data.code`. The local account and administrators are never refused, and an instance without payments never answers it. |
 | `403 Forbidden` | The role is not allowed, a financial record was targeted by an administrator, or consent for external data processing is required. |
-| `404 Not Found` | The record does not exist, **or belongs to someone else**; also a local-account route when local authentication is off. |
-| `409 Conflict` | A conflict with existing data, such as hard-deleting a record that has not been soft-deleted first, or an exchange rate that is not available for a conversion. |
-| `422 Unprocessable Entity` | A required confirmation was left out, as on `verify-email`. |
+| `404 Not Found` | The record does not exist, **or belongs to someone else**; also a local-account route when local authentication is off, and the two `/api/sync` routes when the instance offers no local copies. |
+| `409 Conflict` | A conflict with existing data, such as hard-deleting a record that has not been soft-deleted first, or an exchange rate that is not available for a conversion. On an instance that takes payments, also a bank connection past the plan's count (`connection-limit` in `data.code`). In a local copy's write, an id the device assigned that is already taken (`id-taken`), or a copy whose account was erased (`copy-account-erased`). |
+| `410 Gone` | Only on `GET /api/sync/changes`: the cursor is older than the changes the server still keeps (`cursor-expired` in `data.code`), so the local copy that sent it takes a fresh copy. |
+| `412 Precondition Failed` | On an instance that offers local copies, a write to a record's own route sent with `If-Match`: the record's version is now greater than the one the header names (`changed-since` in `data.code`), and the write is not applied. Where local copies are off the header is ignored. |
+| `413 Payload Too Large` | The request body is larger than the server accepts (30,000,000 bytes by default; 65,536 for the billing webhook). Also, on `POST /api/me/data-import`, an archive over its size limit, or one whose attachments would pass the plan's storage; and, on an instance that takes payments, an attachment upload that would pass the plan's storage (`attachment-quota` in `data.code`, with the bytes stored and allowed). |
+| `415 Unsupported Media Type` | The body was sent in a media type the operation does not read. |
+| `422 Unprocessable Entity` | Only on `verify-email`: confirming a sign-up needs the password chosen at sign-up, and none was sent. |
 | `429 Too Many Requests` | The rate limit was reached, or Heimdall's was (see [Rate limiting](#rate-limiting)). |
-| `503 Service Unavailable` | A dependency is down: file storage, or Heimdall. The message gives no upstream detail. |
+| `500 Internal Server Error` | An unexpected failure. `errors` holds a generic message and nothing of the exception. |
+| `503 Service Unavailable` | A dependency is down: file storage, Heimdall, Pluggy, the exchange-rate source when it is not configured, or the payment provider. The message gives no upstream detail. Also a local copy's write whose `Fortuna-Replay-Id` is still being applied; it carries `Retry-After`. |
+
+A few more statuses come from the web server and the proxy, not from the API's
+own code, and every operation lists them: `408`, `414`, `431` and `505` from the
+web server, and `502` and `504` from the proxy in front of a deployed API.
 
 A request that is accepted for later work, such as a registration, a data export
 or an export job, is answered with `202 Accepted`. The OpenAPI document now
@@ -195,7 +224,8 @@ List endpoints take their paging, sorting and filters as query parameters.
 | `PageSize` | Items per page, at least 1. A larger value is capped at the instance's maximum, 100 unless `FORTUNA_PAGE_SIZE_MAX` says otherwise. |
 | `SortBy` | The field to order by. Each endpoint accepts its own names and has its own default (accounts sort by `Name`, transaction search by `OccurredOn`). An unsupported name is a `400` that lists the valid ones. |
 | `Descending` | `true` to reverse the order. The transaction search defaults to newest first. |
-| `IncludeDeleted` | Include soft-deleted records, on the endpoints that offer it (accounts, cards, investments, recurring transactions, transactions and a transaction's attachments). |
+| `IncludeDeleted` | Include soft-deleted records, on the endpoints that offer it: the lists of accounts, budgets, categories, counterparties, cards, goals, investments, recurring transactions, tags, transactions and a transaction's attachments, and the reads of one account, budget, category, goal, installment plan, transaction or transfer. |
+| `DeletedOnly` | Only the soft-deleted records, on the accounts list and the transaction search. |
 
 Beyond these, each list has filters of its own, listed in the explorer. For
 example, accounts filter by `Name`, `Institution`, `AccountType` and
@@ -212,10 +242,20 @@ ones:
 | `data` | The items of this page. |
 | `pageNumber`, `pageSize` | The page that was returned. |
 | `totalItems`, `totalPages` | The size of the whole result. |
+| `nextPageToken`, `hasNextPage` | Part of the envelope's shape, but the API pages by number and never sets a token: `nextPageToken` is `null` and `hasNextPage` is `false` on every page. Compare `pageNumber` with `totalPages` to know whether more remain. |
+
+Twelve lists answer this way: accounts, the audit trail, connections, cards, a
+card's statements, import jobs, an import job's records, investments, an
+investment's valuations, recurring transactions, a transaction's attachments and
+the administrator's list of users.
 
 The transaction search differs: its `data` is an object holding `items`,
 `pageNumber`, `pageSize`, `totalItems`, `totalPages` and `totals`, the sums over
 the whole matching set.
+
+The local copy's change feed does not page by number: `GET /api/sync/changes`
+takes `after`, an opaque cursor, and `limit` (1 to 1,000, 500 by default), and
+answers the cursor to read the next page after and whether more remain.
 
 The reports have their own parameters as well: an aggregate takes a
 `Dimension` (period, category, account, card, counterparty or tag), a

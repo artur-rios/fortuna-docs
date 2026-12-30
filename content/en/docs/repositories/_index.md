@@ -9,8 +9,8 @@ description: >
 Fortuna lives in two code repositories, the API and the UI, and this
 documentation site has a repository of its own. Both code repositories keep
 their context documents in `docs/initial/` and their normative specification in
-`docs/requirements/`, and both track their work on GitHub project boards and
-milestones. Their home is the project's own git server
+`docs/requirements/`, and both track their work in issues and milestones. Their
+home is the project's own git server
 ([fortuna-api](https://git.techcraftsmen.net/artur-rios/fortuna-api),
 [fortuna-ui](https://git.techcraftsmen.net/artur-rios/fortuna-ui)); the GitHub
 repositories this site links to are read-only mirrors of it, so a pull request
@@ -28,7 +28,8 @@ Those are the newest release of each code repository. The releases
 before them are API
 [v4.6.1](https://github.com/artur-rios/fortuna-api/releases/tag/v4.6.1) and UI
 [v2.1.0](https://github.com/artur-rios/fortuna-ui/releases/tag/v2.1.0), and
-v1.0.0 of the API has a tag but no GitHub release. Each repository's releases
+v1.0.0 of the API has a tag but no release (on 2026-12-30 the git server listed
+17 API releases, v2.0.0 to v4.7.0, for 18 tags). Each repository's releases
 page ([API](https://github.com/artur-rios/fortuna-api/releases),
 [UI](https://github.com/artur-rios/fortuna-ui/releases)) lists every version,
 and each repository's `CHANGELOG.md` is the curated record of what changed:
@@ -123,22 +124,34 @@ on them.
 | [Testing Specification Document](https://github.com/artur-rios/fortuna-ui/blob/develop/docs/requirements/Testing%20Specification%20Document.md) | How tests are written, named and run. |
 | [Development Workflow Document](https://github.com/artur-rios/fortuna-ui/blob/develop/docs/requirements/Development%20Workflow%20Document.md) | The normative branch pattern, issue lifecycle, approval gates and Definition of Done. |
 
-## Project boards and milestones
+## Issues and milestones
 
-Work on both code repositories is tracked on public GitHub project boards,
-which are the live view of what is done and what is in progress, and in
-milestones grouped by theme.
+Work on both code repositories is tracked in issues on the project's git
+server, grouped by theme into seven milestones per repository. The issues and
+milestones came over with the repositories when they moved there from GitHub,
+on 2026-10-26, and the issues opened since exist only there. A mirror carries
+the code and the tags, not the issues, so the GitHub pages no longer show the
+current state.
 
-| Repository | Project board | Milestones |
+| Repository | Issues | Milestones |
 | --- | --- | --- |
-| fortuna-api | [Fortuna API](https://github.com/users/artur-rios/projects/12) | [Milestones](https://github.com/artur-rios/fortuna-api/milestones): M-01 Foundation, M-02 Access and cross-cutting mechanisms, M-03 Holdings, M-04 Money movement, M-05 Organization and planning, M-06 Ingestion, and M-07 Insight and output |
-| fortuna-ui | [Fortuna UI](https://github.com/users/artur-rios/projects/14) | [Milestones](https://github.com/artur-rios/fortuna-ui/milestones): M-01 Foundation, M-02 Access, shell and privacy, M-03 Holdings, M-04 Money movement and lifecycle, M-05 Organization and planning, M-06 Ingestion and attachments, and M-07 Insight and output |
+| fortuna-api | [Issues](https://git.techcraftsmen.net/artur-rios/fortuna-api/issues) | [Milestones](https://git.techcraftsmen.net/artur-rios/fortuna-api/milestones): M-01 Foundation, M-02 Access and cross-cutting mechanisms, M-03 Holdings, M-04 Money movement, M-05 Organization and planning, M-06 Ingestion, and M-07 Insight and output |
+| fortuna-ui | [Issues](https://git.techcraftsmen.net/artur-rios/fortuna-ui/issues) | [Milestones](https://git.techcraftsmen.net/artur-rios/fortuna-ui/milestones): M-01 Foundation, M-02 Access, shell and privacy, M-03 Holdings, M-04 Money movement and lifecycle, M-05 Organization and planning, M-06 Ingestion and attachments, and M-07 Insight and output |
 
-The board and the milestone pages show the current state. The READMEs of the
-repositories carry their own status lines and counts, but GitHub is the source
-of truth, so this site does not repeat progress counts that would go stale. What
-the interface does not cover yet is under
-[Status]({{< relref "/docs/overview#status" >}}) on the Overview page.
+On 2026-12-30 none of the fourteen milestones had an open issue, and the one
+open issue in each repository was the dependency dashboard that Renovate keeps.
+Issues opened after the backlog carry no milestone, for example API #200 (the
+native core's routes that answered `501`) and #308. The issue and milestone pages
+show the current state; the READMEs of the repositories carry their own status
+lines and counts, but the git server is the source of truth, so this site does
+not repeat progress counts that would go stale. What the interface does not
+cover yet is under [Status]({{< relref "/docs/overview#status" >}}) on the
+Overview page.
+
+The Development Workflow Documents also name a project board whose `Status`
+field each issue moves through. The boards they link are GitHub's, from before
+the move. The git server's API has no route that lists project boards, so none
+could be checked for this page, and it links none.
 
 Each issue moves from Todo through In Progress and Testing to Done, and each
 use case ships on its own branch, issue and pull request, as the Development
